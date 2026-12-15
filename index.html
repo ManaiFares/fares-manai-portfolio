@@ -37,8 +37,8 @@
   nav { position:fixed; top:0; left:0; right:0; z-index:60; display:flex; align-items:center; justify-content:space-between; padding:24px 48px; color:var(--ink); transition:color .3s; pointer-events:none; font-family:"Nunito","Varela Round","Arial Rounded MT Bold","Segoe UI",sans-serif; }
   nav a, nav .logo { pointer-events:auto; }
   nav .logo { display:block; line-height:0; }
-  nav.on-dark { color:#fff; } nav.on-dark .logo img { filter:invert(1); }
-  nav .logo img { height:62px; width:auto; display:block; transition:filter .3s,transform .5s cubic-bezier(.2,.8,.2,1); }
+  nav.on-dark { color:#fff; } nav.on-dark .logo img { filter:brightness(0) invert(1); }
+  nav .logo img { height:72px; width:auto; display:block; transition:filter .3s,transform .5s cubic-bezier(.2,.8,.2,1); }
   nav .logo:hover img { transform:rotate(-8deg) scale(1.08); }
   nav .links { position:relative; display:flex; gap:2px; padding:6px; border-radius:999px; background:rgba(252,246,236,.7); -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4); box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 10px 30px -10px rgba(19,19,19,.25), 0 0 0 1px rgba(19,19,19,.06); pointer-events:auto; transition:transform .6s cubic-bezier(.2,.8,.2,1), background .3s, box-shadow .3s; }
   nav.hide .links { transform:translateY(-130%); }
@@ -287,7 +287,7 @@
 <div id="cur"><span>View</span></div>
 
 <nav>
-  <a class="logo" href="#hero" aria-label="Fares Manai"><img src="logo-black.png" alt="Fares"></a>
+  <a class="logo" href="#hero" aria-label="Fares Manai"><img src="logo-amber.png" alt="Fares"></a>
   <div class="links" id="navlinks"><i class="ind" id="ind"></i><a class="l" href="#work">Work</a><a class="l" href="#about">About</a><a class="l cta" href="#contact">Contact<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </nav>
 
@@ -440,7 +440,7 @@ h.addEventListener('mouseleave',()=>{tr=0;tx=0;ty=0;mx=-999;my=-999;run=true;req
 (function(){const hero=document.querySelector('.hero'),cv=document.getElementById('lens'),pic=document.getElementById('me'),cx=cv.getContext('2d'),tp=document.createElement('canvas'),tx2=tp.getContext('2d'),art=document.getElementById('comic'),calm=false;
 let px=0,py=0,gx=0,gy=0,r=0,hov=false,run=false,sc=1;
 function size(){const d=Math.min(devicePixelRatio||1,1.5),h=Math.round(pic.offsetHeight*d);if(!h)return;cv.height=tp.height=h;cv.width=tp.width=Math.round(h*1595/1896);sc=h/800}
-function blob(c,x,y,R,t){c.beginPath();const n=72;for(let i=0;i<n;i++){const a=i/n*6.2832,k=1+.055*Math.sin(3*a+t*1.5)+.04*Math.sin(5*a-t*2.2)+.022*Math.sin(8*a+t*3.1),q=Math.max(0,R)*k;i?c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a)):c.moveTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.closePath()}
+function blob(c,x,y,R,t){c.beginPath();const n=72;for(let i=0;i<n;i++){const a=i/n*6.2832,k=1,q=Math.max(0,R)*k;i?c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a)):c.moveTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.closePath()}
 const N=6,OB=Array.from({length:N},(_,i)=>({x:0,y:0,ax:.2+.14*((i*37)%5)/4+.1,ay:.16+.12*((i*53)%5)/4+.08,sx:.32+.11*i,sy:.27+.09*((i*3)%5),ph:i*1.9,f:[1,.78,.9,.62,.72,.55][i],k:.05+.012*i})),LV={v:0};let onscr=true,inited=false;
 function frame(now){const t=now/1000,w=cv.width,h=cv.height;if(!w){requestAnimationFrame(frame);return}
 if(!inited){OB.forEach((q,i)=>{q.x=w*(.3+.08*i);q.y=h*.45});inited=true}
@@ -449,8 +449,8 @@ OB.forEach((q,i)=>{let tx,ty;if(hov){const a=t*(.8+.1*i)+i*6.2832/N,o=h*(i?(.09+
 const kk=q.k*(hov?2.6:1);q.x+=(tx-q.x)*kk;q.y+=(ty-q.y)*kk});
 const base=h*(.088+.095*L);const on=calm?L>.02:true;
 cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);
-if(on){const cyc=8,k0=Math.floor((t-1.2)/cyc),pp=((t-1.2)%cyc)/cyc,OR=[[.5,.4],[.42,.26],[.6,.62]][((k0%3)+3)%3],wr=(!calm&&t>1.2&&pp<.62)?Math.pow(Math.sin(pp/.62*Math.PI),1.25)*h*.66:0,ALL=wr>3?OB.concat([{x:w*OR[0],y:h*OR[1],f:0,R:wr}]):OB;window.__wv={a:wr>3?Math.sin(pp/.62*Math.PI):0,u:OR[0],v:OR[1]};const rad=(q)=>q.R||base*q.f;const lay=(col,pad,ph)=>{cx.fillStyle=col;ALL.forEach((q,n)=>{blob(cx,q.x,q.y,rad(q)+pad*sc,t+ph+n);cx.fill()})};const ln=(al,pad,ph)=>{cx.strokeStyle='rgba(255,255,255,'+al+')';cx.lineWidth=Math.max(1.5,sc*1.5);cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=3;ALL.forEach((q,n)=>{blob(cx,q.x,q.y,rad(q)+pad*sc,t+ph+n);cx.stroke()});cx.shadowBlur=0};ln(.22,52+34*L,2.4);ln(.4,34+22*L,1.5);ln(.65,18+11*L,.7);lay('#fafaf7',3.5+1.5*L,0);
-tx2.globalCompositeOperation='source-over';tx2.clearRect(0,0,w,h);tx2.fillStyle='#fff';ALL.forEach((q,n)=>{blob(tx2,q.x,q.y,rad(q),t+.6+n);tx2.fill()});tx2.globalCompositeOperation='source-in';tx2.drawImage(art,0,0,w,h);cx.drawImage(tp,0,0);
+if(on){const cyc=8,k0=Math.floor((t-1.2)/cyc),pp=((t-1.2)%cyc)/cyc,OR=[[.5,.4],[.42,.26],[.6,.62]][((k0%3)+3)%3],wr=(!calm&&t>1.2&&pp<.62)?Math.pow(Math.sin(pp/.62*Math.PI),1.25)*h*.66:0,ALL=wr>3?OB.concat([{x:w*OR[0],y:h*OR[1],f:0,R:wr}]):OB;window.__wv={a:wr>3?Math.sin(pp/.62*Math.PI):0,u:OR[0],v:OR[1]};const rad=(q)=>q.R||(q===OB[0]?h*.115*L*L*(3-2*L):0),AL2=ALL.filter(q=>rad(q)>1);const lay=(col,pad,ph)=>{cx.fillStyle=col;AL2.forEach((q,n)=>{blob(cx,q.x,q.y,rad(q)+pad*sc,t+ph+n);cx.fill()})};lay('#fafaf7',3,0);
+tx2.globalCompositeOperation='source-over';tx2.clearRect(0,0,w,h);tx2.fillStyle='#fff';AL2.forEach((q,n)=>{blob(tx2,q.x,q.y,rad(q),t+.6+n);tx2.fill()});tx2.globalCompositeOperation='source-in';tx2.drawImage(art,0,0,w,h);cx.drawImage(tp,0,0);
 cx.globalCompositeOperation='destination-in';cx.drawImage(art,0,0,w,h);cx.globalCompositeOperation='source-over'}
 if((onscr&&!calm)||hov||L>.01){requestAnimationFrame(frame)}else{run=false;cx.clearRect(0,0,w,h)}}
 new IntersectionObserver(e=>{onscr=e[0].isIntersecting;if(onscr)go()},{threshold:0}).observe(hero);
@@ -467,10 +467,10 @@ function draw(now){const t=now/1000,dt=Math.min(.05,t-last||.016);last=t;mx+=(tx
 c.clearRect(0,0,w,h);let wx=mx,wy=my;if(wa>0){const lr=document.getElementById('lens').getBoundingClientRect(),hr=hero.getBoundingClientRect();wx=(lr.left-hr.left+lr.width*wv.u)/hr.width;wy=(lr.top-hr.top+lr.height*wv.v)/hr.height}
 const px=w*(mx*(1-wa)+wx*wa),py=h*(my*(1-wa)+wy*wa);c.lineJoin='round';c.lineWidth=Math.max(1,K*1.1);
 /* long sweeping hairlines */
-const n=16,step=h*1.25/n;for(let i=0;i<n;i++){const y0=-h*.1+i*step,v=y0/h;c.strokeStyle='rgba(30,30,30,'+(.11+.1*HV)+')';c.beginPath();for(let x=0;x<=w+8;x+=8){const u=x/w;let y=y0+h*(.1*Math.sin(u*3.4+ph*.7+v*5)+.05*Math.sin(u*7-ph*.9+v*2.6))*(.9+.4*HV);const dx=x-px,dy=y-py;y-=dy*.22*Math.exp(-(dx*dx+dy*dy)/(h*h*.1))*(.4+HV);x===0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}
+const n=16,step=h*1.25/n;for(let i=0;i<n;i++){const y0=-h*.1+i*step,v=y0/h;c.strokeStyle=i%5==2?'rgba(207,124,41,'+(.5+.2*HV)+')':'rgba(30,30,30,'+(.11+.1*HV)+')';c.beginPath();for(let x=0;x<=w+8;x+=8){const u=x/w;let y=y0+h*(.1*Math.sin(u*3.4+ph*.7+v*5)+.05*Math.sin(u*7-ph*.9+v*2.6))*(.9+.4*HV);const dx=x-px,dy=y-py;y-=dy*.22*Math.exp(-(dx*dx+dy*dy)/(h*h*.1))*(.4+HV);x===0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}
 /* topographic contour loops around the head */
 const cx0=w*(.52+(mx-.5)*.06)*(1-wa)+px*wa,cy0=h*(.3+(my-.5)*.04)*(1-wa)+py*wa,gap=h*.12;
-for(let j=1;j<=9;j++){const r=h*(.08+j*.095)+Math.sin(ph*.8+j)*h*.01,pts=ring(cx0,cy0,r,gap,t*.6,140);c.strokeStyle='rgba(30,30,30,'+((.2-.017*j)*(1+.6*HV))+')';c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke()}
+for(let j=1;j<=9;j++){const r=h*(.08+j*.095)+Math.sin(ph*.8+j)*h*.01,pts=ring(cx0,cy0,r,gap,t*.6,140);c.strokeStyle=j<=2?'rgba(207,124,41,'+(.55-.1*j)+')':'rgba(30,30,30,'+((.2-.017*j)*(1+.6*HV))+')';c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke()}
 for(let j=1;j<=5;j++){const r=h*(.05+j*.1)+Math.sin(ph*.6+j*1.3)*h*.012,pts=ring(w*.86-(mx-.5)*w*.04,h*.82,r,h*.1,t*.5+2,120);c.strokeStyle='rgba(30,30,30,'+((.16-.02*j)*(1+.5*HV))+')';c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke()}
 if(on&&!calm)requestAnimationFrame(draw);else run=false}
 function go(){if(!run){run=true;requestAnimationFrame(draw)}}
