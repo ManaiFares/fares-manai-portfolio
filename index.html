@@ -192,7 +192,7 @@
   <h1 class="name softbig" aria-label="Fares"><span class="ch">F</span><span class="ch">A</span><span class="ch">R</span><span class="ch">E</span><span class="ch">S</span></h1>
   <img class="me me-in" id="me" src="me-color.png" alt="Fares Manai">
   <canvas class="me-lens" id="lens" aria-hidden="true"></canvas>
-  <img id="comic" src="me-comic.png" alt="" style="display:none">
+  <img id="comic" src="me-skeleton.png" alt="" style="display:none">
 </header>
 
 <div class="band"><div class="band-track" id="band">
@@ -374,15 +374,19 @@ const sy=parseFloat(nm.style.getPropertyValue('--sy'))||1;chs.forEach(c=>{const 
 if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001||Math.abs(tr-lr)>.5||run){requestAnimationFrame(loop)}else{run=false}}
 h.addEventListener('mousemove',e=>{const r=h.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;mx=e.clientX;my=e.clientY;tr=Math.min(300,innerHeight*.33);if(!run){run=true;requestAnimationFrame(loop)}});
 h.addEventListener('mouseleave',()=>{tr=0;tx=0;ty=0;mx=-999;my=-999;run=true;requestAnimationFrame(loop);setTimeout(()=>run=false,900)});})();
-(function(){const hero=document.querySelector('.hero'),cv=document.getElementById('lens'),pic=document.getElementById('me'),cx=cv.getContext('2d'),mk=document.createElement('canvas'),mx2=mk.getContext('2d'),art=document.getElementById('comic');
-let last=null,active=false,idle=0,R=60;
-function size(){const d=Math.min(devicePixelRatio||1,1.5),h=Math.round(pic.offsetHeight*d);if(!h)return;cv.height=mk.height=h;cv.width=mk.width=Math.round(h*1595/1896);R=h*.08}
-function splat(x,y,s){const r=R*s,n=9,ph=Math.random()*6.28,pts=[];for(let i=0;i<n;i++){const a=ph+i*6.2832/n,rr=r*(.82+.3*Math.sin(i*2.3+ph)*Math.random()+.12*Math.random());pts.push([x+rr*Math.cos(a),y+rr*Math.sin(a)])}mx2.fillStyle='#fff';mx2.beginPath();const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let st=m(pts[n-1],pts[0]);mx2.moveTo(st[0],st[1]);for(let i=0;i<n;i++){const c=pts[i],e=m(c,pts[(i+1)%n]);mx2.quadraticCurveTo(c[0],c[1],e[0],e[1])}mx2.closePath();mx2.fill();if(Math.random()<.35){const a=Math.random()*6.28,dd=r*1.5;mx2.beginPath();mx2.arc(x+dd*Math.cos(a),y+dd*Math.sin(a),r*.28,0,6.28);mx2.fill()}}
-function draw(){if(!active)return;idle++;mx2.globalCompositeOperation='destination-out';mx2.fillStyle='rgba(0,0,0,.022)';mx2.fillRect(0,0,mk.width,mk.height);mx2.globalCompositeOperation='source-over';cx.globalCompositeOperation='source-over';cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(mk,0,0);cx.globalCompositeOperation='source-in';cx.drawImage(art,0,0,cv.width,cv.height);cx.globalCompositeOperation='source-over';if(idle>260){active=false;mx2.clearRect(0,0,mk.width,mk.height);cx.clearRect(0,0,cv.width,cv.height);return}requestAnimationFrame(draw)}
-hero.addEventListener('mousemove',e=>{if(!cv.width)size();if(!cv.width)return;const r=cv.getBoundingClientRect(),k=cv.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;if(x<-R*2||y<-R*2||x>cv.width+R*2||y>cv.height+R*2){last=null;return}
-if(last){const dx=x-last.x,dy=y-last.y,dist=Math.hypot(dx,dy),st=Math.max(1,Math.floor(dist/(R*.45)));for(let i=1;i<=st;i++)splat(last.x+dx*i/st,last.y+dy*i/st,.75+Math.random()*.5)}else splat(x,y,1.1);
-last={x,y};idle=0;if(!active){active=true;requestAnimationFrame(draw)}});
-hero.addEventListener('mouseleave',()=>{last=null});addEventListener('resize',size);pic.complete?size():pic.addEventListener('load',size);size()})();
+(function(){const hero=document.querySelector('.hero'),cv=document.getElementById('lens'),pic=document.getElementById('me'),cx=cv.getContext('2d'),tp=document.createElement('canvas'),tx2=tp.getContext('2d'),art=document.getElementById('comic'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let px=0,py=0,gx=0,gy=0,r=0,hov=false,run=false,sc=1;
+function size(){const d=Math.min(devicePixelRatio||1,1.5),h=Math.round(pic.offsetHeight*d);if(!h)return;cv.height=tp.height=h;cv.width=tp.width=Math.round(h*1595/1896);sc=h/800}
+function blob(c,x,y,R,t){c.beginPath();const n=72;for(let i=0;i<n;i++){const a=i/n*6.2832,k=1+.055*Math.sin(3*a+t*1.5)+.04*Math.sin(5*a-t*2.2)+.022*Math.sin(8*a+t*3.1),q=Math.max(0,R)*k;i?c.lineTo(x+q*Math.cos(a),y+q*Math.sin(a)):c.moveTo(x+q*Math.cos(a),y+q*Math.sin(a))}c.closePath()}
+function frame(now){const t=now/1000,w=cv.width,h=cv.height;px+=(gx-px)*.16;py+=(gy-py)*.16;const full=Math.hypot(Math.max(px,w-px),Math.max(py,h-py))+46*sc,rt=hov?full:0;r=calm?r+(rt-r)*.14+(hov?3:-3)*sc:r+(rt-r)*(hov?.034:.06)+(hov?.9:-.9)*sc;r=Math.min(Math.max(r,0),full);
+cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);
+if(r>.5){cx.fillStyle='#cf7c29';blob(cx,px,py,r+24*sc,t);cx.fill();cx.fillStyle='#fcf3e0';blob(cx,px,py,r+10*sc,t+1.7);cx.fill();
+tx2.globalCompositeOperation='source-over';tx2.clearRect(0,0,w,h);tx2.fillStyle='#fff';blob(tx2,px,py,r,t+.6);tx2.fill();tx2.globalCompositeOperation='source-in';tx2.drawImage(art,0,0,w,h);cx.drawImage(tp,0,0);
+cx.globalCompositeOperation='destination-in';cx.drawImage(art,0,0,w,h);cx.globalCompositeOperation='source-over'}
+if(hov||r>.5){requestAnimationFrame(frame)}else{run=false;cx.clearRect(0,0,w,h)}}
+function go(){if(!run){run=true;requestAnimationFrame(frame)}}
+hero.addEventListener('mousemove',e=>{if(!cv.width)size();if(!cv.width)return;const b=cv.getBoundingClientRect(),k=cv.width/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,inside=x>0&&y>0&&x<cv.width&&y<cv.height;if(inside){if(!hov&&r<2){px=gx=x;py=gy=y}gx=x;gy=y;hov=true;go()}else if(hov){hov=false;go()}});
+hero.addEventListener('mouseleave',()=>{if(hov){hov=false;go()}});addEventListener('resize',size);pic.complete?size():pic.addEventListener('load',size);size()})();
 const band = $('#band'), progress = $('#progress'), me = $('#me'), name = $('.hero .name');
   const nameChs = [...name.querySelectorAll('.ch')]; const nums = $$('.ch-title .num'), stacks = $$('.games .stack'), ghost = $('.end .ghost');
   let lastY = scrollY, vel = 0, bandX = 0, meReady = false;
