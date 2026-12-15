@@ -217,6 +217,7 @@
     .slide.wide .media{width:84vw;height:44vh;} .slide.tall .media{width:62vw;height:54vh;} .slide.sq .media{width:78vw;height:44vh;} .slide.text{width:78vw;}
   }
   @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} .rv{opacity:1;transform:none;} .me-in{opacity:1;} .hero .name .ch{opacity:1;transform:none;} }
+.hero .name{visibility:hidden}
 </style>
 </head>
 <body>
@@ -446,7 +447,7 @@ OB.forEach((q,i)=>{let tx,ty;if(hov){const a=t*(.8+.1*i)+i*6.2832/N,o=h*(i?(.09+
 const kk=q.k*(hov?2.6:1);q.x+=(tx-q.x)*kk;q.y+=(ty-q.y)*kk});
 const base=h*(.088+.095*L);const on=calm?L>.02:true;
 cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);
-if(on){const cyc=9,pp=((t-1.2)%cyc)/cyc,wr=(!calm&&t>1.2&&pp<.62)?Math.pow(Math.sin(pp/.62*Math.PI),1.25)*h*.66:0,ALL=wr>3?OB.concat([{x:w*.5,y:h*.42,f:0,R:wr}]):OB;const rad=(q)=>q.R||base*q.f;const lay=(col,pad,ph)=>{cx.fillStyle=col;ALL.forEach((q,n)=>{blob(cx,q.x,q.y,rad(q)+pad*sc,t+ph+n);cx.fill()})};lay('#cf7c29',13+9*L,0);lay('#fcf3e0',5+3*L,1.7);
+if(on){const cyc=8,k0=Math.floor((t-1.2)/cyc),pp=((t-1.2)%cyc)/cyc,OR=[[.5,.4],[.42,.26],[.6,.62]][((k0%3)+3)%3],wr=(!calm&&t>1.2&&pp<.62)?Math.pow(Math.sin(pp/.62*Math.PI),1.25)*h*.66:0,ALL=wr>3?OB.concat([{x:w*OR[0],y:h*OR[1],f:0,R:wr}]):OB;window.__wv={a:wr>3?Math.sin(pp/.62*Math.PI):0,u:OR[0],v:OR[1]};const rad=(q)=>q.R||base*q.f;const lay=(col,pad,ph)=>{cx.fillStyle=col;ALL.forEach((q,n)=>{blob(cx,q.x,q.y,rad(q)+pad*sc,t+ph+n);cx.fill()})};lay('#cf7c29',13+9*L,0);lay('#fcf3e0',5+3*L,1.7);
 tx2.globalCompositeOperation='source-over';tx2.clearRect(0,0,w,h);tx2.fillStyle='#fff';ALL.forEach((q,n)=>{blob(tx2,q.x,q.y,rad(q),t+.6+n);tx2.fill()});tx2.globalCompositeOperation='source-in';tx2.drawImage(art,0,0,w,h);cx.drawImage(tp,0,0);
 cx.globalCompositeOperation='destination-in';cx.drawImage(art,0,0,w,h);cx.globalCompositeOperation='source-over'}
 if((onscr&&!calm)||hov||L>.01){requestAnimationFrame(frame)}else{run=false;cx.clearRect(0,0,w,h)}}
@@ -460,10 +461,10 @@ hero.addEventListener('mouseleave',()=>{if(hov){hov=false;go()}});addEventListen
 function size(){const k=.5;w=cv.width=Math.round(hero.clientWidth*k);h=cv.height=Math.round(hero.clientHeight*k)}
 function ring(cx0,cy0,r,gap,t,seg){const a=[];for(let i=0;i<seg;i++){const th=i/seg*6.2832,R=r+gap*(.42*Math.sin(3*th+t*.7+r/gap*.35)+.26*Math.sin(5*th-t*.9+r/gap*.2));a.push([cx0+R*Math.cos(th),cy0+R*Math.sin(th)*1.0])}return a}
 function path(pts){c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath()}
-function draw(now){const t=now/1000,dt=Math.min(.05,t-last||.016);last=t;mx+=(tx-mx)*.04;my+=(ty-my)*.04;hv+=(hvt-hv)*.05;ph+=dt*(.22+.5*hv);
-c.clearRect(0,0,w,h);const cx0=w*(.5+(mx-.5)*.16),cy0=h*(.36+(my-.5)*.1),gap=h*.115,fl=Math.floor(ph),fr=ph-fl,N=Math.ceil(Math.hypot(w,h)/gap)+2,seg=72;
-for(let j=1;j<=N;j++){if(((j-fl)%2+2)%2)continue;const o=ring(cx0,cy0,(j+fr)*gap,gap,t,seg),i2=ring(cx0,cy0,(j-1+fr)*gap,gap,t,seg);c.beginPath();path(o);path(i2.reverse());const fade=Math.max(0,1-(j+fr)/N*.55);c.fillStyle='rgba(207,124,41,'+((.105+.08*hv)*fade)+')';c.fill('evenodd');c.lineWidth=2;c.strokeStyle='rgba(255,250,240,'+(.3*fade)+')';c.stroke()}
-const g=c.createRadialGradient(cx0,cy0,0,cx0,cy0,h*.55);g.addColorStop(0,'rgba(255,248,235,'+(.35+.2*hv)+')');g.addColorStop(1,'rgba(255,248,235,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
+function draw(now){const t=now/1000,dt=Math.min(.05,t-last||.016);last=t;mx+=(tx-mx)*.04;my+=(ty-my)*.04;hv+=(hvt-hv)*.05;const wv=window.__wv||{a:0},wa=wv.a,HV=Math.max(hv,wa);ph+=dt*(.22+.5*HV);
+c.clearRect(0,0,w,h);let wx=.5,wy=.36;if(wa>0){const lr=document.getElementById('lens').getBoundingClientRect(),hr=hero.getBoundingClientRect();wx=(lr.left-hr.left+lr.width*wv.u)/hr.width;wy=(lr.top-hr.top+lr.height*wv.v)/hr.height}const cx0=w*((.5+(mx-.5)*.16)*(1-wa)+wx*wa),cy0=h*((.36+(my-.5)*.1)*(1-wa)+wy*wa),gap=h*.115,fl=Math.floor(ph),fr=ph-fl,N=Math.ceil(Math.hypot(w,h)/gap)+2,seg=72;
+for(let j=1;j<=N;j++){if(((j-fl)%2+2)%2)continue;const o=ring(cx0,cy0,(j+fr)*gap,gap,t,seg),i2=ring(cx0,cy0,(j-1+fr)*gap,gap,t,seg);c.beginPath();path(o);path(i2.reverse());const fade=Math.max(0,1-(j+fr)/N*.55);c.fillStyle='rgba(207,124,41,'+((.105+.11*HV)*fade)+')';c.fill('evenodd');c.lineWidth=2;c.strokeStyle='rgba(255,250,240,'+(.3*fade)+')';c.stroke()}
+const g=c.createRadialGradient(cx0,cy0,0,cx0,cy0,h*.55);g.addColorStop(0,'rgba(255,248,235,'+(.35+.25*HV)+')');g.addColorStop(1,'rgba(255,248,235,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
 if(on&&!calm)requestAnimationFrame(draw);else run=false}
 function go(){if(!run){run=true;requestAnimationFrame(draw)}}
 hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;hvt=1});
