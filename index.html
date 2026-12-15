@@ -45,8 +45,8 @@
   nav a.l:hover::after { transform:scaleX(1); }
 
   /* ───── HERO: soft grey card, name behind, you in front ───── */
-  .hero { position:relative; margin:14px; height:calc(100vh - 28px); min-height:620px; border-radius:36px; overflow:hidden; isolation:isolate;
-    background:radial-gradient(ellipse at 50% 38%, #f3f2ef 0%, #d9d6d0 55%, #bdbab3 100%); box-shadow:0 30px 80px rgba(19,19,19,.12); }
+  .hero { position:relative; margin:0; height:100vh; min-height:620px; border-radius:0; overflow:hidden; isolation:isolate;
+    background:radial-gradient(ellipse at 50% 38%, #f3f2ef 0%, #d9d6d0 55%, #bdbab3 100%); box-shadow:none; }
   .hero::before { content:""; position:absolute; inset:0; z-index:0; background:radial-gradient(rgba(19,19,19,.10) 1px, transparent 1.4px) 0 0/6px 6px; -webkit-mask-image:linear-gradient(transparent 0, #000 70%); mask-image:linear-gradient(transparent 0, #000 70%); }
   .hero .name { position:absolute; left:50%; top:-.09em; width:100%; text-align:center; white-space:nowrap; z-index:1; transform:translate(-50%,0); padding-top:.05em;
     font:900 clamp(140px,25.5vw,440px)/.8 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.04em; text-transform:uppercase; will-change:transform; }
@@ -152,7 +152,7 @@
   @media (max-width:900px){
     body{cursor:auto;} #cur{display:none;}
     nav{padding:16px 22px;} nav .logo img{height:42px;} nav .links{gap:20px;}
-    .hero{margin:8px;border-radius:26px;} .hero .chip{display:none;} .hero .me{height:74%;}  .hero .bar{left:18px;right:18px;}
+    .hero{margin:0;border-radius:0;} .hero .chip{display:none;} .hero .me{height:74%;}  .hero .bar{left:18px;right:18px;}
     .words,.chapters,.ch-title,.marks,.games,.wear,footer{padding-left:20px;padding-right:20px;} .end{margin:8px;padding:0 22px;border-radius:26px;}
     .chap{grid-template-columns:36px 1fr;padding:2vh 18px;} .chap .k,.chap .peek{display:none;}
     .marks .m,.marks .m.w6,.marks .m.w8{grid-column:span 12;}
