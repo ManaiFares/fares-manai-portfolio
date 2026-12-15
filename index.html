@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fares Manai — Designer</title>
+<meta name="description" content="Fares Manai, UI/UX and visual designer in Tunis. Interfaces, brand marks, posters, game worlds.">
+<style>
+  /* palette sampled from the portrait: warm studio grey, suit black, whisky amber */
+  :root {
+    --paper:#ecebe7; --paper2:#e2e0db; --card:#d9d6d0; --stone:#b9b6af; --studio:#888682;
+    --ink:#131313; --muted:#7b7973; --amber:#cf7c29; --amber-soft:#f0c58f;
+    --r:28px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--paper); }
+  body {
+    color:var(--ink); font-family:"Nunito","Varela Round","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif; overflow-x:hidden; cursor:none;
+    background:var(--paper) radial-gradient(rgba(19,19,19,.07) 1px, transparent 1.4px) 0 0/8px 8px;
+  }
+  a { color:inherit; text-decoration:none; }
+  img { display:block; }
+  .tiny { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .display { font-family:"Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif; font-weight:900; text-transform:uppercase; letter-spacing:-.035em; line-height:.84; }
+  /* rounded type: blur + threshold on the glyph alpha rounds every corner */
+  .soft { filter:url(#soft); }
+  .softbig { filter:url(#softbig); }
+
+  /* cursor: amber drop */
+  #cur { position:fixed; left:0; top:0; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:var(--amber); pointer-events:none; z-index:999; transition:width .4s,height .4s,margin .4s,background .3s; display:flex; align-items:center; justify-content:center; }
+  #cur span { font:800 11px/1 "Nunito","Segoe UI",sans-serif; color:#fff; opacity:0; transition:opacity .3s; }
+  #cur.hover { width:88px; height:88px; margin:-44px 0 0 -44px; background:rgba(207,124,41,.92); }
+  #cur.hover span { opacity:1; }
+  #progress { position:fixed; top:0; left:0; height:3px; width:100%; background:var(--amber); transform-origin:left; transform:scaleX(0); z-index:100; border-radius:0 3px 3px 0; }
+
+  /* simple top bar */
+  nav { position:fixed; top:0; left:0; right:0; z-index:60; display:flex; align-items:center; justify-content:space-between; padding:30px 48px; color:#fff; mix-blend-mode:difference; pointer-events:none; font-family:"Nunito","Varela Round","Arial Rounded MT Bold","Segoe UI",sans-serif; }
+  nav a, nav .logo { pointer-events:auto; }
+  nav .logo { font-weight:800; font-size:20px; letter-spacing:-.01em; }
+  nav .links { display:flex; gap:38px; }
+  nav a.l { position:relative; font-size:15px; font-weight:700; letter-spacing:.01em; padding:4px 0; }
+  nav a.l::after { content:""; position:absolute; left:0; right:0; bottom:-2px; height:1.5px; background:currentColor; transform:scaleX(0); transform-origin:left; transition:transform .35s; }
+  nav a.l:hover::after { transform:scaleX(1); }
+
+  /* ───── HERO: soft grey card, name behind, you in front ───── */
+  .hero { position:relative; margin:14px; height:calc(100vh - 28px); min-height:620px; border-radius:36px; overflow:hidden; isolation:isolate;
+    background:radial-gradient(ellipse at 50% 38%, #f3f2ef 0%, #d9d6d0 55%, #bdbab3 100%); box-shadow:0 30px 80px rgba(19,19,19,.12); }
+  .hero::before { content:""; position:absolute; inset:0; z-index:0; background:radial-gradient(rgba(19,19,19,.10) 1px, transparent 1.4px) 0 0/6px 6px; -webkit-mask-image:linear-gradient(transparent 0, #000 70%); mask-image:linear-gradient(transparent 0, #000 70%); }
+  .hero .name { position:absolute; left:50%; top:0; width:100%; text-align:center; white-space:nowrap; z-index:1; transform:translate(-50%,0); padding-top:.05em;
+    font:900 clamp(140px,25.5vw,440px)/.8 "Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif; letter-spacing:-.04em; text-transform:uppercase; will-change:transform; }
+  .hero .name .ch { display:inline-block; color:transparent; background-image:radial-gradient(rgba(19,19,19,.16) 1.2px, transparent 1.8px), linear-gradient(180deg,#c4c1ba 0%,#a6a39c 100%); background-size:6px 6px,100% 100%; -webkit-background-clip:text; background-clip:text; transform:translateY(110%); opacity:0; animation:chIn 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+  .hero .name .ch:nth-child(1){animation-delay:.15s} .hero .name .ch:nth-child(2){animation-delay:.27s} .hero .name .ch:nth-child(3){animation-delay:.39s} .hero .name .ch:nth-child(4){animation-delay:.51s} .hero .name .ch:nth-child(5){animation-delay:.63s}
+  @keyframes chIn { to { transform:none; opacity:1; } }
+  .hero .me { position:absolute; left:50%; bottom:0; height:90%; width:auto; max-width:94%; transform:translateX(-50%); z-index:2; will-change:transform; filter:drop-shadow(0 30px 40px rgba(19,19,19,.25)); }
+  .me-in { opacity:0; animation:meIn 1.8s .6s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes meIn { from { opacity:0; transform:translateX(-50%) translateY(70px); } to { opacity:1; transform:translateX(-50%); } }
+  .hero .bar { position:absolute; left:34px; right:34px; bottom:26px; z-index:4; display:flex; justify-content:space-between; align-items:center; }
+  .hero .bar .pill { background:rgba(255,255,255,.7); backdrop-filter:blur(8px); padding:10px 16px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--ink); }
+  .hero .bar .pill.amber { background:var(--amber); color:#fff; }
+  .hero .chip { position:absolute; z-index:4; background:rgba(255,255,255,.75); backdrop-filter:blur(8px); border-radius:999px; padding:12px 18px; font-size:13px; font-weight:800; box-shadow:0 10px 30px rgba(19,19,19,.1); }
+  .hero .chip i { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--amber); margin-right:8px; }
+  .hero .chip.a { left:6%; top:62%; } .hero .chip.b { right:6%; top:30%; }
+
+  /* marquee */
+  .band { overflow:hidden; white-space:nowrap; padding:46px 0 30px; }
+  .band-track { display:inline-flex; will-change:transform; }
+  .band-track span { font:900 clamp(40px,6vw,96px)/1 "Arial Black",Arial,sans-serif; text-transform:uppercase; letter-spacing:-.035em; padding-right:40px; filter:url(#soft); }
+  .band-track span:nth-child(3n+1) { color:var(--ink); }
+  .band-track span:nth-child(3n+2) { color:var(--stone); }
+  .band-track span:nth-child(3n) { color:var(--amber); }
+
+  /* statement */
+  .words { font-size:clamp(28px,3.7vw,60px); line-height:1.22; font-weight:800; letter-spacing:-.02em; padding:14vh 44px 14vh; max-width:1280px; }
+  .words .w { opacity:.14; transition:opacity .35s; }
+
+  /* index of chapters */
+  .chapters { padding:0 44px 14vh; }
+  .chapters .head { display:flex; justify-content:space-between; margin-bottom:4vh; }
+  .chap { display:grid; grid-template-columns:70px 1fr auto; gap:24px; align-items:center; padding:2.8vh 28px; margin-bottom:10px; border-radius:999px; position:relative; background:var(--paper2); transition:background .5s, color .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .chap:hover { background:var(--ink); color:var(--paper); transform:scale(1.015); }
+  .chap:hover .tiny { color:var(--stone); }
+  .chap h3 { font:900 clamp(34px,5.4vw,88px)/.95 "Arial Black",Arial,sans-serif; text-transform:uppercase; letter-spacing:-.035em; filter:url(#soft); }
+  .chap .peek { position:absolute; right:22%; top:50%; width:220px; height:150px; transform:translateY(-50%) scale(.6) rotate(-6deg); opacity:0; transition:all .5s cubic-bezier(.2,.8,.2,1); pointer-events:none; overflow:hidden; border-radius:22px; box-shadow:0 20px 40px rgba(0,0,0,.25); }
+  .chap .peek img { width:100%; height:100%; object-fit:cover; }
+  .chap:hover .peek { opacity:1; transform:translateY(-50%) scale(1) rotate(-3deg); }
+
+  /* chapter heading */
+  .ch-title { padding:14vh 44px 5vh; position:relative; }
+  .ch-title .num { position:absolute; right:34px; top:2vh; font-size:clamp(130px,22vw,360px); color:var(--card); filter:url(#softbig); }
+  .ch-title h2 { font-size:clamp(56px,9.6vw,160px); position:relative; filter:url(#softbig); }
+  .ch-title p.d { color:var(--muted); max-width:500px; margin-top:26px; line-height:1.7; font-size:18px; font-weight:600; position:relative; }
+  .ch-title .tiny { position:relative; display:inline-block; background:var(--paper2); padding:9px 16px; border-radius:999px; }
+
+  /* media cards */
+  .media { overflow:hidden; border-radius:var(--r); background:var(--card); position:relative; box-shadow:0 18px 40px rgba(19,19,19,.10); }
+  .media img { width:100%; height:100%; object-fit:cover; transition:transform 1.2s cubic-bezier(.2,.8,.2,1); }
+  .media:hover img { transform:scale(1.05); }
+  .cap { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:16px 6px 0; }
+  .cap b { font:900 clamp(17px,1.5vw,24px)/1.05 "Arial Black",Arial,sans-serif; text-transform:uppercase; letter-spacing:-.02em; }
+  .cap .tiny { background:var(--paper2); padding:7px 12px; border-radius:999px; white-space:nowrap; }
+  .cap a.tiny:hover { background:var(--amber); color:#fff; }
+
+  /* pinned galleries */
+  .pin { position:relative; }
+  .sticky { position:sticky; top:0; height:100vh; display:flex; align-items:center; overflow:hidden; }
+  .track { display:flex; gap:3.6vw; padding:0 44px; align-items:center; will-change:transform; }
+  .slide { flex:0 0 auto; }
+  .slide.wide .media { width:min(62vw,960px); height:60vh; }
+  .slide.tall .media { width:min(29vw,420px); height:64vh; }
+  .slide.sq .media { width:min(42vw,600px); height:60vh; }
+  .slide.text { width:min(30vw,420px); }
+  .slide.text h4 { font:900 clamp(32px,3.8vw,60px)/.94 "Arial Black",Arial,sans-serif; text-transform:uppercase; letter-spacing:-.03em; margin:18px 0; filter:url(#soft); }
+  .slide.text p.d { color:var(--muted); line-height:1.7; font-weight:600; }
+  .slide.text a.go { display:inline-block; margin-top:22px; background:var(--ink); color:var(--paper); padding:12px 20px; border-radius:999px; font-size:13px; font-weight:800; transition:background .3s, transform .3s; }
+  .slide.text a.go:hover { background:var(--amber); transform:scale(1.05); }
+
+  /* marks */
+  .marks { display:grid; grid-template-columns:repeat(12,1fr); gap:20px; padding:0 44px 8vh; }
+  .marks .m { grid-column:span 4; }
+  .marks .m.w6 { grid-column:span 6; } .marks .m.w8 { grid-column:span 8; }
+  .marks .m .media { aspect-ratio:1/1; }
+  .marks .m.w6 .media,.marks .m.w8 .media { aspect-ratio:16/10; }
+
+  /* games */
+  .games { padding:0 44px 10vh; display:grid; grid-template-columns:1fr 1fr; gap:3.4vw; }
+  .games .stack .media { aspect-ratio:16/9; margin-bottom:3.4vw; }
+  .games .stack:nth-child(2) { margin-top:20vh; }
+
+  /* wear */
+  .wear { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; padding:0 44px 14vh; }
+  .wear .media { aspect-ratio:4/5; }
+  .wear .media img { object-fit:contain; background:#cbc8c2; }
+
+  /* contact: dark suit card with portrait */
+  .end { position:relative; margin:0 14px 14px; border-radius:36px; background:var(--ink); color:var(--paper); min-height:100vh; padding:0 44px; display:flex; flex-direction:column; justify-content:center; overflow:hidden; isolation:isolate; }
+  .end::before { content:""; position:absolute; inset:0; z-index:0; background:radial-gradient(circle at 78% 70%, rgba(207,124,41,.28), transparent 45%), radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px) 0 0/7px 7px; }
+  .end h2 { font-size:clamp(64px,12vw,210px); position:relative; z-index:2; filter:url(#softbig); }
+  .end h2 a { display:inline-block; transition:color .4s; }
+  .end h2 a:hover { color:var(--amber); }
+  .end .links { margin-top:6vh; display:flex; gap:12px; flex-wrap:wrap; position:relative; z-index:2; }
+  .end .links a { background:rgba(255,255,255,.1); padding:14px 22px; border-radius:999px; font-weight:800; font-size:14px; transition:background .3s,color .3s,transform .3s; }
+  .end .links a:hover { background:var(--amber); color:#fff; transform:translateY(-4px); }
+  .end .tiny { color:var(--stone); position:relative; z-index:2; }
+  .end .ghost { position:absolute; right:2vw; bottom:0; height:84vh; z-index:1; will-change:transform; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
+  footer { padding:10px 44px 34px; display:flex; justify-content:space-between; }
+
+  .rv { opacity:0; transform:translateY(70px); transition:opacity 1.1s, transform 1.1s cubic-bezier(.2,.8,.2,1); }
+  .rv.in { opacity:1; transform:none; }
+
+  @media (max-width:900px){
+    body{cursor:auto;} #cur{display:none;}
+    nav{padding:20px 22px;} nav .links{gap:20px;}
+    .hero{margin:8px;border-radius:26px;} .hero .chip{display:none;} .hero .me{height:74%;}  .hero .bar{left:18px;right:18px;}
+    .words,.chapters,.ch-title,.marks,.games,.wear,footer{padding-left:20px;padding-right:20px;} .end{margin:8px;padding:0 22px;border-radius:26px;}
+    .chap{grid-template-columns:36px 1fr;padding:2vh 18px;} .chap .k,.chap .peek{display:none;}
+    .marks .m,.marks .m.w6,.marks .m.w8{grid-column:span 12;}
+    .games{grid-template-columns:1fr;} .games .stack:nth-child(2){margin-top:0;} .wear{grid-template-columns:1fr;}
+    .end .ghost{height:56vh;opacity:.9;}
+    .slide.wide .media{width:84vw;height:44vh;} .slide.tall .media{width:62vw;height:54vh;} .slide.sq .media{width:78vw;height:44vh;} .slide.text{width:78vw;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} .rv{opacity:1;transform:none;} .me-in{opacity:1;} .hero .name .ch{opacity:1;transform:none;} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="soft" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="1.9" result="b"/>
+    <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8.4"/>
+  </filter>
+  <filter id="softbig" x="-3%" y="-8%" width="106%" height="116%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+    <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8.4"/>
+  </filter>
+</defs></svg>
+
+<div id="progress"></div>
+<div id="cur"><span>View</span></div>
+
+<nav>
+  <a class="logo" href="#hero">Fares Manai</a>
+  <div class="links"><a class="l" href="#work">Work</a><a class="l" href="#about">About</a><a class="l" href="#contact">Contact</a></div>
+</nav>
+
+<!-- ───── HERO ───── -->
+<header class="hero" id="hero">
+  <h1 class="name softbig" aria-label="Fares"><span class="ch">F</span><span class="ch">A</span><span class="ch">R</span><span class="ch">E</span><span class="ch">S</span></h1>
+  <img class="me me-in" id="me" src="me-color.png" alt="Fares Manai">
+</header>
+
+<div class="band"><div class="band-track" id="band">
+  <span>Screens</span><span>Marks</span><span>Walls</span><span>Worlds</span><span>Wearables</span><span>Systems</span>
+  <span>Screens</span><span>Marks</span><span>Walls</span><span>Worlds</span><span>Wearables</span><span>Systems</span>
+</div></div>
+
+<section class="words" id="about">I'm Fares, a designer from Tunis. I draw interfaces in Figma, build brand marks from a single line, and make posters loud enough to stop a scroll. Every screen is a small argument for how a person should feel, and I try to win it quietly.</section>
+
+<!-- ───── INDEX ───── -->
+<section class="chapters" id="work">
+  <div class="head"><span class="tiny">Selected work · five chapters</span><span class="tiny">2024 — 2026</span></div>
+  <a class="chap" href="#screens"><span class="tiny">01</span><h3>Screens &amp; Systems</h3><span class="k tiny">UI/UX · Web</span><span class="peek"><img src="work/ui-vos-mockup.webp" alt=""></span></a>
+  <a class="chap" href="#marks"><span class="tiny">02</span><h3>Marks &amp; Mascots</h3><span class="k tiny">Logos · Identity</span><span class="peek"><img src="work/mark-larpers.webp" alt=""></span></a>
+  <a class="chap" href="#walls"><span class="tiny">03</span><h3>Walls &amp; Posters</h3><span class="k tiny">Print · Campaigns</span><span class="peek"><img src="work/poster-bats.webp" alt=""></span></a>
+  <a class="chap" href="#worlds"><span class="tiny">04</span><h3>Playable Worlds</h3><span class="k tiny">Game UI</span><span class="peek"><img src="work/game-stratlab-market.webp" alt=""></span></a>
+  <a class="chap" href="#wear"><span class="tiny">05</span><h3>Wearables</h3><span class="k tiny">Apparel</span><span class="peek"><img src="work/wear-hoodie.webp" alt=""></span></a>
+</section>
+
+<!-- ───── 01 SCREENS ───── -->
+<section class="chapter" id="screens">
+  <div class="ch-title">
+    <span class="num display">01</span>
+    <p class="tiny rv">Chapter 01 · UI/UX · Web</p>
+    <h2 class="display rv" style="margin-top:18px">Screens &amp;<br>Systems</h2>
+    <p class="d rv">Products designed end to end in Figma: research, flows, components, then every state a real person will hit.</p>
+  </div>
+  <div class="pin" data-pin>
+    <div class="sticky"><div class="track">
+      <div class="slide text"><p class="tiny">VOS · HR platform</p><h4>Hiring, made human</h4><p class="d">An HR and recruitment platform: job offers, applications, interviews and contracts, with a light and a dark system and a full auth flow.</p><a class="go" href="https://github.com/ManaiFares/ESPRIT-PIDEV-3A17-2026-VOS-Desktop" target="_blank" rel="noopener">View repo ↗</a></div>
+      <div class="slide sq"><div class="media"><img src="work/ui-vos-mockup.webp" alt="VOS screens mockup" loading="lazy"></div><div class="cap"><b>VOS</b><span class="tiny">Mockup</span></div></div>
+      <div class="slide wide"><div class="media"><img src="work/ui-vos-landing.webp" alt="VOS landing page" loading="lazy"></div><div class="cap"><b>VOS · Landing</b><span class="tiny">Web</span></div></div>
+      <div class="slide wide"><div class="media"><img src="work/ui-vos-admin.webp" alt="VOS admin dashboard" loading="lazy"></div><div class="cap"><b>VOS · Admin</b><span class="tiny">Dashboard</span></div></div>
+      <div class="slide text"><p class="tiny">Cultivate · farming</p><h4>Soil to screen</h4><p class="d">A marketplace for sustainable farming: vendor accounts, product filters and a calm, green-to-earth interface.</p><a class="go" href="https://github.com/ManaiFares/projet-web" target="_blank" rel="noopener">View repo ↗</a></div>
+      <div class="slide wide"><div class="media"><img src="work/ui-cultivate-home.webp" alt="Cultivate home page" loading="lazy"></div><div class="cap"><b>Cultivate</b><span class="tiny">Website</span></div></div>
+      <div class="slide sq"><div class="media"><img src="work/ui-cultivate-banner.webp" alt="Cultivate device mockup" loading="lazy"></div><div class="cap"><b>Cultivate</b><span class="tiny">Mockup</span></div></div>
+      <div class="slide text"><p class="tiny">Aldawry · football</p><h4>Run the league</h4><p class="d">A desktop competition manager for leagues and knockouts, with dashboards for admins and coaches, stats and a match calendar.</p><a class="go" href="https://github.com/Azer-khadhraoui/ALDAWRY-FOOTBALL" target="_blank" rel="noopener">View repo ↗</a></div>
+      <div class="slide tall"><div class="media"><img src="work/ui-aldawry-dash.webp" alt="Aldawry dashboard poster" loading="lazy"></div><div class="cap"><b>Aldawry</b><span class="tiny">Key visual</span></div></div>
+      <div class="slide wide"><div class="media"><img src="work/ui-aldawry-screens.webp" alt="Aldawry screens" loading="lazy"></div><div class="cap"><b>Aldawry · Screens</b><span class="tiny">Desktop</span></div></div>
+      <div class="slide wide"><div class="media"><img src="work/ui-aldawry-qt.webp" alt="Aldawry Qt project overview" loading="lazy"></div><div class="cap"><b>Aldawry · System</b><span class="tiny">Qt</span></div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ───── 02 MARKS ───── -->
+<section class="chapter" id="marks">
+  <div class="ch-title">
+    <span class="num display">02</span>
+    <p class="tiny rv">Chapter 02 · Logos · Identity</p>
+    <h2 class="display rv" style="margin-top:18px">Marks &amp;<br>Mascots</h2>
+    <p class="d rv">Logos and characters for gyms, kitchens, clubs and studios. Built to read on a sticker and on a storefront.</p>
+  </div>
+  <div class="marks">
+    <div class="m w8 rv"><div class="media"><img src="work/mark-larpers.webp" alt="Larpers brand sheet" loading="lazy"></div><div class="cap"><b>Larpers</b><span class="tiny">Brand sheet</span></div></div>
+    <div class="m rv"><div class="media"><img src="work/mark-heybro.webp" alt="HeyBro mascot" loading="lazy"></div><div class="cap"><b>HeyBro!</b><span class="tiny">Mascot</span></div></div>
+    <div class="m rv"><div class="media"><img src="work/mark-ostedh-last.webp" alt="El Ostedh logo" loading="lazy"></div><div class="cap"><b>El Ostedh</b><span class="tiny">Character</span></div></div>
+    <div class="m rv"><div class="media"><img src="work/mark-aya.webp" alt="Aya wordmark" loading="lazy"></div><div class="cap"><b>Aya</b><span class="tiny">Wordmark</span></div></div>
+    <div class="m rv"><div class="media"><img src="work/mark-asteria.webp" alt="Asteria logo" loading="lazy"></div><div class="cap"><b>Asteria</b><span class="tiny">Emblem</span></div></div>
+    <div class="m w6 rv"><div class="media"><img src="work/mark-slouma.webp" alt="Slouma logo on mug" loading="lazy"></div><div class="cap"><b>Slouma</b><span class="tiny">Café identity</span></div></div>
+    <div class="m w6 rv"><div class="media"><img src="work/mark-gogym.webp" alt="GoGym logo in gym" loading="lazy"></div><div class="cap"><b>GoGym</b><span class="tiny">Gym identity</span></div></div>
+    <div class="m rv"><div class="media"><img src="work/mark-hajji.webp" alt="HajjiTex sign" loading="lazy"></div><div class="cap"><b>HajjiTex</b><span class="tiny">Monogram</span></div></div>
+    <div class="m rv"><div class="media"><img src="work/mark-resto.webp" alt="Restaurant logo" loading="lazy"></div><div class="cap"><b>Tunisian Kitchen</b><span class="tiny">Restaurant</span></div></div>
+    <div class="m rv"><div class="media"><img src="work/mark-decorii.webp" alt="Decorii logo" loading="lazy"></div><div class="cap"><b>Decorii</b><span class="tiny">Metal art</span></div></div>
+    <div class="m w6 rv"><div class="media"><img src="work/mark-ostedh.webp" alt="El Ostedh character set" loading="lazy"></div><div class="cap"><b>El Ostedh · Cast</b><span class="tiny">Expressions</span></div></div>
+    <div class="m w6 rv"><div class="media"><img src="work/mark-mornag.webp" alt="Mornag FC logo redesign" loading="lazy"></div><div class="cap"><b>Mornag FC</b><span class="tiny">Crest redesign</span></div></div>
+  </div>
+</section>
+
+<!-- ───── 03 WALLS ───── -->
+<section class="chapter" id="walls">
+  <div class="ch-title">
+    <span class="num display">03</span>
+    <p class="tiny rv">Chapter 03 · Print · Campaigns</p>
+    <h2 class="display rv" style="margin-top:18px">Walls &amp;<br>Posters</h2>
+    <p class="d rv">Event posters, artist tributes and campaigns. Made to be seen from across the street.</p>
+  </div>
+  <div class="pin" data-pin>
+    <div class="sticky"><div class="track">
+      <div class="slide tall"><div class="media"><img src="work/poster-bats.webp" alt="Bats Fight poster" loading="lazy"></div><div class="cap"><b>Bats Fight</b><span class="tiny">Event</span></div></div>
+      <div class="slide tall"><div class="media"><img src="work/poster-frank.webp" alt="Frank Ocean poster" loading="lazy"></div><div class="cap"><b>Frank</b><span class="tiny">Tribute</span></div></div>
+      <div class="slide tall"><div class="media"><img src="work/poster-kencarson.webp" alt="Ken Carson poster" loading="lazy"></div><div class="cap"><b>Ken Carson</b><span class="tiny">Tribute</span></div></div>
+      <div class="slide tall"><div class="media"><img src="work/poster-yeat.webp" alt="Yeat poster" loading="lazy"></div><div class="cap"><b>Yeat</b><span class="tiny">Tribute</span></div></div>
+      <div class="slide tall"><div class="media"><img src="work/poster-sidibouSaid.webp" alt="Sidi Bou Said event poster" loading="lazy"></div><div class="cap"><b>Sidi Bou Said</b><span class="tiny">Event</span></div></div>
+      <div class="slide tall"><div class="media"><img src="work/poster-theatre.webp" alt="Theatre class poster" loading="lazy"></div><div class="cap"><b>Cours de théâtre</b><span class="tiny">Event</span></div></div>
+      <div class="slide text"><p class="tiny">EcoLight · campaign</p><h4>Power, made visible</h4><p class="d">A clean-energy campaign across posters, flyers and billboards, from one visual system.</p></div>
+      <div class="slide tall"><div class="media"><img src="work/poster-ecolight.webp" alt="EcoLight poster" loading="lazy"></div><div class="cap"><b>EcoLight</b><span class="tiny">Poster</span></div></div>
+      <div class="slide tall"><div class="media"><img src="work/poster-energy.webp" alt="Energy revolution poster" loading="lazy"></div><div class="cap"><b>The Revolution</b><span class="tiny">Poster</span></div></div>
+      <div class="slide wide"><div class="media"><img src="work/poster-billboard.webp" alt="EcoLight billboard" loading="lazy"></div><div class="cap"><b>EcoLight</b><span class="tiny">Billboard</span></div></div>
+      <div class="slide wide"><div class="media"><img src="work/poster-fr1.webp" alt="Can you see what I see poster" loading="lazy"></div><div class="cap"><b>Pouvez-vous voir</b><span class="tiny">Teaser</span></div></div>
+      <div class="slide wide"><div class="media"><img src="work/poster-teasing.webp" alt="Teaser visual" loading="lazy"></div><div class="cap"><b>Vois-tu</b><span class="tiny">Teaser</span></div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ───── 04 WORLDS ───── -->
+<section class="chapter" id="worlds">
+  <div class="ch-title">
+    <span class="num display">04</span>
+    <p class="tiny rv">Chapter 04 · Game UI</p>
+    <h2 class="display rv" style="margin-top:18px">Playable<br>Worlds</h2>
+    <p class="d rv">Menus, HUDs and key art for games. The interface should feel like part of the world, not a layer on top of it.</p>
+  </div>
+  <div class="games">
+    <div class="stack">
+      <div class="media rv"><img src="work/game-stratlab-menu.webp" alt="StratLab X menu" loading="lazy"></div>
+      <div class="media rv"><img src="work/game-stratlab-market.webp" alt="StratLab X market screen" loading="lazy"></div>
+      <div class="cap rv"><b>StratLab X</b><a class="tiny" href="https://github.com/ManaiFares/PierreChartierBacktester" target="_blank" rel="noopener">Finance game ↗</a></div>
+    </div>
+    <div class="stack">
+      <div class="media rv"><img src="work/game-multimax-menu.webp" alt="Multi Max main menu" loading="lazy"></div>
+      <div class="media rv"><img src="work/game-multimax-settings.webp" alt="Multi Max settings screen" loading="lazy"></div>
+      <div class="media rv"><img src="work/game-multimax-lvl.webp" alt="Multi Max level" loading="lazy"></div>
+      <div class="cap rv"><b>Multi Max</b><span class="tiny">2D space game</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── 05 WEAR ───── -->
+<section class="chapter" id="wear">
+  <div class="ch-title">
+    <span class="num display">05</span>
+    <p class="tiny rv">Chapter 05 · Apparel</p>
+    <h2 class="display rv" style="margin-top:18px">Wearables</h2>
+    <p class="d rv">Tees and hoodies, from flat sketch to drop.</p>
+  </div>
+  <div class="wear">
+    <div class="rv"><div class="media"><img src="work/wear-tee.webp" alt="Graphic tee" loading="lazy"></div><div class="cap"><b>Graphic Tee</b><span class="tiny">Oversized</span></div></div>
+    <div class="rv"><div class="media"><img src="work/wear-hoodie.webp" alt="Hoodie design" loading="lazy"></div><div class="cap"><b>Hoodie</b><span class="tiny">Front / back</span></div></div>
+    <div class="rv"><div class="media"><img src="work/wear-zip.webp" alt="Zip hoodie" loading="lazy"></div><div class="cap"><b>Zip Hoodie</b><span class="tiny">Colourway</span></div></div>
+  </div>
+</section>
+
+<!-- ───── CONTACT ───── -->
+<section class="end" id="contact">
+  <img class="ghost" src="me-color.png" alt="">
+  <p class="tiny rv">Get in touch</p>
+  <h2 class="display rv" style="margin-top:22px"><a href="mailto:manaifares.designz@gmail.com">Let's make</a><br><a href="https://www.behance.net/manaifadesignzz" target="_blank" rel="noopener">something.</a></h2>
+  <div class="links rv">
+    <a href="mailto:manaifares.designz@gmail.com">Email</a>
+    <a href="https://www.behance.net/manaifadesignzz" target="_blank" rel="noopener">Behance</a>
+    <a href="https://github.com/ManaiFares" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linktr.ee/Fares.Manai" target="_blank" rel="noopener">Linktree</a>
+  </div>
+</section>
+
+<footer><span class="tiny">© 2026 Fares Manai</span><span class="tiny">Designed &amp; built in Tunis</span></footer>
+
+<script>
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+
+  const cur = $('#cur'); let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
+  addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  $$('.media,.chap,a').forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cur.classList.remove('hover'));
+  });
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold:.15 });
+  $$('.rv').forEach(el => io.observe(el));
+
+  const wordsEl = $('.words');
+  wordsEl.innerHTML = wordsEl.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+  const wordEls = $$('.words .w');
+
+  const pins = $$('[data-pin]').map(pin => ({ pin, track: pin.querySelector('.track') }));
+  function sizePins(){ pins.forEach(p => { p.dist = Math.max(0, p.track.scrollWidth - innerWidth); p.pin.style.height = (innerHeight + p.dist) + 'px'; }); }
+  addEventListener('load', sizePins); addEventListener('resize', sizePins); sizePins();
+
+  function fitName(){const n=document.querySelector('.hero .name'),h=document.querySelector('.hero');n.style.fontSize='100px';n.style.display='inline-block';n.style.width='auto';const w=n.getBoundingClientRect().width;n.style.display='';n.style.width='100%';n.style.fontSize=(100*h.clientWidth/w*0.97)+'px';}
+fitName();addEventListener('resize',fitName);document.fonts&&document.fonts.ready.then(fitName);
+const band = $('#band'), progress = $('#progress'), me = $('#me'), name = $('.hero .name');
+  const nums = $$('.ch-title .num'), stacks = $$('.games .stack'), ghost = $('.end .ghost');
+  let lastY = scrollY, vel = 0, bandX = 0, meReady = false;
+  setTimeout(() => { meReady = true; me.classList.remove('me-in'); me.style.opacity = 1; }, 2400);
+
+  function frame(){
+    const y = scrollY, H = innerHeight, max = document.documentElement.scrollHeight - H;
+    progress.style.transform = `scaleX(${max ? y/max : 0})`;
+
+    vel = lerp(vel, y - lastY, .12); lastY = y;
+    bandX -= 0.7 + Math.abs(vel) * 0.45;
+    const half = band.scrollWidth / 2; if (-bandX >= half) bandX += half;
+    band.style.transform = `translateX(${bandX}px)`;
+
+    // hero: you drift down slowly while the name spreads and rises, so depth grows
+    if (y < H * 1.2) {
+      const k = y / H;
+      if (meReady) me.style.transform = `translateX(-50%) translateY(${k * 12}vh) scale(${1 + k*0.03})`;
+      name.style.transform = `translate(-50%, ${-k*14}vh)`;
+      name.style.letterSpacing = `${-0.04 + k*0.03}em`;
+    }
+
+    const sr = wordsEl.getBoundingClientRect();
+    const sp = clamp((H*0.85 - sr.top) / (sr.height + H*0.25), 0, 1);
+    wordEls.forEach((w,i) => w.style.opacity = (sp * wordEls.length > i) ? 1 : .14);
+
+    pins.forEach(p => {
+      const r = p.pin.getBoundingClientRect();
+      const t = p.dist ? clamp(-r.top / p.dist, 0, 1) : 0;
+      p.track.style.transform = `translateX(${-t * p.dist}px)`;
+    });
+
+    nums.forEach(n => { const r = n.parentElement.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) n.style.transform = `translateY(${r.top * -0.25}px)`; });
+    stacks.forEach((s,i) => { const r = s.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) s.style.transform = `translateY(${r.top * (i ? -0.12 : 0.05)}px)`; });
+
+    const gr = ghost.parentElement.getBoundingClientRect();
+    if (gr.top < H && gr.bottom > 0) ghost.style.transform = `translateY(${gr.top * 0.12}px)`;
+
+    cx = lerp(cx, mx, .2); cy = lerp(cy, my, .2);
+    cur.style.transform = `translate(${cx}px, ${cy}px)`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
