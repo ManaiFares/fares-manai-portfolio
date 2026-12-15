@@ -229,6 +229,19 @@
   .aboutStick .words { padding-top:0; padding-bottom:0; will-change:transform,opacity; }
   .slide, .marks .m, .bento, .ch-title, .end { will-change:scale; }
   @media (max-width:900px){ .heroRun{height:170vh;} .aboutRun{height:220vh;} }
+
+  .acts { height:520vh; position:relative; }
+  .actsStick { position:sticky; top:0; height:100vh; margin:0 14px; border-radius:36px; overflow:hidden; background:#023bff; will-change:scale; }
+  .act { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; opacity:0; }
+  .act .logo { height:min(80vh,76vw); width:min(80vh,76vw); object-fit:contain; will-change:transform,opacity; position:relative; z-index:1; }
+  .act .bgword { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:900 34vw/1 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.05em; color:rgba(255,255,255,.1); white-space:nowrap; will-change:transform; }
+  .act .acap { position:absolute; left:44px; bottom:38px; z-index:2; color:#fff; }
+  .act .acap .tiny { color:rgba(255,255,255,.7); }
+  .act .acap h3 { font:900 clamp(30px,3.6vw,58px)/1 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.03em; margin-top:8px; }
+  .dots { position:absolute; right:34px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:12px; z-index:3; }
+  .dots i { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.35); transition:transform .4s, background .4s; }
+  .dots i.on { background:#fff; transform:scale(1.5); }
+  @media (max-width:900px){ .acts{height:440vh;} .actsStick{margin:0 8px;border-radius:26px;} .act .acap{left:22px;bottom:26px;} .dots{right:16px;} }
 </style>
 </head>
 <body>
@@ -270,7 +283,7 @@
   <div class="head"><h2 class="display rv">Selected<br>work</h2><span class="tiny">Three chapters · 2024 to 2026</span></div>
   <div class="bento">
   <a class="tile t1 rv" style="transition-delay:0s" href="#screens"><span class="n">01</span><h3>Screens &amp; Systems</h3><p>UI/UX and web, designed end to end in Figma</p><span class="cnt">3 projects</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/ui-vos-landing.webp" alt="" loading="lazy"><img src="work/ui-cultivate-home.webp" alt="" loading="lazy"><img src="work/ui-aldawry-screens.webp" alt="" loading="lazy"></div></a>
-  <a class="tile t2 rv" style="transition-delay:0.08s" href="#marks"><span class="n">02</span><h3>Marks &amp; Mascots</h3><p>Logos and identities drawn from a single line</p><span class="cnt">12 projects</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/mark-larpers.webp" alt="" loading="lazy"><img src="work/mark-heybro.webp" alt="" loading="lazy"><img src="work/mark-aya.webp" alt="" loading="lazy"></div></a>
+  <a class="tile t2 rv" style="transition-delay:0.08s" href="#marks"><span class="n">02</span><h3>Marks &amp; Mascots</h3><p>Logos and identities drawn from a single line</p><span class="cnt">3 logos</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/mark-larpers.webp" alt="" loading="lazy"><img src="work/mark-heybro.webp" alt="" loading="lazy"><img src="work/mark-aya.webp" alt="" loading="lazy"></div></a>
   <a class="tile t3 rv" style="transition-delay:0.16s" href="#walls"><span class="n">03</span><h3>Walls &amp; Posters</h3><p>Print and campaigns loud enough to stop a scroll</p><span class="cnt">10 projects</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/poster-bats.webp" alt="" loading="lazy"><img src="work/poster-kencarson.webp" alt="" loading="lazy"><img src="work/poster-yeat.webp" alt="" loading="lazy"></div></a>
   </div>
 </section>
@@ -306,22 +319,14 @@
     <span class="num display">02</span>
     <p class="tiny rv">Chapter 02 · Logos · Identity</p>
     <h2 class="display rv" style="margin-top:18px">Marks &amp;<br>Mascots</h2>
-    <p class="d rv">Logos and characters for gyms, kitchens, clubs and studios. Built to read on a sticker and on a storefront.</p>
+    <p class="d rv">Three logos, shown big: a mascot, a wordmark and a character. Built to read on a sticker and on a storefront.</p>
   </div>
-  <div class="marks">
-    <div class="m w8 rv"><div class="media"><img src="work/mark-larpers.webp" alt="Larpers brand sheet" loading="lazy"></div><div class="cap"><b>Larpers</b><span class="tiny">Brand sheet</span></div></div>
-    <div class="m rv"><div class="media"><img src="work/mark-heybro.webp" alt="HeyBro mascot" loading="lazy"></div><div class="cap"><b>HeyBro!</b><span class="tiny">Mascot</span></div></div>
-    <div class="m rv"><div class="media"><img src="work/mark-ostedh-last.webp" alt="El Ostedh logo" loading="lazy"></div><div class="cap"><b>El Ostedh</b><span class="tiny">Character</span></div></div>
-    <div class="m rv"><div class="media"><img src="work/mark-aya.webp" alt="Aya wordmark" loading="lazy"></div><div class="cap"><b>Aya</b><span class="tiny">Wordmark</span></div></div>
-    <div class="m rv"><div class="media"><img src="work/mark-asteria.webp" alt="Asteria logo" loading="lazy"></div><div class="cap"><b>Asteria</b><span class="tiny">Emblem</span></div></div>
-    <div class="m w6 rv"><div class="media"><img src="work/mark-slouma.webp" alt="Slouma logo on mug" loading="lazy"></div><div class="cap"><b>Slouma</b><span class="tiny">Café identity</span></div></div>
-    <div class="m w6 rv"><div class="media"><img src="work/mark-gogym.webp" alt="GoGym logo in gym" loading="lazy"></div><div class="cap"><b>GoGym</b><span class="tiny">Gym identity</span></div></div>
-    <div class="m rv"><div class="media"><img src="work/mark-hajji.webp" alt="HajjiTex sign" loading="lazy"></div><div class="cap"><b>HajjiTex</b><span class="tiny">Monogram</span></div></div>
-    <div class="m rv"><div class="media"><img src="work/mark-resto.webp" alt="Restaurant logo" loading="lazy"></div><div class="cap"><b>Tunisian Kitchen</b><span class="tiny">Restaurant</span></div></div>
-    <div class="m rv"><div class="media"><img src="work/mark-decorii.webp" alt="Decorii logo" loading="lazy"></div><div class="cap"><b>Decorii</b><span class="tiny">Metal art</span></div></div>
-    <div class="m w6 rv"><div class="media"><img src="work/mark-ostedh.webp" alt="El Ostedh character set" loading="lazy"></div><div class="cap"><b>El Ostedh · Cast</b><span class="tiny">Expressions</span></div></div>
-    <div class="m w6 rv"><div class="media"><img src="work/mark-mornag.webp" alt="Mornag FC logo redesign" loading="lazy"></div><div class="cap"><b>Mornag FC</b><span class="tiny">Crest redesign</span></div></div>
-  </div>
+  <div class="acts" id="acts"><div class="actsStick" id="actsStick">
+    <div class="act" data-bg="#023bff"><span class="bgword" aria-hidden="true">HEYBRO</span><img class="logo" src="work/mark-heybro.webp" alt="HeyBro mascot logo" loading="lazy"><div class="acap"><p class="tiny">Mascot · 1 of 3</p><h3>HeyBro!</h3></div></div>
+    <div class="act" data-bg="#000000"><span class="bgword" aria-hidden="true">AYA</span><img class="logo" src="work/mark-aya.webp" alt="Aya wordmark" loading="lazy"><div class="acap"><p class="tiny">Wordmark · 2 of 3</p><h3>Aya</h3></div></div>
+    <div class="act" data-bg="#402bff"><span class="bgword" aria-hidden="true">OSTEDH</span><img class="logo" src="work/mark-ostedh-last.webp" alt="El Ostedh character logo" loading="lazy"><div class="acap"><p class="tiny">Character · 3 of 3</p><h3>El Ostedh</h3></div></div>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div></div>
 </section>
 
 <!-- ───── 03 WALLS ───── -->
@@ -400,7 +405,7 @@
   function fitName(){const n=document.querySelector('.hero .name'),h=document.querySelector('.hero'),c=n.querySelectorAll('.ch');n.style.setProperty('--sy',1);n.style.fontSize='100px';const r=n.getBoundingClientRect(),f=c[0].getBoundingClientRect(),l=c[c.length-1].getBoundingClientRect();const cF=(f.left+f.right)/2-r.left,cS=(l.left+l.right)/2-r.left,k=h.clientWidth/(cS-cF);n.style.fontSize=(100*k)+'px';n.style.setProperty('--nx',(-cF*k)+'px');const m=document.createElement('span');m.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';n.appendChild(m);const n2=n.getBoundingClientRect(),base=m.getBoundingClientRect().top-n2.top;n.removeChild(m);const cx=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(n);cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const asc=cx.measureText('FARES').actualBoundingBoxAscent;n.style.setProperty('--ny',(-(base-asc)-2)+'px');n.style.transformOrigin='0 '+(base-asc)+'px';n.style.setProperty('--sy',(h.clientHeight*0.5)/asc);}
 fitName();addEventListener('resize',fitName);document.fonts&&document.fonts.ready.then(fitName);
 const navEl=document.querySelector('nav'),endEl=document.querySelector('.end');
-function navTone(){const r=endEl.getBoundingClientRect();navEl.classList.toggle('on-dark',r.top<50&&r.bottom>50);}
+function navTone(){const r=endEl.getBoundingClientRect();const q=document.getElementById('acts').getBoundingClientRect();navEl.classList.toggle('on-dark',(r.top<50&&r.bottom>50)||(q.top<50&&q.bottom>50));}
 addEventListener('scroll',navTone,{passive:true});navTone();
 (function(){const h=document.querySelector('.hero'),nm=h.querySelector('.name'),pic=h.querySelector('.me'),chs=[...nm.querySelectorAll('.ch')];const lens=document.getElementById('lens');let tx=0,ty=0,cx=0,cy=0,mx=-999,my=-999,run=false,lr=0,tr=0,lpx=-999,lpy=-999;const hr0=()=>h.getBoundingClientRect();function rc(c,r,sy){const hr=hr0();c.style.setProperty('--rx',(hr.left+hr.width/2-r.left)+'px');c.style.setProperty('--ry',((hr.top+hr.height*.36-r.top)/sy)+'px')}function rcAll(){const sy=parseFloat(nm.style.getPropertyValue('--sy'))||1;chs.forEach(c=>rc(c,c.getBoundingClientRect(),sy))}setTimeout(rcAll,2600);addEventListener('resize',rcAll);
 function loop(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;nm.style.translate=(-cx*26)+'px '+(-cy*14)+'px';pic.style.translate=(cx*20)+'px '+(cy*10)+'px';pic.style.rotate=(cx*1.6)+'deg';lens.style.translate=pic.style.translate;lens.style.rotate=pic.style.rotate;
@@ -450,6 +455,8 @@ const progress = $('#progress'), me = $('#me'), name = $('.hero .name');
   setTimeout(() => { meReady = true; me.classList.remove('me-in'); me.style.opacity = 1; }, 2400);
 
   const zoomIn = [...$$('.bento'), ...$$('.ch-title'), ...$$('.marks .m')].map(el => ({el, from: el.classList.contains('m') ? .9 : .86, span: el.classList.contains('m') ? .5 : .8})), slides = $$('.pin .slide'), endSec = $('#contact');
+  const actsEl = $('#acts'), actsStick = $('#actsStick'), actEls = $$('.act'), dotEls = $$('.dots i'), actBg = actEls.map(a => a.dataset.bg);
+  const mixHex = (a, b, f) => { const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)), A = p(a), B = p(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i]-v)*f)).join(',') + ')'; };
   function frame(){
     const y = scrollY, H = innerHeight, max = document.documentElement.scrollHeight - H;
     progress.style.transform = `scaleX(${max ? y/max : 0})`;
@@ -483,6 +490,26 @@ const progress = $('#progress'), me = $('#me'), name = $('.hero .name');
     const gr = ghost.parentElement.getBoundingClientRect();
     if (gr.top < H && gr.bottom > 0) ghost.style.transform = `translateY(${gr.top * 0.12}px)`;
 
+    // marks: three-act zoom presentation with colour switching
+    { const r = actsEl.getBoundingClientRect(), prog = clamp(-r.top / (r.height - H), 0, 1), PP = -.6 + prog * 3.1;
+      const ease = v => 1 - Math.pow(1 - v, 3), sm = v => v*v*(3-2*v);
+      actEls.forEach((a, i) => {
+        const t = PP - i, e = clamp((t + .6) / .6, 0, 1), x = clamp((t - .35) / .5, 0, 1);
+        const op = ease(e) * (1 - clamp((x - .4) / .6, 0, 1));
+        a.style.opacity = op > .01 ? 1 : 0;
+        const lg = a.firstElementChild.nextElementSibling, bw = a.firstElementChild, cap = a.lastElementChild;
+        lg.style.transform = `scale(${(.3 + .7*ease(e)) * (1 + .1*clamp(t/.35,0,1)) * (1 + x*x*2.8)}) rotate(${(1 - ease(e)) * -16 + x*12}deg)`;
+        lg.style.opacity = op;
+        bw.style.transform = `translate(calc(-50% + ${(-t*22)}vw), -50%) scale(${1 + x*.6})`; bw.style.opacity = op;
+        cap.style.opacity = clamp(1 - Math.abs(t - .08) / .4, 0, 1); cap.style.transform = `translateY(${(1 - clamp(1 - Math.abs(t - .08) / .4, 0, 1)) * 24}px)`;
+      });
+      let ci = clamp(Math.round(PP), 0, 2);
+      let k = clamp(Math.floor(PP + .45), 0, 2), f = k < 2 ? sm(clamp((PP - (k + .45)) / .3, 0, 1)) : 0;
+      actsStick.style.background = mixHex(actBg[k], actBg[Math.min(2, k + 1)], f);
+      dotEls.forEach((d, i) => d.classList.toggle('on', i === ci));
+      const zi = clamp((H - r.top) / (H * .8), 0, 1), zo = clamp((r.bottom - H*.3) / (H*.7), 0, 1);
+      actsStick.style.scale = (.88 + .12*ease(zi)) * (.88 + .12*ease(zo)) / (.88 + .12*ease(zo) > 0 ? 1 : 1);
+    }
     // presentation zoom: things grow into place as they arrive
     zoomIn.forEach(o => { const r = o.el.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) return; const e = clamp((H - r.top) / (H * o.span), 0, 1); o.el.style.scale = o.from + (1 - o.from) * (1 - Math.pow(1 - e, 3)); });
     slides.forEach(sl => { const r = sl.getBoundingClientRect(); if (r.right < -100 || r.left > innerWidth + 100) return; const d = Math.min(1, Math.abs(r.left + r.width/2 - innerWidth/2) / (innerWidth*.62)); sl.style.scale = 1 - .13 * d*d; });
