@@ -56,6 +56,7 @@
   .hero .name .ch:nth-child(1){animation-delay:.15s} .hero .name .ch:nth-child(2){animation-delay:.27s} .hero .name .ch:nth-child(3){animation-delay:.39s} .hero .name .ch:nth-child(4){animation-delay:.51s} .hero .name .ch:nth-child(5){animation-delay:.63s}
   @keyframes chIn { to { transform:none; opacity:1; } }
   .hero .me { position:absolute; left:50%; bottom:0; height:90%; width:auto; max-width:94%; transform:translateX(-50%); z-index:2; will-change:transform; filter:drop-shadow(0 30px 40px rgba(19,19,19,.25)); }
+  #bgfx { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   .hero .me-lens { position:absolute; left:50%; bottom:0; height:90%; width:auto; max-width:94%; transform:translateX(-50%); z-index:3; pointer-events:none; }
   @media (hover:none){ .hero .me-lens{display:none;} }
   .me-in { opacity:0; animation:meIn 1.8s .6s cubic-bezier(.2,.8,.2,1) forwards; }
@@ -241,6 +242,7 @@
 
 <!-- ───── HERO ───── -->
 <header class="hero" id="hero">
+  <canvas id="bgfx" aria-hidden="true"></canvas>
   <h1 class="name softbig" aria-label="Fares"><span class="ch">F</span><span class="ch">A</span><span class="ch">R</span><span class="ch">E</span><span class="ch">S</span></h1>
   <img class="me me-in" id="me" src="me-color.png" alt="Fares Manai">
   <canvas class="me-lens" id="lens" aria-hidden="true"></canvas>
@@ -459,6 +461,20 @@ function hit(u,v){if(u<0||v<0||u>=1||v>=1)return false;if(!md)return true;return
 function go(){if(!run){run=true;requestAnimationFrame(frame)}}
 hero.addEventListener('mousemove',e=>{if(!cv.width)size();if(!cv.width)return;const b=cv.getBoundingClientRect(),k=cv.width/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,inside=hit(x/cv.width,y/cv.height);if(inside){gx=x;gy=y;hov=true;go()}else if(hov){hov=false;go()}});
 hero.addEventListener('mouseleave',()=>{if(hov){hov=false;go()}});addEventListener('resize',size);pic.complete?size():pic.addEventListener('load',size);size();go()})();
+(function(){const hero=document.querySelector('.hero'),cv=document.getElementById('bgfx'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let w=0,h=0,mx=.5,my=.5,tx=.5,ty=.5,hv=0,hvt=0,on=true,run=false,ph=0,last=0;
+function size(){const k=.5;w=cv.width=Math.round(hero.clientWidth*k);h=cv.height=Math.round(hero.clientHeight*k)}
+function ring(cx0,cy0,r,gap,t,seg){const a=[];for(let i=0;i<seg;i++){const th=i/seg*6.2832,R=r+gap*(.42*Math.sin(3*th+t*.7+r/gap*.35)+.26*Math.sin(5*th-t*.9+r/gap*.2));a.push([cx0+R*Math.cos(th),cy0+R*Math.sin(th)*1.0])}return a}
+function path(pts){c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath()}
+function draw(now){const t=now/1000,dt=Math.min(.05,t-last||.016);last=t;mx+=(tx-mx)*.04;my+=(ty-my)*.04;hv+=(hvt-hv)*.05;ph+=dt*(.22+.5*hv);
+c.clearRect(0,0,w,h);const cx0=w*(.5+(mx-.5)*.16),cy0=h*(.36+(my-.5)*.1),gap=h*.115,fl=Math.floor(ph),fr=ph-fl,N=Math.ceil(Math.hypot(w,h)/gap)+2,seg=72;
+for(let j=1;j<=N;j++){if(((j-fl)%2+2)%2)continue;const o=ring(cx0,cy0,(j+fr)*gap,gap,t,seg),i2=ring(cx0,cy0,(j-1+fr)*gap,gap,t,seg);c.beginPath();path(o);path(i2.reverse());const fade=Math.max(0,1-(j+fr)/N*.55);c.fillStyle='rgba(207,124,41,'+((.105+.08*hv)*fade)+')';c.fill('evenodd');c.lineWidth=2;c.strokeStyle='rgba(255,250,240,'+(.3*fade)+')';c.stroke()}
+const g=c.createRadialGradient(cx0,cy0,0,cx0,cy0,h*.55);g.addColorStop(0,'rgba(255,248,235,'+(.35+.2*hv)+')');g.addColorStop(1,'rgba(255,248,235,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
+if(on&&!calm)requestAnimationFrame(draw);else run=false}
+function go(){if(!run){run=true;requestAnimationFrame(draw)}}
+hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;hvt=1});
+hero.addEventListener('mouseleave',()=>{tx=.5;ty=.5;hvt=0});
+new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on)go()},{threshold:0}).observe(hero);
+addEventListener('resize',()=>{size();if(calm)draw(0)});size();calm?draw(0):go()})();
 const band = $('#band'), progress = $('#progress'), me = $('#me'), name = $('.hero .name');
   const nameChs = [...name.querySelectorAll('.ch')]; const nums = $$('.ch-title .num'), stacks = $$('.games .stack'), ghost = $('#ghost');
   let lastY = scrollY, vel = 0, bandX = 0, meReady = false;
