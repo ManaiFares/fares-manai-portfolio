@@ -49,9 +49,10 @@
   .hero { position:relative; margin:0; height:100vh; min-height:620px; border-radius:0; overflow:hidden; isolation:isolate;
     background:radial-gradient(ellipse at 50% 38%, #f3f2ef 0%, #d9d6d0 55%, #bdbab3 100%); box-shadow:none; }
   .hero::before { content:none; }
+  .hero::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse 38% 34% at 56% 76%, rgba(207,124,41,.28), transparent 70%), radial-gradient(ellipse 60% 50% at 50% 100%, rgba(19,19,19,.16), transparent 70%); mix-blend-mode:multiply; }
   .hero .name { position:absolute; left:0; top:-.09em; width:max-content; text-align:left; white-space:nowrap; z-index:1; transform:translate(var(--nx,0px),var(--ny,0px)) scaleY(var(--sy,1)); padding-top:.05em;
     font:900 clamp(140px,25.5vw,440px)/.8 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.04em; text-transform:uppercase; will-change:transform; }
-  .hero .name .ch { display:inline-block; padding-bottom:.3em; color:transparent; background-image:radial-gradient(rgba(19,19,19,.16) 1.2px, transparent 1.8px), linear-gradient(180deg,#c4c1ba 0%,#a6a39c 100%); background-size:6px 6px,100% 100%; -webkit-background-clip:text; background-clip:text; transform:translateY(110%); opacity:0; animation:chIn 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+  .hero .name .ch { display:inline-block; padding-bottom:.3em; color:transparent; background-image:radial-gradient(circle 300px at var(--lx,-999px) var(--ly,-999px), rgba(207,124,41,.95) 0%, rgba(207,124,41,.55) 40%, rgba(207,124,41,0) 100%), radial-gradient(rgba(19,19,19,.16) 1.2px, transparent 1.8px), linear-gradient(180deg,#c4c1ba 0%,#a6a39c 100%); background-size:100% 100%,6px 6px,100% 100%; -webkit-background-clip:text; background-clip:text; transform:translateY(110%); opacity:0; animation:chIn 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
   .hero .name .ch:nth-child(1){animation-delay:.15s} .hero .name .ch:nth-child(2){animation-delay:.27s} .hero .name .ch:nth-child(3){animation-delay:.39s} .hero .name .ch:nth-child(4){animation-delay:.51s} .hero .name .ch:nth-child(5){animation-delay:.63s}
   @keyframes chIn { to { transform:none; opacity:1; } }
   .hero .me { position:absolute; left:50%; bottom:0; height:90%; width:auto; max-width:94%; transform:translateX(-50%); z-index:2; will-change:transform; filter:drop-shadow(0 30px 40px rgba(19,19,19,.25)); }
@@ -363,6 +364,12 @@ fitName();addEventListener('resize',fitName);document.fonts&&document.fonts.read
 const navEl=document.querySelector('nav'),endEl=document.querySelector('.end');
 function navTone(){const r=endEl.getBoundingClientRect();navEl.classList.toggle('on-dark',r.top<50&&r.bottom>50);}
 addEventListener('scroll',navTone,{passive:true});navTone();
+(function(){const h=document.querySelector('.hero'),nm=h.querySelector('.name'),pic=h.querySelector('.me'),chs=[...nm.querySelectorAll('.ch')];let tx=0,ty=0,cx=0,cy=0,mx=-999,my=-999,run=false;
+function loop(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;nm.style.translate=(-cx*26)+'px '+(-cy*14)+'px';pic.style.translate=(cx*20)+'px '+(cy*10)+'px';
+const sy=parseFloat(nm.style.getPropertyValue('--sy'))||1;chs.forEach(c=>{const r=c.getBoundingClientRect();c.style.setProperty('--lx',(mx-r.left)+'px');c.style.setProperty('--ly',((my-r.top)/sy)+'px');});
+if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001||run){requestAnimationFrame(loop)}else{run=false}}
+h.addEventListener('mousemove',e=>{const r=h.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;mx=e.clientX;my=e.clientY;if(!run){run=true;requestAnimationFrame(loop)}});
+h.addEventListener('mouseleave',()=>{tx=0;ty=0;mx=-999;my=-999;run=true;requestAnimationFrame(loop);setTimeout(()=>run=false,900)});})();
 const band = $('#band'), progress = $('#progress'), me = $('#me'), name = $('.hero .name');
   const nums = $$('.ch-title .num'), stacks = $$('.games .stack'), ghost = $('.end .ghost');
   let lastY = scrollY, vel = 0, bandX = 0, meReady = false;
