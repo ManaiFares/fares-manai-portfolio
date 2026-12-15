@@ -218,6 +218,17 @@
   }
   @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} .rv{opacity:1;transform:none;} .me-in{opacity:1;} .hero .name .ch{opacity:1;transform:none;} }
 .hero .name{visibility:hidden}
+
+  html { scroll-behavior:smooth; }
+  .heroRun { height:210vh; position:relative; }
+  .heroRun .hero { position:sticky; top:0; }
+  .hero .me, .hero .me-lens { transform-origin:50% 28%; }
+  #bgfx { transform-origin:50% 40%; }
+  .aboutRun { height:260vh; position:relative; }
+  .aboutStick { position:sticky; top:0; height:100vh; display:flex; align-items:center; overflow:hidden; }
+  .aboutStick .words { padding-top:0; padding-bottom:0; will-change:transform,opacity; }
+  .slide, .marks .m, .bento, .ch-title, .end { will-change:scale; }
+  @media (max-width:900px){ .heroRun{height:170vh;} .aboutRun{height:220vh;} }
 </style>
 </head>
 <body>
@@ -241,6 +252,7 @@
 </nav>
 
 <!-- ───── HERO ───── -->
+<div class="heroRun" id="heroRun">
 <header class="hero" id="hero">
   <canvas id="bgfx" aria-hidden="true"></canvas>
   <h1 class="name softbig" aria-label="Fares"><span class="ch">F</span><span class="ch">A</span><span class="ch">R</span><span class="ch">E</span><span class="ch">S</span></h1>
@@ -248,19 +260,18 @@
   <canvas class="me-lens" id="lens" aria-hidden="true"></canvas>
   <img id="comic" src="me-skeleton.png" alt="" style="display:none">
 </header>
+</div>
 
 
-<section class="words" id="about">I'm Fares, a designer from Tunis. I draw interfaces in Figma, build brand marks from a single line, and make posters loud enough to stop a scroll. Every screen is a small argument for how a person should feel, and I try to win it quietly.</section>
+<div class="aboutRun" id="about"><div class="aboutStick"><section class="words">I'm Fares, a designer from Tunis. I draw interfaces in Figma, build brand marks from a single line, and make posters loud enough to stop a scroll. Every screen is a small argument for how a person should feel, and I try to win it quietly.</section></div></div>
 
 <!-- ───── INDEX ───── -->
 <section class="chapters" id="work">
-  <div class="head"><h2 class="display rv">Selected<br>work</h2><span class="tiny">Five chapters · 2024 to 2026</span></div>
+  <div class="head"><h2 class="display rv">Selected<br>work</h2><span class="tiny">Three chapters · 2024 to 2026</span></div>
   <div class="bento">
   <a class="tile t1 rv" style="transition-delay:0s" href="#screens"><span class="n">01</span><h3>Screens &amp; Systems</h3><p>UI/UX and web, designed end to end in Figma</p><span class="cnt">3 projects</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/ui-vos-landing.webp" alt="" loading="lazy"><img src="work/ui-cultivate-home.webp" alt="" loading="lazy"><img src="work/ui-aldawry-screens.webp" alt="" loading="lazy"></div></a>
   <a class="tile t2 rv" style="transition-delay:0.08s" href="#marks"><span class="n">02</span><h3>Marks &amp; Mascots</h3><p>Logos and identities drawn from a single line</p><span class="cnt">12 projects</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/mark-larpers.webp" alt="" loading="lazy"><img src="work/mark-heybro.webp" alt="" loading="lazy"><img src="work/mark-aya.webp" alt="" loading="lazy"></div></a>
   <a class="tile t3 rv" style="transition-delay:0.16s" href="#walls"><span class="n">03</span><h3>Walls &amp; Posters</h3><p>Print and campaigns loud enough to stop a scroll</p><span class="cnt">10 projects</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/poster-bats.webp" alt="" loading="lazy"><img src="work/poster-kencarson.webp" alt="" loading="lazy"><img src="work/poster-yeat.webp" alt="" loading="lazy"></div></a>
-  <a class="tile t4 rv" style="transition-delay:0.08s" href="#worlds"><span class="n">04</span><h3>Playable Worlds</h3><p>Game interfaces and the worlds around them</p><span class="cnt">2 games</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/game-stratlab-market.webp" alt="" loading="lazy"><img src="work/game-multimax-lvl.webp" alt="" loading="lazy"></div></a>
-  <a class="tile t5 rv" style="transition-delay:0.16s" href="#wear"><span class="n">05</span><h3>Wearables</h3><p>Graphic tees and hoodies</p><span class="cnt">3 pieces</span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="fan"><img src="work/wear-hoodie.webp" alt="" loading="lazy"><img src="work/wear-tee.webp" alt="" loading="lazy"><img src="work/wear-zip.webp" alt="" loading="lazy"></div></a>
   </div>
 </section>
 
@@ -336,44 +347,6 @@
       <div class="slide wide"><div class="media"><img src="work/poster-fr1.webp" alt="Can you see what I see poster" loading="lazy"></div><div class="cap"><b>Pouvez-vous voir</b><span class="tiny">Teaser</span></div></div>
       <div class="slide wide"><div class="media"><img src="work/poster-teasing.webp" alt="Teaser visual" loading="lazy"></div><div class="cap"><b>Vois-tu</b><span class="tiny">Teaser</span></div></div>
     </div></div>
-  </div>
-</section>
-
-<!-- ───── 04 WORLDS ───── -->
-<section class="chapter" id="worlds">
-  <div class="ch-title">
-    <span class="num display">04</span>
-    <p class="tiny rv">Chapter 04 · Game UI</p>
-    <h2 class="display rv" style="margin-top:18px">Playable<br>Worlds</h2>
-    <p class="d rv">Menus, HUDs and key art for games. The interface should feel like part of the world, not a layer on top of it.</p>
-  </div>
-  <div class="games">
-    <div class="stack">
-      <div class="media rv"><img src="work/game-stratlab-menu.webp" alt="StratLab X menu" loading="lazy"></div>
-      <div class="media rv"><img src="work/game-stratlab-market.webp" alt="StratLab X market screen" loading="lazy"></div>
-      <div class="cap rv"><b>StratLab X</b><a class="tiny" href="https://github.com/ManaiFares/PierreChartierBacktester" target="_blank" rel="noopener">Finance game ↗</a></div>
-    </div>
-    <div class="stack">
-      <div class="media rv"><img src="work/game-multimax-menu.webp" alt="Multi Max main menu" loading="lazy"></div>
-      <div class="media rv"><img src="work/game-multimax-settings.webp" alt="Multi Max settings screen" loading="lazy"></div>
-      <div class="media rv"><img src="work/game-multimax-lvl.webp" alt="Multi Max level" loading="lazy"></div>
-      <div class="cap rv"><b>Multi Max</b><span class="tiny">2D space game</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- ───── 05 WEAR ───── -->
-<section class="chapter" id="wear">
-  <div class="ch-title">
-    <span class="num display">05</span>
-    <p class="tiny rv">Chapter 05 · Apparel</p>
-    <h2 class="display rv" style="margin-top:18px">Wearables</h2>
-    <p class="d rv">Tees and hoodies, from flat sketch to drop.</p>
-  </div>
-  <div class="wear">
-    <div class="rv"><div class="media"><img src="work/wear-tee.webp" alt="Graphic tee" loading="lazy"></div><div class="cap"><b>Graphic Tee</b><span class="tiny">Oversized</span></div></div>
-    <div class="rv"><div class="media"><img src="work/wear-hoodie.webp" alt="Hoodie design" loading="lazy"></div><div class="cap"><b>Hoodie</b><span class="tiny">Front / back</span></div></div>
-    <div class="rv"><div class="media"><img src="work/wear-zip.webp" alt="Zip hoodie" loading="lazy"></div><div class="cap"><b>Zip Hoodie</b><span class="tiny">Colourway</span></div></div>
   </div>
 </section>
 
@@ -472,10 +445,11 @@ hero.addEventListener('mouseleave',()=>{tx=.5;ty=.5;hvt=0});
 new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on)go()},{threshold:0}).observe(hero);
 addEventListener('resize',()=>{size();if(calm)draw(0)});size();calm?draw(0):go()})();
 const progress = $('#progress'), me = $('#me'), name = $('.hero .name');
-  const nameChs = [...name.querySelectorAll('.ch')]; const nums = $$('.ch-title .num'), stacks = $$('.games .stack'), ghost = $('#ghost');
+  const heroEl = $('#hero'), bgfxEl = $('#bgfx'), aboutRun = $('#about'); const nameChs = [...name.querySelectorAll('.ch')]; const nums = $$('.ch-title .num'), stacks = $$('.games .stack'), ghost = $('#ghost');
   let lastY = scrollY, vel = 0, meReady = false;
   setTimeout(() => { meReady = true; me.classList.remove('me-in'); me.style.opacity = 1; }, 2400);
 
+  const zoomIn = [...$$('.bento'), ...$$('.ch-title'), ...$$('.marks .m')].map(el => ({el, from: el.classList.contains('m') ? .9 : .86, span: el.classList.contains('m') ? .5 : .8})), slides = $$('.pin .slide'), endSec = $('#contact');
   function frame(){
     const y = scrollY, H = innerHeight, max = document.documentElement.scrollHeight - H;
     progress.style.transform = `scaleX(${max ? y/max : 0})`;
@@ -483,15 +457,18 @@ const progress = $('#progress'), me = $('#me'), name = $('.hero .name');
     vel = lerp(vel, y - lastY, .12); lastY = y;
 
     // hero: you drift down slowly while the name spreads and rises, so depth grows
+    const hp = clamp(y / (H*1.1), 0, 1);
     if (y < H * 1.2) {
       const k = y / H;
-      if (meReady) { me.style.transform = `translateX(-50%) translateY(${k * 12}vh) scale(${1 + k*0.03})`; document.getElementById('lens').style.transform = me.style.transform; }
+      if (meReady) { me.style.transform = `translateX(-50%) translateY(${hp * 16}vh) scale(${1 + hp*0.85})`; document.getElementById('lens').style.transform = me.style.transform; }
       { const sy = parseFloat(name.style.getPropertyValue('--sy')) || 1, off = [.05,.14,.02,.12,.07]; nameChs.forEach((c,i) => c.style.translate = `0 ${-k*H*off[i]/sy}px`); }
       name.style.transform = `translate(var(--nx,0px), calc(var(--ny,0px) + ${-k*14}vh)) scaleY(var(--sy,1))`;
     }
 
-    const sr = wordsEl.getBoundingClientRect();
-    const sp = clamp((H*0.85 - sr.top) / (sr.height + H*0.25), 0, 1);
+    heroEl.style.opacity = 1 - clamp((hp - .62) / .38, 0, 1); bgfxEl.style.transform = `scale(${1 + hp*.6})`;
+    const sr = aboutRun.getBoundingClientRect();
+    const sp = clamp(-sr.top / (sr.height - H) * 1.12, 0, 1);
+    { const ez = clamp(1 - sr.top / H, 0, 1), lz = clamp(1 - sr.bottom / H, 0, 1); wordsEl.style.scale = (.82 + .18*ez) * (1 + .3*lz); wordsEl.style.opacity = Math.min(ez*1.4, 1 - lz*1.2); }
     wordEls.forEach((w,i) => w.style.opacity = (sp * wordEls.length > i) ? 1 : .14);
 
     pins.forEach(p => {
@@ -505,6 +482,11 @@ const progress = $('#progress'), me = $('#me'), name = $('.hero .name');
 
     const gr = ghost.parentElement.getBoundingClientRect();
     if (gr.top < H && gr.bottom > 0) ghost.style.transform = `translateY(${gr.top * 0.12}px)`;
+
+    // presentation zoom: things grow into place as they arrive
+    zoomIn.forEach(o => { const r = o.el.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) return; const e = clamp((H - r.top) / (H * o.span), 0, 1); o.el.style.scale = o.from + (1 - o.from) * (1 - Math.pow(1 - e, 3)); });
+    slides.forEach(sl => { const r = sl.getBoundingClientRect(); if (r.right < -100 || r.left > innerWidth + 100) return; const d = Math.min(1, Math.abs(r.left + r.width/2 - innerWidth/2) / (innerWidth*.62)); sl.style.scale = 1 - .13 * d*d; });
+    { const r = endSec.getBoundingClientRect(); const e = clamp((H - r.top) / (H*.9), 0, 1); endSec.style.scale = .84 + .16*(1 - Math.pow(1 - e, 3)); }
 
     cx = lerp(cx, mx, .2); cy = lerp(cy, my, .2);
     cur.style.transform = `translate(${cx}px, ${cy}px)`;
