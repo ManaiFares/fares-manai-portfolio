@@ -72,12 +72,6 @@
   .hero .chip.a { left:6%; top:62%; } .hero .chip.b { right:6%; top:30%; }
 
   /* marquee */
-  .band { overflow:hidden; white-space:nowrap; padding:46px 0 30px; }
-  .band-track { display:inline-flex; will-change:transform; }
-  .band-track span { font:900 clamp(40px,6vw,96px)/1 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; text-transform:uppercase; letter-spacing:-.035em; padding-right:40px; filter:url(#soft); }
-  .band-track span:nth-child(3n+1) { color:var(--ink); }
-  .band-track span:nth-child(3n+2) { color:var(--stone); }
-  .band-track span:nth-child(3n) { color:var(--amber); }
 
   /* statement */
   .words { font-size:clamp(28px,3.7vw,60px); line-height:1.22; font-weight:800; letter-spacing:-.02em; padding:14vh 44px 14vh; max-width:1280px; }
@@ -254,10 +248,6 @@
   <img id="comic" src="me-skeleton.png" alt="" style="display:none">
 </header>
 
-<div class="band"><div class="band-track" id="band">
-  <span>Screens</span><span>Marks</span><span>Walls</span><span>Worlds</span><span>Wearables</span><span>Systems</span>
-  <span>Screens</span><span>Marks</span><span>Walls</span><span>Worlds</span><span>Wearables</span><span>Systems</span>
-</div></div>
 
 <section class="words" id="about">I'm Fares, a designer from Tunis. I draw interfaces in Figma, build brand marks from a single line, and make posters loud enough to stop a scroll. Every screen is a small argument for how a person should feel, and I try to win it quietly.</section>
 
@@ -456,8 +446,8 @@ OB.forEach((q,i)=>{let tx,ty;if(hov){const a=t*(.8+.1*i)+i*6.2832/N,o=h*(i?(.09+
 const kk=q.k*(hov?2.6:1);q.x+=(tx-q.x)*kk;q.y+=(ty-q.y)*kk});
 const base=h*(.088+.095*L);const on=calm?L>.02:true;
 cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);
-if(on){const rad=(q)=>base*q.f*(calm?1:1);const lay=(col,pad,ph)=>{cx.fillStyle=col;OB.forEach((q,n)=>{blob(cx,q.x,q.y,rad(q)+pad*sc,t+ph+n);cx.fill()})};lay('#cf7c29',13+9*L,0);lay('#fcf3e0',5+3*L,1.7);
-tx2.globalCompositeOperation='source-over';tx2.clearRect(0,0,w,h);tx2.fillStyle='#fff';OB.forEach((q,n)=>{blob(tx2,q.x,q.y,rad(q),t+.6+n);tx2.fill()});tx2.globalCompositeOperation='source-in';tx2.drawImage(art,0,0,w,h);cx.drawImage(tp,0,0);
+if(on){const cyc=9,pp=((t-1.2)%cyc)/cyc,wr=(!calm&&t>1.2&&pp<.62)?Math.pow(Math.sin(pp/.62*Math.PI),1.25)*h*.66:0,ALL=wr>3?OB.concat([{x:w*.5,y:h*.42,f:0,R:wr}]):OB;const rad=(q)=>q.R||base*q.f;const lay=(col,pad,ph)=>{cx.fillStyle=col;ALL.forEach((q,n)=>{blob(cx,q.x,q.y,rad(q)+pad*sc,t+ph+n);cx.fill()})};lay('#cf7c29',13+9*L,0);lay('#fcf3e0',5+3*L,1.7);
+tx2.globalCompositeOperation='source-over';tx2.clearRect(0,0,w,h);tx2.fillStyle='#fff';ALL.forEach((q,n)=>{blob(tx2,q.x,q.y,rad(q),t+.6+n);tx2.fill()});tx2.globalCompositeOperation='source-in';tx2.drawImage(art,0,0,w,h);cx.drawImage(tp,0,0);
 cx.globalCompositeOperation='destination-in';cx.drawImage(art,0,0,w,h);cx.globalCompositeOperation='source-over'}
 if((onscr&&!calm)||hov||L>.01){requestAnimationFrame(frame)}else{run=false;cx.clearRect(0,0,w,h)}}
 new IntersectionObserver(e=>{onscr=e[0].isIntersecting;if(onscr)go()},{threshold:0}).observe(hero);
@@ -480,9 +470,9 @@ hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClientRect();tx=(e
 hero.addEventListener('mouseleave',()=>{tx=.5;ty=.5;hvt=0});
 new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on)go()},{threshold:0}).observe(hero);
 addEventListener('resize',()=>{size();if(calm)draw(0)});size();calm?draw(0):go()})();
-const band = $('#band'), progress = $('#progress'), me = $('#me'), name = $('.hero .name');
+const progress = $('#progress'), me = $('#me'), name = $('.hero .name');
   const nameChs = [...name.querySelectorAll('.ch')]; const nums = $$('.ch-title .num'), stacks = $$('.games .stack'), ghost = $('#ghost');
-  let lastY = scrollY, vel = 0, bandX = 0, meReady = false;
+  let lastY = scrollY, vel = 0, meReady = false;
   setTimeout(() => { meReady = true; me.classList.remove('me-in'); me.style.opacity = 1; }, 2400);
 
   function frame(){
@@ -490,9 +480,6 @@ const band = $('#band'), progress = $('#progress'), me = $('#me'), name = $('.he
     progress.style.transform = `scaleX(${max ? y/max : 0})`;
 
     vel = lerp(vel, y - lastY, .12); lastY = y;
-    bandX -= 0.7 + Math.abs(vel) * 0.45;
-    const half = band.scrollWidth / 2; if (-bandX >= half) bandX += half;
-    band.style.transform = `translateX(${bandX}px)`;
 
     // hero: you drift down slowly while the name spreads and rises, so depth grows
     if (y < H * 1.2) {
