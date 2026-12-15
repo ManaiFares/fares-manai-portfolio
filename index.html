@@ -165,32 +165,7 @@
   .wear .media img { object-fit:contain; background:#cbc8c2; }
 
   /* contact: dark suit card with portrait */
-  .end { position:relative; margin:0 14px 14px; border-radius:36px; background:var(--ink); color:var(--paper); min-height:100vh; padding:12vh 44px 8vh; display:flex; flex-direction:column; justify-content:center; overflow:hidden; isolation:isolate; }
-  .end::before { content:""; position:absolute; inset:0; z-index:0; background:radial-gradient(circle at 78% 70%, rgba(207,124,41,.28), transparent 45%); }
-  .end .col { position:relative; z-index:2; max-width:min(58%,900px); }
-  .end h2 { font-size:clamp(52px,7.6vw,130px); position:relative; z-index:2; filter:url(#softbig); }
-  .end .tiny { color:var(--stone); position:relative; z-index:2; }
-  .end .mailrow { display:flex; align-items:center; gap:28px; margin-top:5vh; flex-wrap:wrap; }
-  .end .badge { position:relative; width:150px; height:150px; border-radius:50%; background:var(--amber); color:#fff; display:grid; place-items:center; flex:0 0 auto; transition:transform .6s cubic-bezier(.2,.8,.2,1); }
-  .end .badge:hover { transform:scale(1.08) rotate(-6deg); }
-  .end .badge svg.ring { position:absolute; inset:0; width:100%; height:100%; animation:spin 16s linear infinite; }
-  .end .badge svg.ring text { font:800 13.5px/1 "Nunito","Segoe UI",sans-serif; letter-spacing:.2em; text-transform:uppercase; fill:#fff; }
-  .end .badge svg.arr { width:34px; height:34px; transform:rotate(-45deg); transition:transform .5s cubic-bezier(.2,.8,.2,1); }
-  .end .badge:hover svg.arr { transform:rotate(0); }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .end .mailtxt { display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
-  .end .mailtxt a { font:900 clamp(20px,2.1vw,34px)/1.05 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.02em; word-break:break-all; transition:color .3s; }
-  .end .mailtxt a:hover { color:var(--amber); }
-  .end .copy { font:800 13px/1 "Nunito","Segoe UI",sans-serif; color:var(--paper); background:rgba(255,255,255,.12); border:0; border-radius:999px; padding:11px 18px; cursor:none; transition:background .3s, transform .3s; }
-  .end .copy:hover { background:rgba(255,255,255,.22); transform:translateY(-2px); } .end .copy.done { background:var(--amber); color:#fff; }
-  .end .rows { list-style:none; margin-top:7vh; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-  .end .rows a { display:flex; flex-direction:column; gap:30px; background:rgba(255,255,255,.08); border-radius:28px; padding:20px 22px; height:100%; position:relative; overflow:hidden; transition:background .4s, transform .5s cubic-bezier(.2,.8,.2,1); }
-  .end .rows a:hover { background:var(--amber); transform:translateY(-6px); }
-  .end .rows b { font:900 clamp(20px,1.8vw,28px)/1 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.02em; }
-  .end .rows span { font-size:13px; font-weight:700; color:var(--stone); transition:color .3s; } .end .rows a:hover span { color:rgba(255,255,255,.9); }
-  .end .rows svg { position:absolute; right:18px; top:18px; width:20px; height:20px; transform:rotate(-45deg); transition:transform .5s cubic-bezier(.2,.8,.2,1); } .end .rows a:hover svg { transform:rotate(0); }
-  .end .clock { margin-top:6vh; display:flex; gap:10px; align-items:center; }
-  .end .clock i { width:9px; height:9px; border-radius:50%; background:var(--amber); animation:blink 2s ease-in-out infinite; }
   @keyframes blink { 50% { opacity:.25; } }
   .end .ghost { position:absolute; right:1vw; bottom:0; height:78vh; z-index:1; will-change:transform; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); pointer-events:auto; }
   .end .ghost img { height:100%; width:auto; display:block; }
@@ -208,12 +183,9 @@
     .hero{margin:0;border-radius:0;} .hero .chip{display:none;} .hero .me{height:74%;}  .hero .bar{left:18px;right:18px;}
     .words,.chapters,.ch-title,.marks,.games,.wear,footer{padding-left:20px;padding-right:20px;} .end{margin:8px;padding:0 22px;border-radius:26px;}
     .bento{grid-template-columns:1fr;grid-auto-rows:minmax(340px,48vh);} .tile,.t1,.t2,.t3,.t4,.t5{grid-column:1;grid-row:auto;padding:24px;} .tile h3{font-size:clamp(30px,9vw,48px);}
-    .end{padding:10vh 22px 6vh;} .end .col{max-width:100%;} .end .rows{grid-template-columns:1fr;} .end .badge{width:116px;height:116px;}
     .marks .m,.marks .m.w6,.marks .m.w8{grid-column:span 12;}
     .games{grid-template-columns:1fr;} .games .stack:nth-child(2){margin-top:0;} .wear{grid-template-columns:1fr;}
     .end .ghost{height:44vh;opacity:.4;pointer-events:none;}
-    .end h2{filter:none;}
-    .end .rows a{background:rgba(34,31,29,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
     .slide.wide .media{width:84vw;height:44vh;} .slide.tall .media{width:62vw;height:54vh;} .slide.sq .media{width:78vw;height:44vh;} .slide.text{width:78vw;}
   }
   @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} .rv{opacity:1;transform:none;} .me-in{opacity:1;} .hero .name .ch{opacity:1;transform:none;} }
@@ -242,6 +214,32 @@
   .dots i { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.35); transition:transform .4s, background .4s; }
   .dots i.on { background:#fff; transform:scale(1.5); }
   @media (max-width:900px){ .acts{height:440vh;} .actsStick{margin:0 8px;border-radius:26px;} .act .acap{left:22px;bottom:26px;} .dots{right:16px;} }
+
+  .end { position:relative; margin:0 14px 14px; border-radius:36px; background:var(--ink); color:var(--paper); min-height:100vh; padding:11vh 44px 7vh; display:flex; flex-direction:column; justify-content:center; overflow:hidden; isolation:isolate; }
+  .end .rings { position:absolute; right:-12vw; bottom:-34vh; width:96vh; height:96vh; border-radius:50%; z-index:0; background:repeating-radial-gradient(circle, rgba(207,124,41,.6) 0 3.4vh, transparent 3.4vh 6.8vh); -webkit-mask-image:radial-gradient(circle, #000 18%, transparent 68%); mask-image:radial-gradient(circle, #000 18%, transparent 68%); animation:breathe 9s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform:scale(1.14) rotate(8deg); } }
+  .end .col { position:relative; z-index:2; max-width:min(66%,1020px); }
+  .end .tiny { color:var(--stone); }
+  .end h2 { font-size:clamp(40px,5.2vw,88px); margin-top:16px; filter:url(#soft); }
+  .end .mailbar { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-top:4vh; }
+  .end .mail { font:900 clamp(20px,2.4vw,40px)/1.05 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.02em; background:linear-gradient(var(--amber),var(--amber)) 0 100%/0 3px no-repeat; padding-bottom:6px; transition:background-size .5s cubic-bezier(.2,.8,.2,1), color .3s; word-break:break-all; }
+  .end .mail:hover { background-size:100% 3px; color:var(--amber); }
+  .end .copy { font:800 13px/1 "Nunito","Segoe UI",sans-serif; color:var(--paper); background:rgba(255,255,255,.12); border:0; border-radius:999px; padding:11px 18px; cursor:none; transition:background .3s, transform .3s; }
+  .end .copy:hover { background:rgba(255,255,255,.22); transform:translateY(-2px); } .end .copy.done { background:var(--amber); color:#fff; }
+  .end .links { list-style:none; margin-top:6vh; border-bottom:1px solid rgba(255,255,255,.18); }
+  .end .links li { border-top:1px solid rgba(255,255,255,.18); }
+  .end .links a { position:relative; display:flex; align-items:center; gap:24px; margin:0 -22px; padding:1.1vw 22px; overflow:hidden; isolation:isolate; }
+  .end .links a::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--amber); transform:scaleY(0); transform-origin:50% 100%; transition:transform .55s cubic-bezier(.2,.8,.2,1); }
+  .end .links a:hover::before, .end .links a:focus-visible::before { transform:scaleY(1); }
+  .end .links b { flex:1; font:900 clamp(48px,8.2vw,138px)/.98 "Nunito","Arial Rounded MT Bold","Varela Round","Segoe UI Black","Arial Black",sans-serif; letter-spacing:-.045em; color:transparent; -webkit-text-stroke:2px var(--paper); transition:color .4s, -webkit-text-stroke-color .4s, transform .55s cubic-bezier(.2,.8,.2,1); }
+  .end .links a:hover b, .end .links a:focus-visible b { color:var(--ink); -webkit-text-stroke-color:var(--ink); transform:translateX(1.4vw); }
+  .end .links span { font-size:13px; font-weight:800; color:var(--stone); max-width:11em; text-align:right; transition:color .3s; }
+  .end .links a:hover span { color:var(--ink); }
+  .end .links svg { width:34px; height:34px; flex:0 0 auto; transform:rotate(-45deg); transition:transform .5s cubic-bezier(.2,.8,.2,1), color .3s; }
+  .end .links a:hover svg { transform:rotate(0); color:var(--ink); }
+  .end .clock { margin-top:5vh; display:flex; gap:10px; align-items:center; }
+  .end .clock i { width:9px; height:9px; border-radius:50%; background:var(--amber); animation:blink 2s ease-in-out infinite; }
+  @media (max-width:900px){ .end{padding:10vh 22px 6vh;} .end .col{max-width:100%;} .end .links b{font-size:clamp(44px,14vw,84px);} .end .links span{display:none;} .end .links a{margin:0 -12px;padding:2.6vw 12px;} }
 </style>
 </head>
 <body>
@@ -357,21 +355,16 @@
 
 <!-- ───── CONTACT ───── -->
 <section class="end" id="contact">
+  <i class="rings" aria-hidden="true"></i>
   <div class="ghost" id="ghost"><img src="me-color.png" alt=""><img class="sk" src="me-skeleton.png" alt=""></div>
   <div class="col">
-    <p class="tiny rv">Get in touch</p>
-    <h2 class="display rv" style="margin-top:22px">Let's make<br>something.</h2>
-    <div class="mailrow rv">
-      <a class="badge" href="mailto:manaifares.designz@gmail.com" aria-label="Email Fares">
-        <svg class="ring" viewBox="0 0 150 150" aria-hidden="true"><defs><path id="rp" d="M75 75 m-56 0 a56 56 0 1 1 112 0 a56 56 0 1 1 -112 0"/></defs><text><textPath href="#rp">Say hello · Say hello · Say hello · </textPath></text></svg>
-        <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-      <div class="mailtxt"><a href="mailto:manaifares.designz@gmail.com">manaifares.designz@gmail.com</a><button class="copy" type="button" id="copy">Copy email</button></div>
-    </div>
-    <ul class="rows rv">
-      <li><a href="https://www.behance.net/manaifadesignzz" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>Behance</b><span>Case studies and projects</span></a></li>
-      <li><a href="https://github.com/ManaiFares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>GitHub</b><span>The code behind the projects</span></a></li>
-      <li><a href="https://linktr.ee/Fares.Manai" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><b>Linktree</b><span>Everything in one place</span></a></li>
+    <p class="tiny rv">Got a project in mind?</p>
+    <h2 class="display rv">Let's make<br>something.</h2>
+    <div class="mailbar rv"><a class="mail" href="mailto:manaifares.designz@gmail.com">manaifares.designz@gmail.com</a><button class="copy" type="button" id="copy">Copy email</button></div>
+    <ul class="links rv">
+      <li><a href="https://www.behance.net/manaifadesignzz" target="_blank" rel="noopener"><b>Behance</b><span>Case studies and projects</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li><a href="https://github.com/ManaiFares" target="_blank" rel="noopener"><b>GitHub</b><span>The code behind the projects</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li><a href="https://linktr.ee/Fares.Manai" target="_blank" rel="noopener"><b>Linktree</b><span>Everything in one place</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
     </ul>
     <p class="tiny clock rv"><i></i><span>Tunis, <b id="clock">--:--</b></span></p>
   </div>
