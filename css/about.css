@@ -1,5 +1,5 @@
 /* ABOUT */
-.about{padding:100px 0;background-color:var(--ink);background-image:linear-gradient(var(--night) 4px,transparent 4px),linear-gradient(90deg,var(--night) 4px,transparent 4px);background-size:64px 64px}
+.about{padding:100px 0;background-color:#153a78;background-image:repeating-conic-gradient(from 45deg,#1a468d 0 25%,transparent 0 50%);background-size:64px 64px}
 .dialog{display:grid;grid-template-columns:200px 1fr;gap:28px;max-width:960px;margin:0 auto;padding:28px}
 .dialog .face{background:var(--sky);box-shadow:0 0 0 4px var(--ink);align-self:start;overflow:hidden;aspect-ratio:1}
 .dialog .face .pixme{width:135%;margin:4% 0 0 -6%}
