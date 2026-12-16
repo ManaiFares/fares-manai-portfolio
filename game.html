@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fares Manai · Play</title>
+<style>
+@font-face{font-family:PS;src:url(vendor/PressStart2P.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1c2c;color:#f4f4f4;font:12px/1.6 PS,monospace;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;touch-action:none;-webkit-user-select:none;user-select:none}
+.screen{position:relative;width:min(100vw,calc(82dvh * 16 / 9))}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(26,28,44,.6);text-align:center}
+.over[hidden]{display:none}
+button,a.btn{font:12px PS,monospace;background:#ffcd75;color:#1a1c2c;border:4px solid #f4f4f4;padding:12px 18px;min-height:44px;cursor:pointer;text-decoration:none}
+.skip{position:absolute;top:8px;right:8px;font-size:9px;color:#f4f4f4;padding:8px;text-shadow:2px 2px 0 #14151f}
+.pad{display:none;width:100%;justify-content:space-between;padding:0 16px}
+.pad div{display:flex;gap:12px}
+.pad button{width:68px;height:68px;font-size:18px;touch-action:none}
+@media (pointer:coarse){.pad{display:flex}}
+</style>
+</head>
+<body>
+<div class="screen">
+  <canvas id="c" width="320" height="180" aria-label="Platform game set in Sidi Bou Said. Arrow keys to move, space to jump."></canvas>
+  <a class="skip" href="index.html">SKIP &#9654;</a>
+  <div class="over" id="start"><p>FARES MANAI</p><button id="go">&#9654; START</button><a class="skip" style="position:static" href="index.html">Skip to portfolio</a></div>
+  <div class="over" id="end" hidden><p>STAGE CLEAR!</p><p id="score"></p><a class="btn" id="enter" href="index.html">OPEN PORTFOLIO</a></div>
+</div>
+<div class="pad"><div><button data-k="left" aria-label="Left">&#9664;</button><button data-k="right" aria-label="Right">&#9654;</button></div><button data-k="jump" aria-label="Jump">&#9650;</button></div>
+<script src="js/game.js"></script>
+</body>
+</html>
