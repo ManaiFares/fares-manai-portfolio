@@ -46,7 +46,7 @@ if (typeof document !== 'undefined') (() => {
   let g = main; // swapped to the offscreen canvas while the title is composed
   // height is fixed at 180 game pixels; width follows the window (tall phones keep 240 and letterbox)
   let W = 320;
-  const fit = () => { W = c.width = Math.round(Math.min(430, Math.max(240, 180 * innerWidth / innerHeight))); g.imageSmoothingEnabled = false; };
+  const fit = () => { W = c.width = Math.round(Math.min(430, Math.max(240, 180 * innerWidth / innerHeight))); g.imageSmoothingEnabled = false; c.style.objectFit = Math.abs(W - 180 * innerWidth / innerHeight) < 1 ? 'cover' : 'contain'; }; // cover hides the rounding strip
   addEventListener('resize', fit); fit();
   const hero = new Image(); hero.src = 'game/hero.png';
   const keys = {}, pops = [];
