@@ -31,6 +31,9 @@
 #screens .m img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 #screens img[src*="ui-aldawry-dash"]{object-position:top}
 #screens img[src*="ui-vos-landing"],#screens img[src*="ui-vos-admin"]{object-position:left}
+/* Cultivate home has text to both edges: whole at 16:9, same height (card = 4/3 wider, minus the padding) */
+#screens .card:has(img[src*="ui-cultivate-home"]){width:calc(min(78vw,540px,80vh)*4/3 - 8px)}
+#screens img[src*="ui-cultivate-home"]{aspect-ratio:16/9}
 /* walls: one image height, natural width, never cropped */
 #walls .rail{align-items:flex-start}
 #walls .card{width:max-content}
@@ -55,4 +58,6 @@
   /* a shared height would push wide posters off screen: share the width instead */
   #walls .card{width:min(78vw,380px)}
   #walls .m img{width:100%;height:auto}
+  /* no room to widen on mobile: shared width, shorter card */
+  #screens .card:has(img[src*="ui-cultivate-home"]){width:min(78vw,540px,80vh);align-self:flex-start}
 }
