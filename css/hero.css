@@ -11,7 +11,7 @@
 .title h1{font-size:clamp(28px,5.2vw,64px);line-height:1.15;color:var(--white);text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),8px 8px 0 var(--plum)}
 .title h1 span{color:var(--yellow)}
 .title .role{margin:26px 0 30px;font-size:30px;max-width:22ch;color:var(--ink);background:rgba(244,244,244,.8);padding:6px 10px;display:inline-block}
-.me{justify-self:center;width:100%}
+.me{justify-self:center;width:100%;position:relative;left:min(7vw,120px)}
 /* the sprite has 2 empty rows of 36 under the shoes: pull them into the terrace so it stands on it */
 .me .pixme{width:min(100%,540px,60vh);margin:0 auto calc(min(100%,540px,60vh) * -.0555)}
 /* like the level: the town scrolls past and the sky turns to sunset and back */
@@ -38,5 +38,6 @@
   .hero .stage{grid-template-columns:1fr}
   .title{padding-bottom:0}
   .me .pixme{width:min(75%,300px);margin-bottom:calc(min(75%,300px) * -.0555)}
+  .me{left:0}
   .cue{display:none}
 }
