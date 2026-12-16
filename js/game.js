@@ -252,7 +252,7 @@ if (typeof document !== 'undefined') (() => {
     const time = now / 1000;
     if (playing) {
       const before = new Set(s.got);
-      step(s, keys, dt);
+      step(s, keys, dt * 1.5); // pace: same jumps and distances, played faster
       s.got.forEach(i => { if (!before.has(i)) pops.push({ x: coins[i][0], y: coins[i][1], t: time }); });
       if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size}/${coins.length} coins collected`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
     }
