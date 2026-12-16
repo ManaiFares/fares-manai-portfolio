@@ -1,5 +1,5 @@
 // opening platform level: physics first (testable in node), drawing below
-const G = 150, END = 2500, W = 320;
+const G = 150, END = 2500;
 const gaps = [[420, 452], [900, 940], [1380, 1416], [1500, 1540], [2040, 2084]];
 const ledges = [[250, 118, 52], [600, 120, 44], [670, 90, 44], [1100, 118, 70], [1220, 92, 52], [1750, 120, 40], [1815, 96, 40], [1880, 72, 60], [2200, 116, 56]];
 const pots = [340, 760, 1010, 1620, 1960, 2300].map(x => [x, G - 18, 14]);
@@ -33,7 +33,10 @@ if (typeof module !== 'undefined') module.exports = { step, newGame, gaps, pots,
 
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id), c = $('c'), g = c.getContext('2d');
-  g.imageSmoothingEnabled = false;
+  // height is fixed at 180 game pixels; width follows the window (tall phones keep 240 and letterbox)
+  let W = 320;
+  const fit = () => { W = c.width = Math.round(Math.min(430, Math.max(240, 180 * innerWidth / innerHeight))); g.imageSmoothingEnabled = false; };
+  addEventListener('resize', fit); fit();
   const hero = new Image(); hero.src = 'game/hero.png';
   const keys = {}, pops = [];
   let s = newGame(), playing = false, last = 0, face = 1;
@@ -46,7 +49,7 @@ if (typeof document !== 'undefined') (() => {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; };
     b.onpointerup = b.onpointercancel = () => keys[b.dataset.k] = false;
   });
-  $('go').onclick = () => { $('start').hidden = true; playing = true; $('go').blur(); };
+  $('go').onclick = () => { document.documentElement.requestFullscreen?.().catch(() => {}); $('start').hidden = true; playing = true; $('go').blur(); };
 
   const box = (x, y, w, h, fill, line = '#14151f') => { g.fillStyle = line; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 1, y + 1, w - 2, h - 2); };
   const disc = (x, y, rx, ry, fill, a = 0, b = Math.PI * 2) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, 0, a, b); g.fill(); };
@@ -71,14 +74,14 @@ if (typeof document !== 'undefined') (() => {
 
   function draw(cam, time) {
     g.fillStyle = '#41a6f6'; g.fillRect(0, 0, W, 180); g.fillStyle = '#73c8f8'; g.fillRect(0, 72, W, 32);
-    disc(273, 29, 11, 11, '#ffcd75');
+    disc(W - 47, 29, 11, 11, '#ffcd75');
     g.fillStyle = '#f4f4f4';
     for (let i = 0; i < 10; i++) { const x = i * 120 + 30 - cam * .2, y = 16 + i * 29 % 38; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
     g.fillStyle = '#4b6e8f';
     for (let i = 0; i < 5; i++) { const x = i * 340 + 160 - cam * .35; g.beginPath(); g.moveTo(x, 104); g.lineTo(x + 45, 86); g.lineTo(x + 75, 92); g.lineTo(x + 110, 76); g.lineTo(x + 140, 104); g.fill(); }
     g.fillStyle = '#29759c'; g.fillRect(0, 104, W, 76);
     g.fillStyle = '#73c8f8';
-    for (let i = 0; i < 90; i++) g.fillRect(((i * 83 - cam * .5 + time * (i % 3) * 3) % 340 + 340) % 340 - 10, 108 + i * 31 % 70, 2 + i % 5, 1);
+    for (let i = 0; i < 90; i++) g.fillRect(((i * 83 - cam * .5 + time * (i % 3) * 3) % (W + 20) + W + 20) % (W + 20) - 10, 108 + i * 31 % 70, 2 + i % 5, 1);
     g.save(); g.translate(-Math.round(cam), 0);
     houses.forEach(h => house(...h));
     let from = 0;
