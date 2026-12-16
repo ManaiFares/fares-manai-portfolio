@@ -3,8 +3,11 @@ const G = 150, END = 2500;
 const gaps = [[420, 452], [900, 940], [1380, 1416], [1500, 1540], [2040, 2084]];
 const ledges = [[250, 118, 52], [600, 120, 44], [670, 90, 44], [1100, 118, 70], [1220, 92, 52], [1750, 120, 40], [1815, 96, 40], [1880, 72, 60], [2200, 116, 56]];
 const pots = [340, 760, 1010, 1620, 1960, 2300].map(x => [x, G - 18, 14]);
-const coins = [[275, 98], [436, 100], [690, 68], [920, 96], [1135, 98], [1245, 70], [1520, 98], [1700, 130], [1910, 52], [2228, 94]];
-const newGame = () => ({ x: 30, y: G, vx: 0, vy: 0, ground: true, got: new Set(), safe: 30, done: false, t: 0 });
+const springs = [648, 1560, 2160]; // striped cushions: land on one to fly
+const foes = [[500, 560], [1190, 1270], [1660, 1740], [2320, 2390]]; // walking cats: [from, to]
+const foeX = ([a, b], t) => { const d = b - a, p = (t * 30) % (2 * d); return a + (p < d ? p : 2 * d - p); };
+const coins = [[660, 30], [672, 44], [1560, 46], [1578, 28], [2160, 40], [2178, 56], [275, 98], [436, 100], [690, 68], [920, 96], [1135, 98], [1245, 70], [1520, 98], [1700, 130], [1910, 52], [2228, 94]];
+const newGame = () => ({ x: 30, y: G, vx: 0, vy: 0, ground: true, got: new Set(), squashed: new Set(), safe: 30, done: false, t: 0 });
 
 function step(s, k, dt) {
   if (s.done) return s;
@@ -24,12 +27,19 @@ function step(s, k, dt) {
   for (const f of floors) if (s.vy >= 0 && was <= f && s.y >= f) { s.y = f; s.vy = 0; s.ground = true; }
   if (s.ground && s.y === G && !gaps.some(([a, b]) => s.x > a - 30 && s.x < b + 30)) s.safe = s.x;
   if (s.y > 240) { s.x = s.safe; s.y = G; s.vy = 0; s.ground = true; } // no game over
+  if (s.ground && s.y === G && springs.some(x => Math.abs(s.x - x - 12) < 14)) { s.vy = -430; s.ground = false; }
+  foes.forEach((f, i) => {
+    const x = foeX(f, s.t);
+    if (s.squashed.has(i) || Math.abs(s.x - x) > 13 || s.y < G - 12) return;
+    if (s.vy > 0) { s.squashed.add(i); s.vy = -230; } // stomped
+    else { s.x += s.x < x ? -28 : 28; s.vy = -170; s.ground = false; } // bumped, nothing lost
+  });
   coins.forEach(([x, y], i) => { if (Math.abs(s.x - x) < 14 && y > s.y - 46 && y < s.y + 6) s.got.add(i); });
   if (s.x >= END) s.done = true;
   return s;
 }
 
-if (typeof module !== 'undefined') module.exports = { step, newGame, gaps, pots, coins, END };
+if (typeof module !== 'undefined') module.exports = { step, newGame, gaps, pots, coins, foes, foeX, END };
 
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id), c = $('c'), main = c.getContext('2d');
@@ -50,7 +60,7 @@ if (typeof document !== 'undefined') (() => {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; };
     b.onpointerup = b.onpointercancel = () => keys[b.dataset.k] = false;
   });
-  $('go').onclick = () => { document.documentElement.requestFullscreen?.().catch(() => {}); $('start').hidden = true; onTitle = false; introAt = performance.now() / 1000; $('go').blur(); };
+  $('go').onclick = () => { $('start').hidden = true; onTitle = false; introAt = performance.now() / 1000; $('go').blur(); };
 
   const box = (x, y, w, h, fill, line = '#14151f') => { g.fillStyle = line; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 1, y + 1, w - 2, h - 2); };
   const disc = (x, y, rx, ry, fill, a = 0, b = Math.PI * 2) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, 0, a, b); g.fill(); };
@@ -114,18 +124,76 @@ if (typeof document !== 'undefined') (() => {
     g = main;
   }
 
+  const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const mix = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - p) + parseInt(b.substr(i, 2), 16) * p).toString(16).padStart(2, '0')).join('');
+  const boat = (x, time, sail) => {
+    const y = 128 + Math.round(Math.sin(time * 2 + x) * 2);
+    rect(x + 17, y - 32, 2, 32, '#14151f');
+    g.fillStyle = sail; g.beginPath(); g.moveTo(x + 19, y - 32); g.lineTo(x + 38, y - 6); g.lineTo(x + 19, y - 6); g.fill();
+    g.fillStyle = '#1f5fd0'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 40, y); g.lineTo(x + 32, y + 9); g.lineTo(x + 8, y + 9); g.fill();
+    rect(x + 2, y, 36, 2, '#f4f4f4');
+  };
+  const gull = (x, y, time) => { const w = Math.round(Math.sin(time * 8 + x) * 2); for (let i = 0; i < 4; i++) { rect(x - i * 2, y - w * i / 3, 2, 2, '#f4f4f4'); rect(x + 2 + i * 2, y - w * i / 3, 2, 2, '#f4f4f4'); } };
+  const palm = x => {
+    for (let y = 0; y < 62; y += 4) rect(x + Math.round(y * y / 900), G - 4 - y, 5, 4, y % 8 ? '#8a5a2b' : '#6e451f');
+    const tx = x + 6, ty = G - 66;
+    for (const [dx, dy] of [[-22, 6], [-18, -8], [0, -14], [18, -8], [22, 6]]) { g.strokeStyle = '#2f9e54'; g.lineWidth = 4; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + dx / 2, ty + dy - 8, tx + dx, ty + dy + 4); g.stroke(); }
+  };
+  const lamp = (x, lit) => { rect(x, 100, 2, 50, '#14151f'); box(x - 4, 92, 10, 10, lit ? '#ffcd25' : '#cfd6e4'); rect(x - 5, 89, 12, 3, '#14151f'); };
+  const sign = (x, label) => { rect(x + 2, 132, 3, 18, '#6e451f'); g.font = '8px PS'; const w = Math.ceil(g.measureText(label).width) + 10; box(x + 3 - w / 2, 118, w, 15, '#8a5a2b'); g.fillStyle = '#f4f4f4'; g.fillText(label, x + 8 - w / 2, 129); };
+  const awning = (x, y, w, a, b) => { for (let i = 0; i < w; i += 8) { rect(x + i, y, 8, 10, i % 16 ? b : a); disc(x + i + 4, y + 10, 4, 3, i % 16 ? b : a, 0, Math.PI); } };
+  const cafe = x => {
+    box(x, 66, 150, 84, '#f4f4f4'); box(x - 3, 62, 156, 6, '#f4f4f4');
+    box(x + 24, 72, 102, 14, '#1f5fd0'); g.font = '8px PS'; g.fillStyle = '#f4f4f4'; g.fillText('CAFE SIDI', x + 39, 83);
+    for (const dx of [14, 62, 112]) { disc(x + dx + 12, 112, 12, 12, '#123a86', Math.PI, 0); box(x + dx, 112, 24, 38, '#1f5fd0'); }
+    awning(x + 4, 90, 144, '#1f5fd0', '#f4f4f4');
+    for (const dx of [36, 88]) { rect(x + dx, 136, 18, 3, '#14151f'); rect(x + dx + 8, 139, 2, 11, '#14151f'); box(x + dx + 6, 129, 6, 7, '#d98e2b'); rect(x + dx + 8, 127, 2, 2, '#38b764'); }
+  };
+  const stall = (x, col) => {
+    rect(x, 92, 3, 58, '#6e451f'); rect(x + 61, 92, 3, 58, '#6e451f'); awning(x - 4, 84, 72, col, '#ffcd75');
+    for (let i = 0; i < 3; i++) { box(x + 7 + i * 18, 102, 14, 26, ['#c0392b', '#1f5fd0', '#2f9e54'][i]); rect(x + 9 + i * 18, 110, 10, 3, '#ffcd75'); rect(x + 9 + i * 18, 118, 10, 3, '#f4f4f4'); }
+    for (let i = 0; i < 4; i++) { disc(x + 10 + i * 15, 144, 6, 6, '#b55a37'); rect(x + 7 + i * 15, 135, 6, 4, '#8a3f24'); }
+  };
+  const cage = (x, y) => { g.strokeStyle = '#f4f4f4'; g.lineWidth = 1; disc(x, y, 9, 9, '#1f5fd0', Math.PI, 0); for (let i = -8; i <= 8; i += 4) rect(x + i, y, 1, 14, '#f4f4f4'); rect(x - 9, y + 13, 19, 3, '#1f5fd0'); rect(x, y - 13, 1, 4, '#f4f4f4'); };
+  const lighthouse = x => {
+    for (let i = 0; i < 6; i++) rect(x + i, G - 14 - i * 14, 30 - i * 2, 14, i % 2 ? '#f4f4f4' : '#e70013');
+    box(x + 5, G - 96, 20, 12, '#ffcd25'); disc(x + 15, G - 96, 11, 9, '#14151f', Math.PI, 0);
+  };
+  const bunting = (x0, x1, y) => { for (let x = x0; x < x1; x += 14) { const yy = y + Math.round(Math.sin((x - x0) / (x1 - x0) * Math.PI) * 10); rect(x, yy, 14, 1, '#14151f'); g.fillStyle = (x / 14 | 0) % 2 ? '#e70013' : '#f4f4f4'; g.beginPath(); g.moveTo(x + 2, yy + 1); g.lineTo(x + 12, yy + 1); g.lineTo(x + 7, yy + 11); g.fill(); } };
+  const cat = (x, dir, time, col) => {
+    const bob = (time * 8 | 0) % 2;
+    disc(x, G - 7, 9, 5, col); disc(x + dir * 9, G - 11, 5, 5, col);
+    for (const e of [-3, 2]) rect(x + dir * 9 + e, G - 18, 2, 3, col);
+    rect(x + dir * 11, G - 12, 2, 2, '#14151f'); rect(x - dir * 11, G - 15, 2, 8, col);
+    for (const l of [-6, -1, 4]) rect(x + l, G - 3, 2, 3 - (bob && l === -1 ? 1 : 0), col);
+  };
+
   function draw(cam, time, showHero) {
-    g.fillStyle = '#41a6f6'; g.fillRect(0, 0, W, 180); g.fillStyle = '#73c8f8'; g.fillRect(0, 72, W, 32);
-    disc(W - 47, 29, 11, 11, '#ffcd75');
+    const dusk = Math.max(0, Math.min(1, (cam - 1400) / 700));
+    rect(0, 0, W, 180, mix('#41a6f6', '#5b3f8c', dusk)); rect(0, 56, W, 24, mix('#5ab6f7', '#b0527f', dusk)); rect(0, 80, W, 24, mix('#73c8f8', '#ff9d5c', dusk));
+    disc(W - 47, 29 + dusk * 62, 11 + dusk * 5, 11 + dusk * 5, mix('#ffcd75', '#ffe08a', dusk));
     g.fillStyle = '#f4f4f4';
     for (let i = 0; i < 10; i++) { const x = i * 120 + 30 - cam * .2, y = 16 + i * 29 % 38; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
     g.fillStyle = '#4b6e8f';
     for (let i = 0; i < 5; i++) { const x = i * 340 + 160 - cam * .35; g.beginPath(); g.moveTo(x, 104); g.lineTo(x + 45, 86); g.lineTo(x + 75, 92); g.lineTo(x + 110, 76); g.lineTo(x + 140, 104); g.fill(); }
-    g.fillStyle = '#29759c'; g.fillRect(0, 104, W, 76);
+    rect(0, 104, W, 76, mix('#29759c', '#3c3a78', dusk));
     g.fillStyle = '#73c8f8';
     for (let i = 0; i < 90; i++) g.fillRect(((i * 83 - cam * .5 + time * (i % 3) * 3) % (W + 20) + W + 20) % (W + 20) - 10, 108 + i * 31 % 70, 2 + i % 5, 1);
     g.save(); g.translate(-Math.round(cam), 0);
+    // marina
+    boat(560, time, '#f4f4f4'); boat(720, time, '#ff7262'); boat(930, time, '#ffcd75'); boat(1010, time, '#f4f4f4');
+    for (let i = 0; i < 6; i++) gull(560 + i * 95 + Math.sin(time + i) * 20, 34 + i * 17 % 30, time);
     houses.forEach(h => house(...h));
+    // village street
+    lamp(130, dusk); lamp(395, dusk); palm(190); palm(380); cage(150, 96); sign(100, 'VILLAGE');
+    sign(575, 'MARINA'); palm(770); palm(985);
+    // cafe terrace
+    cafe(1080); palm(1255); sign(1045, 'CAFE'); bunting(1230, 1330, 50);
+    // souk
+    sign(1470, 'SOUK'); stall(1480, '#c0392b'); stall(1660, '#1f5fd0'); stall(1860, '#2f9e54'); bunting(1540, 1700, 34); bunting(1720, 1900, 30);
+    for (const x of [1575, 1600, 1760, 1945]) cage(x, 70 + x % 3 * 8);
+    // lighthouse at sunset
+    sign(2080, 'LIGHTHOUSE'); palm(2150); lamp(2270, 1); lighthouse(2330); bunting(2380, 2500, 46); lamp(2440, 1);
     let from = 0;
     for (const [a, b] of [...gaps, [END + 200, 0]]) {
       box(from, G, a - from, 31, '#e6dfd2'); box(from, G, a - from, 5, '#1f5fd0');
@@ -137,6 +205,12 @@ if (typeof document !== 'undefined') (() => {
     for (const cx of [225, 1180, 2150]) { // sleeping cats
       disc(cx + 9, G - 4, 10, 4, '#e0913a'); disc(cx + 18, G - 6, 5, 5, '#e0913a'); g.fillStyle = '#14151f'; g.fillRect(cx + 16, G - 6, 2, 1); g.fillRect(cx + 20, G - 6, 2, 1); text('z', cx + 24, G - 14 - (time * 2 | 0) % 2 * 3);
     }
+    springs.forEach(x => { box(x, G - 7, 24, 7, '#e70013'); rect(x + 2, G - 10, 20, 3, '#ffcd75'); rect(x + 5, G - 5, 14, 2, '#f4f4f4'); });
+    foes.forEach((f, i) => {
+      const x = foeX(f, s.t);
+      if (s.squashed.has(i)) { rect(x - 10, G - 3, 20, 3, '#3a3a4a'); return; }
+      cat(x, foeX(f, s.t + .05) > x ? 1 : -1, time, i % 2 ? '#e0913a' : '#3a3a4a');
+    });
     coins.forEach(([x, y], i) => { if (!s.got.has(i)) coin(x, y + Math.round(Math.sin(time * 4 + i)), Math.max(.2, Math.abs(Math.cos(time * 3 + i)))); });
     door(END - 4, 116);
     pops.forEach(p => text('+1', p.x - 6, p.y - (time - p.t) * 30));
