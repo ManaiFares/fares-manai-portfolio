@@ -1,0 +1,12 @@
+/* blue studded Sidi Bou Said door: slides shut over the game, swings open over the portfolio */
+.door{position:fixed;inset:0;z-index:999;display:flex;perspective:1400px}
+.door i{flex:1;background:radial-gradient(circle,#14151f 0 4px,#ffcd25 5px 6px,transparent 7px) 0 0/56px 56px,#1f5fd0;border:10px solid #14151f;box-shadow:inset 0 0 0 8px #3f8fe8}
+.door.shut i{animation:door-l .5s steps(10) both}
+.door.shut i+i{animation-name:door-r}
+.door.open{pointer-events:none}
+.door.open i{transform-origin:left;animation:swing-l .9s .25s cubic-bezier(.6,0,.4,1) both}
+.door.open i+i{transform-origin:right;animation-name:swing-r}
+@keyframes door-l{from{transform:translateX(-100%)}}
+@keyframes door-r{from{transform:translateX(100%)}}
+@keyframes swing-l{to{transform:rotateY(-95deg)}}
+@keyframes swing-r{to{transform:rotateY(95deg)}}
