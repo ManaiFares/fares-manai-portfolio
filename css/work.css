@@ -44,6 +44,17 @@
 .card .c span{color:var(--red)}
 .hint{padding:0 24px;font:10px var(--h);color:var(--yellow)}
 
+/* PINNED RAILS: js adds .pin (wide, tall, motion allowed); 56px = fixed HUD */
+.gal.pin{min-height:100svh;padding:56px 0 0;display:flex;flex-direction:column;justify-content:center}
+.gal.pin .wrap{width:100%}
+.gal.pin .secT{padding:16px 0 12px}
+.gal.pin .rail{overflow:clip;outline-offset:-4px}
+.gal.pin .hint{display:none}
+#screens.pin{--cw:min(540px,calc((100svh - 360px)*4/3 + 24px))}
+#screens.pin .card{width:var(--cw)}
+#screens.pin .card:has(img[src*="ui-cultivate-home"]){width:calc(var(--cw)*4/3 - 8px)}
+#walls.pin .m img{height:min(440px,calc(100svh - 380px))}
+
 /* MARKS */
 .marks{background:var(--ink)}
 .level{min-height:80vh;display:grid;place-items:center;padding:60px 24px;position:relative;overflow:hidden;border-top:4px solid var(--white)}
