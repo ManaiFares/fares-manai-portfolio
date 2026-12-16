@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fares Manai · UI/UX &amp; Graphic Designer</title>
 <meta name="description" content="Fares Manai, UI/UX and graphic designer in Tunis. Interfaces, logos and posters, in 16 bits.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Press Start 2P';src:url(vendor/PressStart2P.ttf);font-display:swap}
+@font-face{font-family:'VT323';src:url(vendor/VT323.ttf);font-display:swap}
 :root{
   --ink:#1a1c2c; --plum:#5d275d; --red:#b13e53; --orange:#ef7d57; --yellow:#ffcd75;
   --lime:#a7f070; --green:#38b764; --teal:#257179; --navy:#29366f; --blue:#3b5dc9;
@@ -151,6 +150,11 @@ section{position:relative}
 footer{background:var(--ink);color:var(--grey);padding:22px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:10px/1.6 var(--h)}
 footer a:hover{color:var(--yellow)}
 
+html.lenis{scroll-behavior:auto}
+/* pixel dissolve: 1 canvas pixel = 1 block */
+.dz{position:relative;overflow:hidden;pointer-events:none}
+.dz canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+
 .rv{opacity:0;transform:translateY(24px);transition:opacity .25s steps(3),transform .25s steps(3)}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.cloud,.me,.blink,.tw::after{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.bar i{transition:none}}
@@ -284,6 +288,9 @@ footer a:hover{color:var(--yellow)}
 </section>
 <footer><span>© 2026 FARES MANAI</span><a href="#hero">▲ BACK TO TOP</a></footer>
 
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
 <script>
 (()=>{
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -304,6 +311,53 @@ footer a:hover{color:var(--yellow)}
     let i=0;const t=setInterval(()=>{tw.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(t)},32)}},{threshold:.6}).observe(tw);
   $('#copy').onclick=async function(){try{await navigator.clipboard.writeText('manaifares.designz@gmail.com');this.textContent='COPIED!'}catch(e){this.textContent='SELECT & COPY'}setTimeout(()=>this.textContent='COPY EMAIL',1800)};
   const ck=$('#clock'),tick=()=>ck.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Tunis',hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,20000);
+
+  if(!window.gsap||!window.ScrollTrigger)return;
+  gsap.registerPlugin(ScrollTrigger);
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  if(!still&&window.Lenis){
+    const lenis=new Lenis();
+    document.documentElement.classList.add('lenis');
+    lenis.on('scroll',ScrollTrigger.update);
+    gsap.ticker.add(t=>lenis.raf(t*1000));
+    gsap.ticker.lagSmoothing(0);
+    $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+      const h=a.getAttribute('href'),t=$(h);if(!t)return;
+      e.preventDefault();t.tabIndex=-1;t.focus({preventScroll:true});lenis.scrollTo(t);history.pushState(null,'',h);
+    }));
+  }
+
+  // pixel dissolve before each section: RANDOM style, medium blocks. [section, colour above, colour below]
+  const bands=[['about','#74391f','#1a1c2c'],['map','#1a1c2c','#257179'],['screens','#257179','#29366f'],
+    ['marks','#29366f','#1a1c2c'],['walls','#402bff','#5d275d'],['contact','#5d275d','#1a1c2c']].map(([id,from,to])=>{
+    const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0};
+    el.className='dz';el.setAttribute('aria-hidden','true');el.style.background=from;el.append(cv);
+    document.getElementById(id).before(el);
+    b.draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.fillStyle=to;
+      b.at.forEach((t,i)=>{if(t<=b.p)g.fillRect(i%cv.width,i/cv.width|0,1,1)})};
+    return b;
+  });
+  let width=0;
+  const build=()=>{
+    if(innerWidth===width)return;width=innerWidth;
+    const size=width<=820?24:32;
+    bands.forEach(b=>{
+      const cols=Math.ceil(width/size),rows=Math.max(8,Math.round(innerHeight*.45/size));
+      b.cv.width=cols;b.cv.height=rows;
+      b.cv.style.width=cols*size+'px';b.cv.style.height=b.el.style.height=rows*size+'px';
+      // lower rows switch first; every threshold stays in (0,1) so p=1 fills the band
+      b.at=Array.from({length:cols*rows},(_,i)=>(1-((i/cols|0)+.5)/rows)*.65+Math.random()*.35);
+      console.assert(b.at.every(t=>t>0&&t<1),'dissolve threshold out of range');
+      b.draw();
+    });
+  };
+  build();
+  addEventListener('resize',()=>{build();ScrollTrigger.refresh()});
+  if(!still)bands.forEach(b=>{
+    const set=s=>{b.p=s.progress;b.draw()};
+    ScrollTrigger.create({trigger:b.el,start:'top 90%',end:'bottom 40%',onUpdate:set,onRefresh:set});
+  });
 })();
 </script>
 </body>
