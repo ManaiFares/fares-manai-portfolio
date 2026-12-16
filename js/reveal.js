@@ -1,4 +1,4 @@
-// reveal on scroll, About typewriter
+// reveal on scroll, About typewriter, image mosaic
 (()=>{
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
@@ -7,4 +7,34 @@
   new IntersectionObserver(([e],o)=>{if(e.isIntersecting&&!started){started=true;o.disconnect();
     if(matchMedia('(prefers-reduced-motion:reduce)').matches){tw.textContent=txt;return}
     let i=0;const t=setInterval(()=>{tw.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(t)},32)}},{threshold:.6}).observe(tw);
+  // images arrive as a pixel mosaic: 3 hard steps on a canvas over the img, then the canvas goes
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const seen=new WeakSet();
+    const mosaic=(img,delay)=>{
+      const W=img.offsetWidth,H=img.offsetHeight;if(!W||!H)return;
+      const cs=getComputedStyle(img),cover=cs.objectFit==='cover',nw=img.naturalWidth,nh=img.naturalHeight;
+      // computed object-position is percentages for every rule in work.css
+      const [px,py]=cs.objectPosition.split(' ').map(v=>parseFloat(v)/100);
+      const k=Math.max(W/nw,H/nh),sw=cover?W/k:nw,sh=cover?H/k:nh;
+      const c=document.createElement('canvas');c.className='mz';c.setAttribute('aria-hidden','true');
+      c.style.width=W+'px';c.style.height=H+'px';
+      if(img.closest('.m')){c.style.left=img.offsetLeft+'px';c.style.top=img.offsetTop+'px'}
+      const draw=b=>{c.width=Math.max(1,Math.round(W/b));c.height=Math.max(1,Math.round(H/b));
+        c.getContext('2d').drawImage(img,(nw-sw)*px,(nh-sh)*py,sw,sh,0,0,c.width,c.height)};
+      const [a,b,d]=innerWidth<=820?[24,12,6]:[32,16,8];
+      draw(a);img.after(c);
+      setTimeout(()=>{draw(b);setTimeout(()=>{draw(d);setTimeout(()=>c.remove(),100)},100)},delay+100);
+    };
+    const mo=new IntersectionObserver(es=>{let n=0;es.forEach(({target:img,isIntersecting,intersectionRatio})=>{
+      // already loaded and on screen at first sight: leave it sharp
+      const shown=!seen.has(img)&&isIntersecting&&img.complete;seen.add(img);
+      if(shown){mo.unobserve(img);return}
+      if(!isIntersecting||intersectionRatio<.149)return;
+      mo.unobserve(img);
+      const delay=Math.min(n++*60,180)+(img.closest('.level')?250:0);
+      const go=()=>img.decode().then(()=>mosaic(img,delay),()=>{});
+      img.complete?go():img.addEventListener('load',go,{once:true});
+    })},{threshold:.15});
+    $$('.card .m img,.level img').forEach(img=>mo.observe(img));
+  }
 })();
