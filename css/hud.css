@@ -15,5 +15,6 @@
 @media (max-width:820px){
   .hud .lives{display:none}
   .hud{padding-block:8px}
+  .hud .logo{display:flex;align-items:center;min-height:44px}
   .hud nav a{display:flex;align-items:center;min-height:44px;padding:0 6px;font-size:9px}.hud nav a::before{display:none}
 }
