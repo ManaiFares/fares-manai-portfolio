@@ -39,8 +39,5 @@ html.lenis{scroll-behavior:auto}
   body{font-size:22px}
 }
 
-/* the game character (8 frames of 36x46: idle 0, waving 6 and 7) */
-.pixme{display:block;aspect-ratio:36/46;background:url(../game/hero.png) 0 0/800% 100%;image-rendering:pixelated}
-.pixme.wave{animation:pixwave 3.2s step-end infinite}
-@keyframes pixwave{0%{background-position-x:0}55%,73%{background-position-x:85.714%}64%,82%{background-position-x:100%}91%{background-position-x:0}}
-@media (prefers-reduced-motion:reduce){.pixme.wave{animation:none}}
+/* the game character (game/hero.png: 16 frames of 36x46, idle first); js/pixme.js animates it */
+.pixme{display:block;aspect-ratio:36/46;background:url(../game/hero.png) 0 0/1600% 100%;image-rendering:pixelated}
