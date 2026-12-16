@@ -32,14 +32,15 @@ function step(s, k, dt) {
 if (typeof module !== 'undefined') module.exports = { step, newGame, gaps, pots, coins, END };
 
 if (typeof document !== 'undefined') (() => {
-  const $ = id => document.getElementById(id), c = $('c'), g = c.getContext('2d');
+  const $ = id => document.getElementById(id), c = $('c'), main = c.getContext('2d');
+  let g = main; // swapped to the offscreen canvas while the title is composed
   // height is fixed at 180 game pixels; width follows the window (tall phones keep 240 and letterbox)
   let W = 320;
   const fit = () => { W = c.width = Math.round(Math.min(430, Math.max(240, 180 * innerWidth / innerHeight))); g.imageSmoothingEnabled = false; };
   addEventListener('resize', fit); fit();
   const hero = new Image(); hero.src = 'game/hero.png';
   const keys = {}, pops = [];
-  let s = newGame(), playing = false, last = 0, face = 1;
+  let s = newGame(), playing = false, onTitle = true, introAt = null, last = 0, face = 1;
 
   const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump' };
   for (const [ev, v] of [['keydown', true], ['keyup', false]])
@@ -49,7 +50,7 @@ if (typeof document !== 'undefined') (() => {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; };
     b.onpointerup = b.onpointercancel = () => keys[b.dataset.k] = false;
   });
-  $('go').onclick = () => { document.documentElement.requestFullscreen?.().catch(() => {}); $('start').hidden = true; playing = true; $('go').blur(); };
+  $('go').onclick = () => { document.documentElement.requestFullscreen?.().catch(() => {}); $('start').hidden = true; onTitle = false; introAt = performance.now() / 1000; $('go').blur(); };
 
   const box = (x, y, w, h, fill, line = '#14151f') => { g.fillStyle = line; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 1, y + 1, w - 2, h - 2); };
   const disc = (x, y, rx, ry, fill, a = 0, b = Math.PI * 2) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, 0, a, b); g.fill(); };
@@ -72,7 +73,48 @@ if (typeof document !== 'undefined') (() => {
   const text = (t, x, y) => { g.font = '8px PS'; g.fillStyle = '#14151f'; g.fillText(t, x + 1, y + 1); g.fillStyle = '#f4f4f4'; g.fillText(t, x, y); };
   const houses = [[0, 70, 64, true, true], [72, 108, 46], [500, 92, 60, false, true], [800, 74, 68, true], [1040, 104, 44], [1300, 80, 60, true, true], [1650, 100, 48], [2100, 90, 56, false, true], [2430, 62, 110, true, true]];
 
-  function draw(cam, time) {
+  // Tunisian flag, drawn once and then rippled column by column
+  const flag = document.createElement('canvas'); flag.width = 60; flag.height = 40;
+  (() => {
+    const f = flag.getContext('2d'), dot = (x, y, r, col) => { f.fillStyle = col; f.beginPath(); f.arc(x, y, r, 0, 7); f.fill(); };
+    f.fillStyle = '#e70013'; f.fillRect(0, 0, 60, 40);
+    dot(30, 20, 10, '#fff'); dot(30, 20, 7.5, '#e70013'); dot(32, 20, 6, '#fff');
+    f.fillStyle = '#e70013'; f.beginPath();
+    for (let i = 0; i < 10; i++) { const a = Math.PI + i * Math.PI / 5, r = i % 2 ? 1.9 : 4.6; f.lineTo(33 + Math.cos(a) * r, 20 + Math.sin(a) * r); }
+    f.fill();
+  })();
+
+  const titleCv = document.createElement('canvas');
+  const big = () => ({ x: Math.round(W * .03), y: 34, s: 3 }); // the waving hero, left side
+  function title(time) {
+    titleCv.width = W; titleCv.height = 180; g = titleCv.getContext('2d'); g.imageSmoothingEnabled = false;
+    [['#2f6fd0', 0], ['#3f8fe8', 30], ['#63b4f4', 56], ['#ffcd9a', 80]].forEach(([col, y]) => { g.fillStyle = col; g.fillRect(0, y, W, 180 - y); });
+    disc(W * .58, 92, 16, 16, '#fff3b0');
+    g.fillStyle = '#f4f4f4';
+    for (let i = 0; i < 4; i++) { const x = ((i * 130 + time * 5) % (W + 60)) - 40, y = 10 + i * 31 % 40; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
+    g.fillStyle = '#5b6f9e'; g.beginPath(); [[0, 100], [W * .3, 72], [W * .38, 82], [W * .48, 66], [W * .75, 100]].forEach(p => g.lineTo(...p)); g.fill(); // Bou Kornine
+    g.fillStyle = '#1f6f9c'; g.fillRect(0, 100, W, 80);
+    g.fillStyle = '#8fd3f4'; for (let i = 0; i < 70; i++) g.fillRect((i * 83 + time * (i % 3 + 1) * 3) % W, 103 + i * 31 % 50, 2 + i % 5, 1);
+    // the village climbing the hill on the right
+    const village = [[-150, 92, 40, true], [-118, 108, 36], [-90, 70, 46, true], [-52, 88, 56], [-100, 124, 50], [-40, 56, 40, true]];
+    village.forEach(([dx, y, w, dome]) => {
+      const x = W + dx;
+      if (dome) disc(x + w / 2, y, 12, 12, dome && w > 42 ? '#1f5fd0' : '#f4f4f4', Math.PI, 0);
+      box(x, y, w, 170 - y, '#f4f4f4'); g.fillStyle = '#cfd6e4'; g.fillRect(x + w - 7, y + 1, 6, 168 - y);
+      box(x - 2, y - 3, w + 4, 4, '#f4f4f4'); win(x + 7, y + 10);
+    });
+    door(W - 34, 116); flowers(W - 14, 60); flowers(W - 92, 72); flowers(W - 46, 92);
+    // flag on its pole
+    const fx = W - 112, fy = 14;
+    g.fillStyle = '#14151f'; g.fillRect(fx - 3, fy - 3, 3, 62); disc(fx - 1.5, fy - 4, 3, 3, '#ffcd25');
+    for (let i = 0; i < 60; i += 2) g.drawImage(flag, i, 0, 2, 40, fx + i, fy + Math.round(Math.sin(time * 4 - i / 9) * 2 * i / 60), 2, 40);
+    // terrace
+    box(-1, 164, W + 2, 17, '#e6dfd2'); box(-1, 164, W + 2, 4, '#1f5fd0');
+    for (let x = 4; x < W; x += 22) box(x, 171, 19, 7, '#d6cdbd', '#a89f92');
+    g = main;
+  }
+
+  function draw(cam, time, showHero) {
     g.fillStyle = '#41a6f6'; g.fillRect(0, 0, W, 180); g.fillStyle = '#73c8f8'; g.fillRect(0, 72, W, 32);
     disc(W - 47, 29, 11, 11, '#ffcd75');
     g.fillStyle = '#f4f4f4';
@@ -101,7 +143,7 @@ if (typeof document !== 'undefined') (() => {
     const f = s.done ? 5 : !s.ground ? 4 : s.vx ? 1 + (time * 10 | 0) % 3 : 0;
     if (s.vx) face = Math.sign(s.vx);
     g.translate(Math.round(s.x), Math.round(s.y) - 45); g.scale(face, 1);
-    g.drawImage(hero, f * 30, 0, 30, 46, -15, 0, 30, 46);
+    if (showHero) g.drawImage(hero, f * 36, 0, 36, 46, -15, 0, 36, 46);
     g.restore();
     coin(14, 14, 1); text(`x ${s.got.size}/${coins.length}`, 28, 18);
   }
@@ -116,7 +158,21 @@ if (typeof document !== 'undefined') (() => {
       if (s.done) { playing = false; $('score').textContent = `${s.got.size}/${coins.length} coins`; $('end').hidden = false; $('enter').focus(); }
     }
     while (pops.length && time - pops[0].t > .6) pops.shift();
-    draw(Math.max(0, Math.min(s.x - 120, END + 60 - W)), time);
+    const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));
+    if (onTitle) {
+      title(time); main.drawImage(titleCv, 0, 0);
+      const b = big();
+      main.drawImage(hero, (6 + (time * 4 | 0) % 2) * 36, 0, 36, 46, b.x, b.y, 36 * b.s, 46 * b.s);
+    } else if (introAt !== null) {
+      // the title breaks into pixel blocks while the hero runs to the start of the level
+      const p = Math.min((time - introAt) / 1.4, 1), b = big();
+      draw(0, time, false); title(time);
+      for (let y = 0; y < 180; y += 10) for (let x = 0; x < W; x += 10)
+        if ((x * 7 + y * 13) % 101 / 101 > p * 1.3 - .3 * x / W) main.drawImage(titleCv, x, y, 10, 10, x, y, 10, 10);
+      const k = b.s + (1 - b.s) * p, x = b.x + (s.x - 15 - b.x) * p, y = b.y + (s.y - 45 - b.y) * p - Math.sin(p * Math.PI) * 30;
+      main.drawImage(hero, (1 + (time * 10 | 0) % 3) * 36, 0, 36, 46, Math.round(x), Math.round(y), 36 * k, 46 * k);
+      if (p === 1) { introAt = null; playing = true; $('skip').hidden = false; }
+    } else draw(cam, time, true);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
