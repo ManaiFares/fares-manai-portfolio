@@ -61,11 +61,18 @@
         if(!dir||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
         e.preventDefault();go(gsap.utils.clamp(st.start,st.end,scrollY+dir*400));
       };
-      rail.addEventListener('focus',focus);rail.addEventListener('keydown',key);
+      // tabbing to a card inside the pinned rail: scroll the page so the card is centred
+      const reveal=e=>{
+        const c=e.target.closest('.card');if(!c||!e.target.matches(':focus-visible'))return;
+        const r=c.getBoundingClientRect();
+        if(scrollY>=st.start&&scrollY<=st.end&&r.left>=0&&r.right<=innerWidth)return;
+        go(st.start+gsap.utils.clamp(0,d(),c.offsetLeft-cards[0].offsetLeft-(rail.clientWidth-c.offsetWidth)/2));
+      };
+      rail.addEventListener('focus',focus);rail.addEventListener('keydown',key);rail.addEventListener('focusin',reveal);
       imgs.forEach(i=>i.addEventListener('load',later));
       return()=>{
         section.classList.remove('pin');
-        rail.removeEventListener('focus',focus);rail.removeEventListener('keydown',key);
+        rail.removeEventListener('focus',focus);rail.removeEventListener('keydown',key);rail.removeEventListener('focusin',reveal);
         imgs.forEach(i=>i.removeEventListener('load',later));
       };
     });
