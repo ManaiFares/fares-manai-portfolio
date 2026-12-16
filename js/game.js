@@ -1,12 +1,12 @@
 // opening platform level: physics first (testable in node), drawing below
-const G = 150, END = 2500;
-const gaps = [[420, 452], [900, 940], [1380, 1416], [1500, 1540], [2040, 2084]];
-const ledges = [[250, 118, 52], [600, 120, 44], [670, 90, 44], [1100, 118, 70], [1220, 92, 52], [1750, 120, 40], [1815, 96, 40], [1880, 72, 60], [2200, 116, 56]];
-const pots = [340, 760, 1010, 1620, 1960, 2300].map(x => [x, G - 18, 14]);
-const springs = [648, 1560, 2160]; // striped cushions: land on one to fly
-const foes = [[500, 560], [1190, 1270], [1660, 1740], [2320, 2390]]; // walking cats: [from, to]
+const G = 150, END = 1500;
+const gaps = [[376, 408], [730, 766], [1250, 1286]];
+const ledges = [[250, 118, 52], [620, 120, 44], [800, 118, 60], [870, 90, 44], [1350, 116, 56]];
+const pots = [200, 500, 960].map(x => [x, G - 18, 14]);
+const springs = [430, 1080]; // striped cushions: land on one to fly
+const foes = [[560, 620], [880, 940]]; // walking cats: [from, to]
 const foeX = ([a, b], t) => { const d = b - a, p = (t * 30) % (2 * d); return a + (p < d ? p : 2 * d - p); };
-const coins = [[660, 30], [672, 44], [1560, 46], [1578, 28], [2160, 40], [2178, 56], [275, 98], [436, 100], [690, 68], [920, 96], [1135, 98], [1245, 70], [1520, 98], [1700, 130], [1910, 52], [2228, 94]];
+const coins = [[276, 98], [392, 100], [454, 30], [642, 100], [892, 68], [1094, 40], [1268, 100], [1378, 96]];
 const newGame = () => ({ x: 30, y: G, vx: 0, vy: 0, ground: true, got: new Set(), squashed: new Set(), safe: 30, done: false, t: 0 });
 
 function step(s, k, dt) {
@@ -83,7 +83,7 @@ if (typeof document !== 'undefined') (() => {
     g.restore();
   };
   const text = (t, x, y) => { g.font = '8px PS'; g.fillStyle = '#14151f'; g.fillText(t, x + 1, y + 1); g.fillStyle = '#f4f4f4'; g.fillText(t, x, y); };
-  const houses = [[0, 70, 64, true, true], [72, 108, 46], [500, 92, 60, false, true], [800, 74, 68, true], [1040, 104, 44], [1300, 80, 60, true, true], [1650, 100, 48], [2100, 90, 56, false, true], [2430, 62, 110, true, true]];
+  const houses = [[0, 70, 64, true, true], [72, 108, 46], [300, 92, 60, false, true], [500, 74, 68, true], [800, 104, 44], [860, 80, 60, true, true], [1090, 100, 48], [1210, 90, 56, false, true], [1430, 62, 110, true, true]];
 
   // Tunisian flag, drawn once and then rippled column by column
   const flag = document.createElement('canvas'); flag.width = 60; flag.height = 40;
@@ -171,7 +171,7 @@ if (typeof document !== 'undefined') (() => {
   };
 
   function draw(cam, time, showHero) {
-    const dusk = Math.max(0, Math.min(1, (cam - 1400) / 700));
+    const dusk = Math.max(0, Math.min(1, (cam - 600) / 500));
     rect(0, 0, W, 180, mix('#41a6f6', '#5b3f8c', dusk)); rect(0, 56, W, 24, mix('#5ab6f7', '#b0527f', dusk)); rect(0, 80, W, 24, mix('#73c8f8', '#ff9d5c', dusk));
     disc(W - 47, 29 + dusk * 62, 11 + dusk * 5, 11 + dusk * 5, mix('#ffcd75', '#ffe08a', dusk));
     g.fillStyle = '#f4f4f4';
@@ -183,19 +183,19 @@ if (typeof document !== 'undefined') (() => {
     for (let i = 0; i < 90; i++) g.fillRect(((i * 83 - cam * .5 + time * (i % 3) * 3) % (W + 20) + W + 20) % (W + 20) - 10, 108 + i * 31 % 70, 2 + i % 5, 1);
     g.save(); g.translate(-Math.round(cam), 0);
     // marina
-    boat(560, time, '#f4f4f4'); boat(720, time, '#ff7262'); boat(930, time, '#ffcd75'); boat(1010, time, '#f4f4f4');
-    for (let i = 0; i < 6; i++) gull(560 + i * 95 + Math.sin(time + i) * 20, 34 + i * 17 % 30, time);
+    boat(360, time, '#f4f4f4'); boat(450, time, '#ff7262'); boat(540, time, '#ffcd75'); boat(600, time, '#f4f4f4');
+    for (let i = 0; i < 4; i++) gull(360 + i * 70 + Math.sin(time + i) * 20, 34 + i * 17 % 30, time);
     houses.forEach(h => house(...h));
     // village street
-    lamp(130, dusk); lamp(395, dusk); palm(190); palm(380); cage(150, 96); sign(100, 'VILLAGE');
-    sign(575, 'MARINA'); palm(770); palm(985);
+    lamp(130, dusk); palm(190); palm(290); cage(150, 96); sign(100, 'VILLAGE');
+    sign(330, 'MARINA'); palm(470);
     // cafe terrace
-    cafe(1080); palm(1255); sign(1045, 'CAFE'); bunting(1230, 1330, 50);
+    cafe(670); palm(840); sign(640, 'CAFE'); bunting(780, 860, 50);
     // souk
-    sign(1470, 'SOUK'); stall(1480, '#c0392b'); stall(1660, '#1f5fd0'); stall(1860, '#2f9e54'); bunting(1540, 1700, 34); bunting(1720, 1900, 30);
-    for (const x of [1575, 1600, 1760, 1945]) cage(x, 70 + x % 3 * 8);
+    sign(880, 'SOUK'); stall(890, '#c0392b'); stall(980, '#1f5fd0'); stall(1060, '#2f9e54'); bunting(920, 1040, 34); bunting(1060, 1130, 30);
+    for (const x of [920, 960, 1040, 1120]) cage(x, 70 + x % 3 * 8);
     // lighthouse at sunset
-    sign(2080, 'LIGHTHOUSE'); palm(2150); lamp(2270, 1); lighthouse(2330); bunting(2380, 2500, 46); lamp(2440, 1);
+    sign(1180, 'LIGHTHOUSE'); palm(1220); lamp(1300, 1); lighthouse(1360); bunting(1390, 1500, 46); lamp(1450, 1);
     let from = 0;
     for (const [a, b] of [...gaps, [END + 200, 0]]) {
       box(from, G, a - from, 31, '#e6dfd2'); box(from, G, a - from, 5, '#1f5fd0');
@@ -204,7 +204,7 @@ if (typeof document !== 'undefined') (() => {
     }
     ledges.forEach(([x, y, w]) => { box(x, y, w, 9, '#f4f4f4'); g.fillStyle = '#1f5fd0'; g.fillRect(x + 1, y + 1, w - 2, 3); });
     pots.forEach(([x, y]) => { g.fillStyle = '#14151f'; g.fillRect(x, y, 14, 18); g.fillStyle = '#b55a37'; g.fillRect(x + 1, y + 1, 12, 16); flowers(x + 7, y - 2); });
-    for (const cx of [225, 1180, 2150]) { // sleeping cats
+    for (const cx of [225, 750, 1320]) { // sleeping cats
       disc(cx + 9, G - 4, 10, 4, '#e0913a'); disc(cx + 18, G - 6, 5, 5, '#e0913a'); g.fillStyle = '#14151f'; g.fillRect(cx + 16, G - 6, 2, 1); g.fillRect(cx + 20, G - 6, 2, 1); text('z', cx + 24, G - 14 - (time * 2 | 0) % 2 * 3);
     }
     springs.forEach(x => { box(x, G - 7, 24, 7, '#e70013'); rect(x + 2, G - 10, 20, 3, '#ffcd75'); rect(x + 5, G - 5, 14, 2, '#f4f4f4'); });
@@ -252,7 +252,7 @@ if (typeof document !== 'undefined') (() => {
     const time = now / 1000;
     if (playing) {
       const before = new Set(s.got);
-      step(s, keys, dt * 1.5); // pace: same jumps and distances, played faster
+      step(s, keys, dt);
       s.got.forEach(i => { if (!before.has(i)) pops.push({ x: coins[i][0], y: coins[i][1], t: time }); });
       if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size}/${coins.length} coins collected`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
     }
