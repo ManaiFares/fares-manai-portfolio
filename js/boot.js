@@ -1,44 +1,57 @@
-// Loading intro: the logo dissolves in block by block, holds, then the screen dissolves into the title.
+// Loading intro, played like a tiny level: the hero runs in, bumps a tiled block,
+// the logo pops out of it, then a blocky iris opens onto the title screen.
 (() => {
   const boot = document.getElementById('boot');
   let raf = 0;
   const done = () => { cancelAnimationFrame(raf); boot.remove(); removeEventListener('keydown', done); };
   addEventListener('keydown', done);
   boot.addEventListener('click', done);
-  setTimeout(done, 4000); // never trap the visitor if the logo is slow to arrive
-  const logo = new Image();
-  logo.onerror = done;
-  logo.onload = () => {
+  setTimeout(done, 4500); // never trap the visitor if an image is slow to arrive
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  Promise.all([load('fares_pixel_logo_for_dark_bg.svg'), load('game/hero.png')]).then(([logo, hero]) => {
     if (!boot.isConnected) return;
+    const s = Math.max(1, Math.floor(Math.min(innerWidth / 130, innerHeight / 170))); // screen pixels per art pixel
     const c = document.createElement('canvas'), g = c.getContext('2d');
-    const W = c.width = innerWidth, H = c.height = innerHeight;
-    const s = Math.max(2, Math.floor(Math.min(W * .7, 470) / 94)); // whole screen pixels per logo pixel
-    const x0 = (W - 94 * s) >> 1, y0 = (H - 64 * s) >> 1;
-    // every block of a w x h grid, shuffled: dissolving = taking them in this order
-    const blocks = (w, h, size) => Array.from({ length: Math.ceil(w / size) * Math.ceil(h / size) }, (_, i) => [i % Math.ceil(w / size) * size, (i / Math.ceil(w / size) | 0) * size, Math.random()])
-      .sort((a, b) => a[2] - b[2]);
-    const inCells = blocks(94, 64, 2), outCells = blocks(W, H, Math.max(16, s * 4));
-    const size = Math.max(16, s * 4);
+    const W = c.width = Math.ceil(innerWidth / s), H = c.height = Math.ceil(innerHeight / s);
     g.imageSmoothingEnabled = false;
-    g.fillStyle = '#1a1c2c'; g.fillRect(0, 0, W, H);
-    boot.style.background = 'none'; boot.textContent = ''; boot.append(c);
-    const art = document.createElement('canvas'); art.width = 94; art.height = 64; // the SVG has no size of its own
-    art.getContext('2d').drawImage(logo, 0, 0, 94, 64);
+    const cx = W >> 1, ground = (H >> 1) + 75, block = ground - 78; // block top
+    const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const step = p => Math.round(Math.max(0, Math.min(p, 1)) * 12) / 12; // 12 hard steps, no smooth fade
-    let shown = 0, cleared = 0, t0;
+    const clamp = p => Math.max(0, Math.min(p, 1));
+    let t0;
     const frame = now => {
-      const t = now - (t0 ??= now);
-      for (const end = still ? inCells.length : step(t / 700) * inCells.length | 0; shown < end; shown++) {
-        const [x, y] = inCells[shown];
-        g.drawImage(art, x, y, 2, 2, x0 + x * s, y0 + y * s, 2 * s, 2 * s);
+      const t = still ? 1800 : now - (t0 ??= now);
+      rect(0, 0, W, H, '#1a1c2c');
+      for (let i = 0; i < 40; i++) if ((i + (t / 250 | 0)) % 5) rect(i * 67 % W, i * 41 % (ground - 20), 1, 1, '#5d6b94');
+      // terrace
+      rect(0, ground, W, H - ground, '#e6dfd2'); rect(0, ground, W, 5, '#1f5fd0'); rect(0, ground + 5, W, 1, '#14151f');
+      for (let y = ground + 14, row = 0; y < H; y += 9, row++) { rect(0, y, W, 1, '#a89f92'); for (let x = row % 2 * 10; x < W; x += 20) rect(x, y - 8, 1, 8, '#a89f92'); }
+      // the logo rises out of the block: only what is above the block shows
+      const rise = clamp((t - 800) / 450), logoY = block - Math.round(rise * 70);
+      if (rise > 0) { g.save(); g.beginPath(); g.rect(0, 0, W, block); g.clip(); g.drawImage(logo, cx - 47, logoY, 94, 64); g.restore(); }
+      // sparkles once it is out
+      if (t > 1250) for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4, r = 50 + ((t - 1250) / 60 + i * 3) % 14, x = cx + Math.cos(a) * r * 1.2, y = logoY + 32 + Math.sin(a) * r * .8;
+        rect(x - 2, y, 5, 1, '#fff3b0'); rect(x, y - 2, 1, 5, '#fff3b0');
       }
-      if (still) { if (t > 700) return done(); }
-      else for (const end = step((t - 1150) / 550) * outCells.length | 0; cleared < end; cleared++) g.clearRect(outCells[cleared][0], outCells[cleared][1], size, size);
-      if (t > 1750) return done();
+      // the block, bumped when the hero's head meets it
+      const by = block - Math.round(Math.sin(clamp((t - 800) / 180) * Math.PI) * 6);
+      rect(cx - 12, by, 24, 20, '#14151f'); rect(cx - 11, by + 1, 22, 18, '#1f5fd0'); rect(cx - 9, by + 3, 18, 14, '#3f8fe8');
+      for (let i = -4; i <= 4; i++) rect(cx - (5 - Math.abs(i)), by + 10 + i, (5 - Math.abs(i)) * 2, 1, '#ffcd25');
+      // hero: runs in, jumps, cheers
+      const run = clamp(t / 650), jump = clamp((t - 650) / 300);
+      const f = run < 1 ? 1 + (t / 90 | 0) % 3 : jump < 1 ? 4 : 5;
+      g.drawImage(hero, f * 36, 0, 36, 46, Math.round(-36 + run * (cx - 15 + 36)), Math.round(ground - 44 - Math.sin(jump * Math.PI) * 16), 36, 46);
+      // iris: a circle of 8px blocks opens from the logo, showing the title screen behind
+      const open = clamp((t - 1900) / 550);
+      if (!still && open > 0) {
+        const r = Math.round(open * 8) / 8 * Math.hypot(W, H);
+        for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) if (Math.hypot(x + 4 - cx, y + 4 - logoY - 32) < r) g.clearRect(x, y, 8, 8);
+      }
+      if (still ? now - (t0 ??= now) > 900 : t > 2450) return done();
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-  };
-  logo.src = 'fares_pixel_logo_for_dark_bg.svg';
+    boot.style.background = 'none'; boot.append(c);
+    frame(performance.now());
+  }).catch(done);
 })();
