@@ -1,0 +1,4 @@
+.rv{opacity:0;transform:translateY(24px);transition:opacity .25s steps(3),transform .25s steps(3)}
+.rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
