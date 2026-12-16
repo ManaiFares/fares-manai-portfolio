@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- first visit opens with the game; deep links and return visits go straight in -->
-<script>try{if(!location.hash&&!localStorage.getItem('seenGame')){localStorage.setItem('seenGame','1');location.replace('game.html')}}catch(e){}</script>
+<!-- every visit opens with the game; the one-time pass it leaves lets its own exit links in -->
+<script>try{if(sessionStorage.getItem('fromGame'))sessionStorage.removeItem('fromGame');else location.replace('game.html')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fares Manai · UI/UX &amp; Graphic Designer</title>
 <meta name="description" content="Fares Manai, UI/UX and graphic designer in Tunis. Interfaces, logos and posters, in 16 bits.">
