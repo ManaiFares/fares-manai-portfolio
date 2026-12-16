@@ -2,7 +2,7 @@
 .about{padding:100px 0;background-color:var(--ink);background-image:linear-gradient(var(--night) 4px,transparent 4px),linear-gradient(90deg,var(--night) 4px,transparent 4px);background-size:64px 64px}
 .dialog{display:grid;grid-template-columns:200px 1fr;gap:28px;max-width:960px;margin:0 auto;padding:28px}
 .dialog .face{background:var(--sky);box-shadow:0 0 0 4px var(--ink);align-self:start;overflow:hidden;aspect-ratio:1}
-.dialog .face img{width:100%;height:auto;transform:scale(1.4) translateY(14%)}
+.dialog .face .pixme{width:135%;margin:4% 0 0 -6%}
 .dialog .nm{font:12px var(--h);color:var(--red);margin-bottom:14px}
 .dialog p{font-size:32px;line-height:1.15}
 .dialog p+p{margin-top:12px}

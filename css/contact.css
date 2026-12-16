@@ -10,7 +10,7 @@
 .menu a:hover{background:var(--blue)}
 .menu a span{color:var(--cyan)}
 .me2{justify-self:center;width:min(100%,380px)}
-.me2 img{width:min(100%,380px);filter:drop-shadow(6px 0 0 var(--white)) drop-shadow(-6px 0 0 var(--white)) drop-shadow(0 -6px 0 var(--white))}
+.me2 .pixme{width:min(100%,320px);margin:0 auto;filter:drop-shadow(6px 0 0 var(--white)) drop-shadow(-6px 0 0 var(--white)) drop-shadow(0 -6px 0 var(--white))}
 .contact .ground{margin-top:-4px}
 footer{background:var(--ink);color:var(--grey);padding:22px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:10px/1.6 var(--h)}
 footer a:hover{color:var(--yellow)}
