@@ -60,6 +60,7 @@ if (typeof document !== 'undefined') (() => {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; };
     b.onpointerup = b.onpointercancel = () => keys[b.dataset.k] = false;
   });
+  $('enter').addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); closeDoor($('enter').href); });
   $('go').onclick = () => { $('start').hidden = true; onTitle = false; introAt = performance.now() / 1000; $('go').blur(); };
 
   const box = (x, y, w, h, fill, line = '#14151f') => { g.fillStyle = line; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 1, y + 1, w - 2, h - 2); };
@@ -222,6 +223,29 @@ if (typeof document !== 'undefined') (() => {
     coin(14, 14, 1); text(`x ${s.got.size}/${coins.length}`, 28, 18);
   }
 
+  // finish: the camera closes in on the hero, confetti falls and the bubble types itself
+  const say = 'You made it! Great run. Now come see what I actually do all day.';
+  let doneAt = null;
+  function finish(cam, time) {
+    const t = time - doneAt, p = Math.min(t / .8, 1), e = p * p * (3 - 2 * p);
+    draw(cam, time, false);
+    main.fillStyle = `rgba(26,28,44,${.45 * e})`; main.fillRect(0, 0, W, 180);
+    for (let i = 0; i < 90; i++) {
+      main.fillStyle = ['#ffcd25', '#e70013', '#1f5fd0', '#f4f4f4', '#3fbf6f'][i % 5];
+      const y = (t * (35 + i % 7 * 9) + i * 53) % 220 - 30;
+      if (t * (35 + i % 7 * 9) + i * 53 > 30) main.fillRect((i * 83 + Math.sin(time * 3 + i) * 6) % W, y, 3, (time * 8 + i & 1) ? 3 : 1);
+    }
+    // alternate between hopping with arms up and waving
+    const wave = p === 1 && (t * 1.2 | 0) % 2, f = wave ? 6 + (time * 6 | 0) % 2 : 5;
+    const hop = p < 1 ? Math.sin(p * Math.PI) * 30 : wave ? 0 : Math.abs(Math.sin(time * 8)) * 10;
+    const k = 1 + 2 * e, x0 = s.x - cam - 15, y0 = s.y - 45, tx = innerWidth < innerHeight ? (W - 108) / 2 : W * .08;
+    main.drawImage(hero, f * 36, 0, 36, 46, Math.round(x0 + (tx - x0) * e), Math.round(y0 + (34 - y0) * e - hop), 36 * k, 46 * k);
+    if (p < 1) return;
+    const n = (t - .8) * 30 | 0;
+    $('typed').textContent = say.slice(0, n); $('untyped').textContent = say.slice(n);
+    if ($('end').hidden) { $('end').hidden = false; $('enter').focus(); }
+  }
+
   function loop(now) {
     const dt = Math.min((now - last) / 1000 || 0, 1 / 30); last = now;
     const time = now / 1000;
@@ -229,7 +253,7 @@ if (typeof document !== 'undefined') (() => {
       const before = new Set(s.got);
       step(s, keys, dt);
       s.got.forEach(i => { if (!before.has(i)) pops.push({ x: coins[i][0], y: coins[i][1], t: time }); });
-      if (s.done) { playing = false; $('score').textContent = `${s.got.size}/${coins.length} coins`; $('end').hidden = false; $('enter').focus(); }
+      if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size}/${coins.length} coins collected`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
     }
     while (pops.length && time - pops[0].t > .6) pops.shift();
     const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));
@@ -246,7 +270,8 @@ if (typeof document !== 'undefined') (() => {
       const k = b.s + (1 - b.s) * p, x = b.x + (s.x - 15 - b.x) * p, y = b.y + (s.y - 45 - b.y) * p - Math.sin(p * Math.PI) * 30;
       main.drawImage(hero, (1 + (time * 10 | 0) % 3) * 36, 0, 36, 46, Math.round(x), Math.round(y), 36 * k, 46 * k);
       if (p === 1) { introAt = null; playing = true; $('skip').hidden = false; }
-    } else draw(cam, time, true);
+    } else if (doneAt !== null) finish(cam, time);
+    else draw(cam, time, true);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
