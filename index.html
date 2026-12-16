@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- first visit opens with the game; deep links and return visits go straight in -->
+<script>try{if(!location.hash&&!localStorage.getItem('seenGame')){localStorage.setItem('seenGame','1');location.replace('game.html')}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fares Manai · UI/UX &amp; Graphic Designer</title>
 <meta name="description" content="Fares Manai, UI/UX and graphic designer in Tunis. Interfaces, logos and posters, in 16 bits.">
@@ -130,7 +132,7 @@
   </div>
   <div class="ground" aria-hidden="true"></div>
 </section>
-<footer><span>© 2026 FARES MANAI</span><a href="#hero">▲ BACK TO TOP</a></footer>
+<footer><span>© 2026 FARES MANAI</span><a href="game.html">▶ PLAY AGAIN</a><a href="#hero">▲ BACK TO TOP</a></footer>
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
