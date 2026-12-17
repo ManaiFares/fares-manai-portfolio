@@ -35,7 +35,7 @@
       const go=()=>img.decode().then(()=>mosaic(img,delay),()=>{});
       img.complete?go():img.addEventListener('load',go,{once:true});
     })},{threshold:.15});
-    $$('.card .m img').forEach(img=>mo.observe(img));
+    $$('#marks .card .m img,#walls .card .m img').forEach(img=>mo.observe(img));
     // logo animations play only while on screen; reduced motion keeps the poster and controls
     const vo=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting})=>isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.5});
     $$('.card video').forEach(v=>vo.observe(v));

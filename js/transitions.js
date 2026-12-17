@@ -96,7 +96,6 @@
   };
   ScrollTrigger.config({ignoreMobileResize:true}); // a phone's toolbar must not re-measure the pins mid-scroll
   const mm=gsap.matchMedia();
-  mm.add('(min-width:821px) and (min-height:600px) and (prefers-reduced-motion:no-preference)',()=>pinRails(['screens']));
   mm.add('(min-height:560px) and (prefers-reduced-motion:no-preference)',()=>pinRails(['walls']));
 
   // the bands and pin spacing move hash targets after the browser has already jumped
