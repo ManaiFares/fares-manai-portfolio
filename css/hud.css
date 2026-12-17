@@ -20,3 +20,4 @@
   .hud{padding-block:8px}
   .hud nav a{padding:0 6px;font-size:9px}.hud nav a::before{display:none}
 }
+@media (max-width:360px){.hud .score{display:none}}
