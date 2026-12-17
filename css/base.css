@@ -52,6 +52,5 @@ html.lenis{scroll-behavior:auto}
   :root .pv{width:calc(100vw / var(--z));height:calc(100dvh / var(--z))}
   :root .gal.pin{padding-top:calc(56px * var(--z))}
   :root #screens.pin{--cw:min(540px,calc((100svh / var(--z) - 360px)*4/3 + 24px))}
-  :root #walls.pin .m img{height:min(440px,calc(100svh / var(--z) - 380px))}
 }
 @media (min-width:3400px){:root{--z:2.25}}

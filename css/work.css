@@ -19,7 +19,7 @@
 
 /* GALLERIES */
 .gal{padding:0 0 90px}
-.gal.s1{background:var(--navy)} .gal.s3{background:var(--plum)}
+.gal.s1{background:var(--navy)}
 .rail{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x proximity;padding:20px 24px 36px;scrollbar-color:var(--yellow) var(--ink)}
 .rail::-webkit-scrollbar{height:20px;background:var(--ink)}
 .rail::-webkit-scrollbar-thumb{background:var(--yellow);border:4px solid var(--ink)}
@@ -34,11 +34,6 @@
 /* Cultivate home has text to both edges: whole at 16:9, same height (card = 4/3 wider, minus the padding) */
 #screens .card:has(img[src*="ui-cultivate-home"]){width:calc(min(78vw,540px,80vh)*4/3 - 8px)}
 #screens img[src*="ui-cultivate-home"]{aspect-ratio:16/9}
-/* walls: one image height, natural width, never cropped */
-#walls .rail{align-items:flex-start}
-#walls .card{width:max-content}
-#walls .m img{height:min(52vh,440px);width:auto;max-width:none}
-#walls .c{contain:inline-size;flex-wrap:wrap}
 .card .c{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font:10px/1.5 var(--h)}
 .card .c b{font-weight:400}
 .card .c span{color:var(--red)}
@@ -53,7 +48,6 @@
 #screens.pin{--cw:min(540px,calc((100svh - 360px)*4/3 + 24px))}
 #screens.pin .card{width:var(--cw)}
 #screens.pin .card:has(img[src*="ui-cultivate-home"]){width:calc(var(--cw)*4/3 - 8px)}
-#walls.pin .m img{height:min(440px,calc(100svh - 380px))}
 
 /* MARKS */
 .marks{background:var(--ink)}
@@ -93,9 +87,6 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 
 @media (max-width:820px){
   .stages,.mgrid{grid-template-columns:1fr}
-  /* a shared height would push wide posters off screen: share the width instead */
-  #walls .card{width:min(78vw,380px)}
-  #walls .m img{width:100%;height:auto}
   /* no room to widen on mobile: shared width, shorter card */
   #screens .card:has(img[src*="ui-cultivate-home"]){width:min(78vw,540px,80vh);align-self:flex-start}
 }
