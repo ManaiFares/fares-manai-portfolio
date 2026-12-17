@@ -11,30 +11,31 @@
 .case .body{display:grid;grid-template-columns:minmax(0,1100px);justify-content:center;gap:24px;padding:0 20px 40px}
 .case .page img{display:block;width:100%;height:auto;object-fit:fill;image-rendering:auto}
 .case .page.single{width:100%;margin:0 auto}
-.case .screen{position:relative}
-.case .screen .over{position:absolute;inset:0}
-.case .screen .n{z-index:3}
-.case .screen .c{z-index:2}
+/* a stack of page sections, used by the case view and the arcade monitor */
+.stack{position:relative;isolation:isolate}
+.stack .layer{display:block;width:100%;height:auto;image-rendering:auto}
+.stack .screen{position:relative;z-index:0}
+.stack .over{position:absolute;inset:0}
+.stack .over.nav{z-index:3}
+.stack .over.cards{z-index:2}
 .case .notes{display:grid;gap:8px;margin-top:16px}
 .case .notes b,.case aside b{display:block;font:10px var(--h);color:var(--yellow);margin-bottom:6px}
 .case aside{display:none}
 .case canvas{position:absolute;left:0;z-index:9;display:none;pointer-events:none;image-rendering:pixelated}
 
-/* RICH (desktop, motion allowed): --f goes 0 (tilted stack) to 1 (the real page) */
+/* RICH (desktop, motion allowed) */
 .case.guided .body{grid-template-columns:minmax(0,1100px) 180px}
 .case.guided .notes{display:none}
 .case.guided aside{display:block;position:sticky;bottom:16px;align-self:end}
 .case aside p{margin:0 0 12px;padding:12px;background:var(--navy);border:4px solid var(--white)}
 .case aside .pixme{width:96px;margin:0 auto}
-.case.rich .page{transform:translateY(var(--hold,0px));--f:0}
-.case.rich .layer{--u:calc(1 - var(--f));transform-origin:50% 0;
+.case.rich .page.stack{transform:translateY(var(--hold,0px))}
+/* --f goes 0 (tilted stack) to 1 (the real page) */
+.stack.rich{--f:0}
+.stack.rich .layer{--u:calc(1 - var(--f));transform-origin:50% 0;
   transform:perspective(2000px) translateY(calc(var(--u) * (var(--i) * var(--w,900px) - var(--top,0px)))) rotateX(calc(var(--u) * 48deg)) scale(calc(1 - var(--u) * .55));
-  outline:2px solid rgb(65 166 246 / var(--u))}
-.case.rich .layer.on{outline-color:rgb(255 205 117 / var(--u));outline-width:4px}
-.case.rich .page.flat .layer{transform:none;outline:0}
-.case.rich .page:not(.single,.flat) .screen .over,.case.rich .page:not(.single,.flat) .layer{filter:drop-shadow(0 18px 14px rgb(0 0 0 / .55))}
-.case.rich .page>.layer{position:relative;clip-path:inset(0 0 calc((1 - var(--f)) * 55%) 0)}
-.case.rich .page>.layer[data-i="3"]{z-index:-2}
-.case.rich .page>.layer[data-i="4"]{z-index:-1}
-.case.rich .page{position:relative;isolation:isolate}
+  outline:2px solid rgb(65 166 246 / var(--u));filter:drop-shadow(0 18px 14px rgb(0 0 0 / .55))}
+.stack.rich>.layer{position:relative;clip-path:inset(0 0 calc((1 - var(--f)) * 45%) 0)}
+.stack.rich .layer.on{outline-color:rgb(255 205 117 / var(--u));outline-width:4px}
+.stack.rich.flat .layer{transform:none;outline:0;filter:none;clip-path:none}
 @media (max-width:820px){.case header{padding:10px 12px}.case h2{margin-right:auto}.case nav{order:3;width:100%;margin:0}.case dl{padding:16px 12px}.case .body{padding:0 12px 24px}}
