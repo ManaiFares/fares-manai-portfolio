@@ -1,6 +1,6 @@
 // full-screen project view: a button over each rail card opens one shared <dialog>
 (()=>{
-  const cards=[...document.querySelectorAll('#screens .card,#walls .card')];
+  const cards=[...document.querySelectorAll('#screens .card,#marks .card:has(img),#walls .card')];
   if(!cards.length||!window.HTMLDialogElement)return;
   const dlg=document.createElement('dialog');
   dlg.className='pv';dlg.setAttribute('aria-labelledby','pv-title');dlg.setAttribute('data-lenis-prevent','');
@@ -30,8 +30,10 @@
       // a fresh img each time: a reused one keeps the density of the previous srcset and shows the next image too small
       view.replaceWith(view=new Image());
       // sizes = the contained width under the header, so portrait work does not fetch 2x for a full-width slot
-      if(img.srcset){view.sizes=`min(100vw - 48px, (100vh - 100px) * ${img.getAttribute('width')/img.getAttribute('height')})`;view.srcset=img.srcset}
-      view.src=img.src;view.alt=img.alt;
+      const full=card.dataset.full;
+      if(!full&&img.srcset){view.sizes=`min(100vw - 48px, (100vh - 100px) * ${img.getAttribute('width')/img.getAttribute('height')})`;view.srcset=img.srcset}
+      view.src=full||img.src;view.alt=img.alt;
+      view.onload=e=>e.target.classList.toggle('long',e.target.naturalHeight>e.target.naturalWidth*1.4&&!!full);
       // blur first: otherwise the dialog restores focus itself, scrolling and ringing before the close event
       b.blur();window.lenis?.stop();dlg.showModal();dlg.scrollTop=0;
     });

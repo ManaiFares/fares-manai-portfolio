@@ -49,7 +49,6 @@ html.lenis{scroll-behavior:auto}
   :root :is(.hud,.hero,.about,.map,.gal>*,.marks,.contact,footer,.pv){zoom:var(--z)}
   :root .hero{min-height:calc(100svh / var(--z))}
   :root .title{padding-bottom:calc(5vh / var(--z))}
-  :root .level{min-height:calc(80vh / var(--z))}
   :root .pv{width:calc(100vw / var(--z));height:calc(100dvh / var(--z))}
   :root .gal.pin{padding-top:calc(56px * var(--z))}
   :root #screens.pin{--cw:min(540px,calc((100svh / var(--z) - 360px)*4/3 + 24px))}
