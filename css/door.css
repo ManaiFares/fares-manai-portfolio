@@ -10,3 +10,7 @@
 @keyframes door-r{from{transform:translateX(100%)}}
 @keyframes swing-l{to{transform:rotateY(-95deg)}}
 @keyframes swing-r{to{transform:rotateY(95deg)}}
+/* intro (js/boot.js) */
+#boot{position:fixed;inset:0;z-index:100;background:#1a1c2c;cursor:pointer}
+#boot canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#boot span{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:12px var(--h,monospace);color:#14151f}

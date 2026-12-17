@@ -61,7 +61,7 @@ if (typeof document !== 'undefined') (() => {
     b.onpointerup = b.onpointercancel = () => keys[b.dataset.k] = false;
   });
   // every way into the portfolio (finish button and both skip links) goes through the door
-  document.querySelectorAll('a[href="index.html"]').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); closeDoor(a.href); }));
+  document.querySelectorAll('a[href^="index.html"]').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); closeDoor(a.href); }));
   $('go').onclick = () => { $('start').hidden = true; onTitle = false; introAt = performance.now() / 1000; $('go').blur(); };
 
   const box = (x, y, w, h, fill, line = '#14151f') => { g.fillStyle = line; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 1, y + 1, w - 2, h - 2); };

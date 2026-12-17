@@ -2,8 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- every visit opens with the game; the one-time pass it leaves lets its own exit links in -->
-<script>try{if(sessionStorage.getItem('fromGame'))sessionStorage.removeItem('fromGame');else location.replace('game.html')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fares Manai · UI/UX &amp; Graphic Designer</title>
 <meta name="description" content="Fares Manai, UI/UX and graphic designer in Tunis. Interfaces, logos and posters, in 16 bits.">
@@ -18,6 +16,7 @@
 </head>
 <body>
 <script src="js/door.js"></script>
+<script src="js/boot.js"></script>
 
 <header class="hud">
   <a class="logo" href="#hero" aria-label="Fares Manai, top"><img src="fares_pixel_logo_for_dark_bg.svg" alt="Fares" width="94" height="64"></a>
@@ -35,6 +34,8 @@
       <p class="p1">PLAYER 1</p>
       <h1>FARES<br><span>MANAI</span></h1>
       <p class="role">UI/UX &amp; graphic designer from Tunis.</p>
+      <div class="peek"><a href="#screens"><img src="work/ui-vos-landing.webp" alt="VOS landing page: see Screens &amp; Systems"></a><a href="#marks"><img src="work/mark-heybro.webp" alt="HeyBro mascot: see Marks &amp; Mascots"></a><a href="#walls"><img src="work/poster-bats.webp" alt="Bats Fight poster: see Walls &amp; Posters"></a></div>
+      <div class="start"><a class="btn" href="#map">SEE WORK ▶</a><a class="btn alt" href="game.html">PRESS START</a></div>
     </div>
     <div class="me"><span class="pixme act" role="img" aria-label="Pixel character of Fares Manai"></span></div>
   </div>
