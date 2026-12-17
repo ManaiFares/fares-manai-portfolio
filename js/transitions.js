@@ -6,13 +6,18 @@
 
   // pixel dissolve before each section: RANDOM style, medium blocks. [section, colour above, colour below]
   const bands=[['about','#74391f','#1a1c2c'],['map','#1a1c2c','#257179'],['screens','#257179','#29366f'],
-    ['marks','#29366f','#1a1c2c'],['walls','#402bff','#5d275d'],['contact','#5d275d','#1a1c2c']].map(([id,from,to])=>{
+    ['marks','#29366f','#1a1c2c'],['walls','#1a1c2c','#41a6f6'],['contact','#a89f92','#1a1c2c']].map(([id,from,to])=>{
     const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0};
     el.className='dz';el.setAttribute('aria-hidden','true');el.style.background=from;el.append(cv);
     document.getElementById(id).before(el);
     b.draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.fillStyle=to;
       b.at.forEach((t,i)=>{if(t<=b.p)g.fillRect(i%cv.width,i/cv.width|0,1,1)})};
     return b;
+  });
+  // between stages: a card inside the dissolve band, so it scrolls past and blocks nothing
+  [['marks','1-1'],['walls','1-2']].forEach(([id,n])=>{
+    const card=document.createElement('p');card.className='clear';card.textContent='STAGE '+n+' CLEAR';
+    document.getElementById(id).previousElementSibling.append(card);
   });
   let width=0;
   const build=()=>{
@@ -42,17 +47,26 @@
   };
 
   // pinned, scrubbed horizontal rails. Must come after the bands, or .before() lands inside the pin-spacer
-  gsap.matchMedia().add('(min-width:821px) and (min-height:600px) and (prefers-reduced-motion:no-preference)',()=>{
+  const pinRails=ids=>{
     let timer;
     const refresh=()=>ScrollTrigger.refresh();
     const later=()=>{clearTimeout(timer);timer=setTimeout(refresh,150)};
-    const undo=['screens','walls'].map(id=>{
+    const undo=ids.map(id=>{
       const section=document.getElementById(id),rail=section.querySelector('.rail');
       const cards=[...rail.children],imgs=[...rail.querySelectorAll('img')];
+      // the street: layers move by --x, the character walks while it does and faces the way it goes
+      const walker=section.querySelector('.walker');let last=0,rest;
+      const walk=walker&&(()=>{
+        const x=gsap.getProperty(cards[0],'x');if(x===last)return;
+        section.style.setProperty('--x',x);
+        walker.style.scale=x<last?'1 1':'-1 1';
+        walker.style.backgroundPositionX=(1+(Math.abs(x/22)|0)%3)/15*100+'%';
+        last=x;clearTimeout(rest);rest=setTimeout(()=>walker.style.backgroundPositionX='0%',140);
+      });
       section.classList.add('pin');rail.scrollLeft=0;
       const d=()=>{const a=cards[0],z=cards[cards.length-1];
         return Math.max(0,z.offsetLeft+z.offsetWidth-a.offsetLeft+56-rail.clientWidth)};
-      const st=gsap.to(cards,{x:()=>-d(),ease:'none',snap:{x:4},scrollTrigger:{trigger:section,pin:true,start:'top top',
+      const st=gsap.to(cards,{x:()=>-d(),ease:'none',snap:{x:4},onUpdate:walk||undefined,scrollTrigger:{trigger:section,pin:true,start:'top top',
         end:()=>'+='+d(),scrub:true,invalidateOnRefresh:true,refreshPriority:1}}).scrollTrigger;
       ScrollTrigger.create({trigger:section,start:'top 200%',once:true,onEnter:()=>imgs.forEach(i=>i.loading='eager')});
       const focus=()=>{if(rail.matches(':focus-visible')&&(scrollY<st.start||scrollY>st.end))go(st.start)};
@@ -71,7 +85,7 @@
       rail.addEventListener('focus',focus);rail.addEventListener('keydown',key);rail.addEventListener('focusin',reveal);
       imgs.forEach(i=>i.addEventListener('load',later));
       return()=>{
-        section.classList.remove('pin');
+        section.classList.remove('pin');section.style.removeProperty('--x');clearTimeout(rest);
         rail.removeEventListener('focus',focus);rail.removeEventListener('keydown',key);rail.removeEventListener('focusin',reveal);
         imgs.forEach(i=>i.removeEventListener('load',later));
       };
@@ -79,7 +93,10 @@
     ScrollTrigger.sort();refresh();
     let live=true;document.fonts.ready.then(()=>{if(live)refresh()});
     return()=>{live=false;clearTimeout(timer);undo.forEach(f=>f())};
-  });
+  };
+  ScrollTrigger.config({ignoreMobileResize:true}); // a phone's toolbar must not re-measure the pins mid-scroll
+  const mm=gsap.matchMedia();
+  mm.add('(min-height:560px) and (prefers-reduced-motion:no-preference)',()=>pinRails(['walls']));
 
   // the bands and pin spacing move hash targets after the browser has already jumped
   const toHash=()=>document.fonts.ready.then(()=>{
