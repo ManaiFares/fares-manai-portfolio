@@ -1,63 +1,107 @@
-// STAGE 1-1 case view, VOS only for now: info, page tabs, a layer stack that flattens into the page, and a guide
+// STAGE 1-1 projects: their layers and notes, plus the case view (info, page tabs, layer stack, guide)
 (()=>{
-  const card=document.querySelector('#screens .card[data-case=vos]');
-  if(!card||!window.HTMLDialogElement)return;
-  const INFO={Role:'UI/UX Designer',Tools:'Figma',Goal:'A platform connecting Tunisian talent with opportunities in the international market.'};
-  const SECTIONS=[
-    {name:'Nav',note:'Clear paths to opportunities, contact and sign-up.'},
-    {name:'Hero',note:'A globe and tech icons show local developers connecting worldwide.'},
-    {name:'Cards',note:'Quick access to the local team and client support.'},
-    {name:'Join',note:'Vision, mission and role cards lead visitors to sign up.'},
-    {name:'Footer',note:'Closes the page with the key links.'},
-  ];
-  const PAGES=[['Home'],['Sign up','signup',2200,1564],['Sign in','signin',2200,1564],['Offers','offers',2200,1564],['Job detail','job',1508,1678]];
-  const img=(n,w,h,alt,cls='')=>`<img class="${cls}" src="work/vos/${n}.webp" width="${w}" height="${h}" alt="${alt}">`;
-  const layer=(i,n,w,h,alt,cls='')=>img(n,w,h,alt,'layer '+cls).replace('<img',`<img data-i="${i}" style="--i:${[0,.08,.16,.4,.56][i]}"`);
-  const home=`<div class="screen">${layer(1,'cards',2200,1564,'','over c')}${layer(0,'nav',2200,1564,'VOS navigation bar','over n')}${layer(2,'hero',2200,1564,'VOS home hero: a glowing globe and the headline Connectez-vous aux meilleurs développeurs')}</div>
-    ${layer(3,'join',2200,2415,'VOS vision, mission and the four roles that can join')}${layer(4,'footer',2200,171,'VOS footer links')}
-    <div class="notes">${SECTIONS.map(s=>`<p><b>${s.name}</b> ${s.note}</p>`).join('')}</div>`;
+  const cards=[...document.querySelectorAll('#screens .card[data-case]')];
+  if(!cards.length||!window.HTMLDialogElement)return;
+  // a layer: [file, name, height, note, alt, over]. "over" layers share the first screen.
+  const PROJECTS={
+    vos:{title:'VOS',dir:'vos',w:2200,at:[0,.08,.16,.4,.56],
+      info:{Role:'UI/UX Designer',Tools:'Figma',Goal:'A platform connecting Tunisian talent with opportunities in the international market.'},
+      layers:[
+        ['nav','Nav',1564,'Clear paths to opportunities, contact and sign-up.','VOS navigation bar',true],
+        ['cards','Cards',1564,'Quick access to the local team and client support.','VOS team and support cards',true],
+        ['hero','Hero',1564,'A globe and tech icons show local developers connecting worldwide.','VOS home hero: a glowing globe and the headline Connectez-vous aux meilleurs développeurs',true],
+        ['join','Join',2415,'Vision, mission and role cards lead visitors to sign up.','VOS vision, mission and the four roles that can join'],
+        ['footer','Footer',171,'Closes the page with the key links.','VOS footer links'],
+      ],
+      pages:[['Sign up','signup',2200,1564],['Sign in','signin',2200,1564],['Offers','offers',2200,1564],['Job detail','job',1508,1678]]},
+    cultivate:{title:'Cultivate',dir:'case-cultivate',w:1600,
+      info:{Role:'UI/UX Designer',Tools:'Figma',Goal:'A farm produce website that brings fresh vegetables from the fields to the table.'},
+      layers:[
+        ['nav','Nav',90,'Shop, events, contact and the cart sit around the GreenHarvest logo.','Cultivate navigation bar'],
+        ['hero','Hero',810,'A farm landscape with one clear Shop Now button.','Cultivate hero: a field with a red tractor'],
+        ['about','About',740,'The story since 2005, with the mission and vision.','Cultivate story, mission and vision'],
+        ['banner','Banner',780,'A full-width field photo gives the page a pause.','Cultivate field photo banner'],
+        ['footer','Footer',425,'Quick links, contact details and the newsletter signup.','Cultivate footer'],
+      ]},
+    aldawry:{title:'Aldawry',dir:'case-aldawry',w:1600,
+      info:{Role:'UI/UX Designer',Tools:'Figma',Goal:'A football management app for competitions, teams, matches, players and users.'},
+      layers:[
+        ['signin','Sign in',900,'A simple login over the stadium lights.','Aldawry sign in screen'],
+        ['competition','Competitions',876,'Add a competition, pick its type or draw a random match.','Aldawry competition screen'],
+        ['team','Teams',876,'Add teams and see team budgets at a glance.','Aldawry team screen'],
+        ['match','Matches',876,'Add matches and follow the score.','Aldawry match screen'],
+        ['players','Players',876,'A player table with search and a profile card.','Aldawry player screen'],
+        ['users','Users',876,'Add admins, coaches and employees, with statistics.','Aldawry user management screen'],
+        ['coach','Coach',876,'A task board with quick access to matches and players.','Aldawry coach screen'],
+      ]},
+  };
+  const img=(src,w,h,alt,cls='',extra='')=>`<img class="${cls}" ${extra} src="work/${src}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy">`;
+  const stack=p=>{
+    const n=p.layers.length;
+    const tags=p.layers.map(([f,,h,,alt,over],i)=>img(p.dir+'/'+f,p.w,h,alt,'layer'+(over?' over '+f:''),`data-i="${i}" style="--i:${p.at?.[i]??i*.56/(n-1)}"`));
+    const over=tags.filter((_,i)=>p.layers[i][5]),rest=tags.filter((_,i)=>!p.layers[i][5]);
+    return (over.length?`<div class="screen">${over.join('')}</div>`:'')+rest.join('');
+  };
+  // the layers need their place in the flat page before they can be stacked
+  const measure=el=>{
+    el.querySelectorAll('.layer').forEach(l=>l.style.setProperty('--top',(l.closest('.screen')?.offsetTop??l.offsetTop)+'px'));
+    el.style.setProperty('--w',el.clientWidth+'px');
+  };
+  // which section the guide talks about: by turns while flattening, then the last one above the line
+  const at=(el,f,line)=>{
+    const layers=[...el.querySelectorAll('.layer')].sort((a,b)=>a.dataset.i-b.dataset.i);
+    if(f<1)return Math.floor(f*Math.min(3,layers.length));
+    return layers.reduce((found,l,i)=>l.getBoundingClientRect().top<line?i:found,0);
+  };
+  window.CASE={projects:PROJECTS,stack,measure,at};
 
   const dlg=document.createElement('dialog');
   dlg.className='pv case';dlg.setAttribute('aria-labelledby','case-title');dlg.setAttribute('data-lenis-prevent','');
-  dlg.innerHTML=`<header><h2 id="case-title">VOS</h2>
-      <nav aria-label="VOS pages">${PAGES.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}</button>`).join('')}</nav>
+  dlg.innerHTML=`<header><h2 id="case-title"></h2><nav></nav>
       <button type="button" class="btn next">Next project ▶</button><button type="button" class="btn x" aria-label="Close">X</button></header>
-    <dl>${Object.entries(INFO).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <dl></dl>
     <div class="body"><div class="page"></div>
       <aside aria-live="polite"><p></p><span class="pixme act" aria-hidden="true"></span></aside></div>
     <canvas aria-hidden="true"></canvas>`;
   document.body.append(dlg);
-  const $=s=>dlg.querySelector(s),page=$('.page'),say=$('aside p'),cv=$('canvas'),tabs=[...dlg.querySelectorAll('nav button')];
-  let opener,byKey,rich,current=0,busy=false;
+  const $=s=>dlg.querySelector(s),page=$('.page'),say=$('aside p'),cv=$('canvas'),nav=$('nav');
+  let opener,byKey,rich,card,project,current=0,busy=false;
 
   // the stack flattens over the first FLAT px of scroll, then the flat page scrolls as usual
   const FLAT=520;
   let said=-1;
   const update=()=>{
     if(!rich||current)return;
-    const y=dlg.scrollTop,f=Math.min(1,y/FLAT);
+    const y=dlg.scrollTop,f=Math.min(1,y/FLAT),n=project.layers.length;
     page.style.setProperty('--f',f);page.style.setProperty('--hold',Math.min(y,FLAT)+'px');
     page.classList.toggle('flat',f===1);
-    const mid=innerHeight*.6,top=s=>$(`[data-i="${s}"]`).getBoundingClientRect().top;
-    const i=f<1?Math.floor(f*3):top(4)<innerHeight-40?4:top(3)<mid?3:2;
+    const end=f===1&&y+dlg.clientHeight>=dlg.scrollHeight-4;
+    const i=end?n-1:at(page,f,innerHeight*.6);
     if(i===said)return;said=i;
-    say.innerHTML=`<b>${SECTIONS[i].name}</b> ${SECTIONS[i].note}`;
+    const [,name,,note]=project.layers[i];
+    say.innerHTML=`<b>${name}</b> ${note}`;
     dlg.querySelectorAll('.layer').forEach(l=>l.classList.toggle('on',+l.dataset.i===i));
   };
   const show=i=>{
     current=i;said=-1;
-    const [label,file,w,h]=PAGES[i];
-    page.className='page'+(i?' single':'');page.removeAttribute('style');
-    page.innerHTML=i?img(file,w,h,'VOS '+label.toLowerCase()+' screen'):home;
+    const [label,file,w,h]=i?project.pages[i-1]:['Home'];
+    page.className='page'+(i?' single':' stack'+(rich?' rich':''));page.removeAttribute('style');
+    page.innerHTML=i?img(project.dir+'/'+file,w,h,project.title+' '+label.toLowerCase()+' screen')
+      :stack(project)+`<div class="notes">${project.layers.map(l=>`<p><b>${l[1]}</b> ${l[3]}</p>`).join('')}</div>`;
     if(i&&w<2200)page.style.maxWidth=w/2+'px';
     dlg.classList.toggle('guided',rich&&!i);
-    tabs.forEach((t,k)=>t.setAttribute('aria-current',k===i));
+    [...nav.children].forEach((t,k)=>t.setAttribute('aria-current',k===i));
     dlg.scrollTop=0;
-    // measure the layers once they have a size
-    if(!i)requestAnimationFrame(()=>{
-      page.querySelectorAll('.layer').forEach(l=>l.style.setProperty('--top',(l.closest('.screen')?.offsetTop??l.offsetTop)+'px'));
-      page.style.setProperty('--w',page.clientWidth+'px');update();
-    });
+    if(!i)requestAnimationFrame(()=>{measure(page);update()});
+  };
+  const load=key=>{
+    project=PROJECTS[key];
+    $('h2').textContent=project.title;
+    const names=['Home',...(project.pages||[]).map(p=>p[0])];
+    nav.setAttribute('aria-label',project.title+' pages');
+    nav.innerHTML=names.length>1?names.map((n,i)=>`<button type="button" data-p="${i}">${n}</button>`).join(''):'';
+    $('dl').innerHTML=Object.entries(project.info).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    show(0);
   };
 
   // pixel blocks cover or uncover the view while it zooms out of, or back into, the arcade screen
@@ -88,22 +132,22 @@
   // phones fire resize when the address bar moves, so only a new width rebuilds
   let width=innerWidth;
   addEventListener('resize',()=>{if(innerWidth===width)return;width=innerWidth;if(dlg.open)show(current)});
-  tabs.forEach(t=>t.addEventListener('click',()=>show(+t.dataset.p)));
+  nav.addEventListener('click',e=>{const t=e.target.closest('button');if(t)show(+t.dataset.p)});
   $('.next').addEventListener('click',()=>{
-    const next=card.nextElementSibling?.querySelector('.pv-open'),back=opener;
-    dlg.close();next?.click();
-    // the next card is not on the monitor, so hand focus back to this one when its view closes
-    document.querySelector('dialog.pv[open]:not(.case)')?.addEventListener('close',()=>back.focus({preventScroll:true}),{once:true});
+    const keys=Object.keys(PROJECTS);
+    load(keys[(keys.findIndex(k=>PROJECTS[k]===project)+1)%keys.length]);
   });
 
-  const b=document.createElement('button');
-  b.type='button';b.className='pv-open';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label','VOS, open the project');
-  b.addEventListener('click',e=>{
-    opener=b;byKey=e.detail===0;
-    rich=matchMedia('(min-width:821px) and (prefers-reduced-motion:no-preference)').matches;
-    dlg.classList.toggle('rich',rich);
-    b.blur();window.lenis?.stop();dlg.showModal();show(0);
-    if(rich)zoom(true);
+  cards.forEach(c=>{
+    const key=c.dataset.case,b=document.createElement('button');
+    b.type='button';b.className='pv-open';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',PROJECTS[key].title+', open the project');
+    b.addEventListener('click',e=>{
+      opener=b;card=c;byKey=e.detail===0;
+      rich=matchMedia('(min-width:821px) and (prefers-reduced-motion:no-preference)').matches;
+      dlg.classList.toggle('rich',rich);
+      b.blur();window.lenis?.stop();dlg.showModal();load(key);
+      if(rich)zoom(true);
+    });
+    c.append(b);
   });
-  card.append(b);
 })();
