@@ -27,6 +27,8 @@ button,a.btn{font:12px PS,monospace;background:#ffcd75;color:#1a1c2c;border:4px 
 #enter.big:active{transform:translateY(6px);box-shadow:0 2px 0 #14151f}
 @keyframes nudge{50%{transform:translateY(-4px)}}
 @media (orientation:portrait){#end{align-items:center;justify-content:flex-end;padding:16px 16px 32px}#end>*{max-width:100%}}
+/* portrait title: canvas band (240x180 art, 75vw tall) at the top, title and buttons on the dark below it */
+@media (orientation:portrait){body:has(#start:not([hidden])) canvas{object-position:50% 0}body:has(#start:not([hidden])) .pad{display:none}#start{padding:75vw 16px 0}}
 .pad[hidden]{display:none}
 .skip{position:absolute;top:1px;right:8px;font-size:9px;color:#f4f4f4;padding:15px 8px;min-width:44px;text-shadow:2px 2px 0 #14151f}
 .pad{display:none;position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;padding:0 16px}
