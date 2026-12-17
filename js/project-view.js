@@ -4,7 +4,7 @@
   if(!cards.length||!window.HTMLDialogElement)return;
   const dlg=document.createElement('dialog');
   dlg.className='pv';dlg.setAttribute('aria-labelledby','pv-title');dlg.setAttribute('data-lenis-prevent','');
-  dlg.innerHTML='<header><div><h2 id="pv-title"></h2><p class="pv-tag"></p></div><button type="button" class="btn" aria-label="Close">X</button></header><img alt=""><div><p>Description: TODO</p><p>Tools: TODO</p></div>';
+  dlg.innerHTML='<header><div><h2 id="pv-title"></h2><p class="pv-tag"></p></div><button type="button" class="btn" aria-label="Close">X</button></header><img alt="">';
   document.body.append(dlg);
   const title=dlg.querySelector('h2'),tag=dlg.querySelector('.pv-tag'),view=dlg.querySelector('img');
   let opener,byKey;

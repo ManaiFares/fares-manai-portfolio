@@ -1,12 +1,18 @@
-// Loading intro, played like a tiny level: the hero runs in, bumps a tiled block,
-// the logo pops out of it, then a blocky iris opens onto the title screen.
+// Intro, under 2s and once per session: the hero bumps a tiled block,
+// the logo pops out of it, then a blocky iris opens onto the page.
 (() => {
-  const boot = document.getElementById('boot');
+  try {
+    if (sessionStorage.getItem('intro') || location.hash) return;
+    sessionStorage.setItem('intro', '1');
+  } catch (e) {}
+  const boot = document.createElement('div');
+  boot.id = 'boot'; boot.setAttribute('aria-hidden', 'true'); boot.innerHTML = '<span>TAP TO SKIP</span>';
+  document.body.append(boot);
   let raf = 0;
   const done = () => { cancelAnimationFrame(raf); boot.remove(); removeEventListener('keydown', done); };
   addEventListener('keydown', done);
   boot.addEventListener('click', done);
-  setTimeout(done, 7000); // never trap the visitor if an image is slow to arrive
+  setTimeout(done, 4000); // never trap the visitor if an image is slow to arrive
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   Promise.all([load('fares_pixel_logo_for_dark_bg.svg'), load('game/hero.png')]).then(([logo, hero]) => {
     if (!boot.isConnected) return;
@@ -22,7 +28,7 @@
     const ease = p => 1 - (1 - p) ** 3; // fast start, soft landing
     let t0;
     const frame = now => {
-      const t = still ? 1800 : (now - (t0 ??= now)) / 1.5; // timeline below, played at 2/3 pace
+      const t = still ? 1800 : (now - (t0 ??= now)) / 1.5 + 650; // timeline below, played at 2/3 pace from the jump
       rect(0, 0, W, H, '#1a1c2c');
       for (let i = 0; i < 40; i++) if ((i + (t / 250 | 0)) % 5) rect(i * 67 % W, i * 41 % (ground - 20), 1, 1, '#5d6b94');
       // terrace
@@ -40,17 +46,16 @@
       const by = block - Math.sin(clamp((t - 800) / 180) * Math.PI) * 6;
       rect(cx - 12, by, 24, 20, '#14151f'); rect(cx - 11, by + 1, 22, 18, '#1f5fd0'); rect(cx - 9, by + 3, 18, 14, '#3f8fe8');
       for (let i = -4; i <= 4; i++) rect(cx - (5 - Math.abs(i)), by + 10 + i, (5 - Math.abs(i)) * 2, 1, '#ffcd25');
-      // hero: runs in, jumps, cheers
-      const run = clamp(t / 650), jump = clamp((t - 650) / 300);
-      const f = run < 1 ? 1 + (t / 90 | 0) % 3 : jump < 1 ? 4 : 5;
-      g.drawImage(hero, f * 36, 0, 36, 46, -36 + (run * .5 + ease(run) * .5) * (cx - 15 + 36), ground - 44 - Math.sin(jump * Math.PI) * 16, 36, 46);
+      // hero: jumps, cheers
+      const jump = clamp((t - 650) / 300);
+      g.drawImage(hero, (jump < 1 ? 4 : 5) * 36, 0, 36, 46, cx - 15, ground - 44 - Math.sin(jump * Math.PI) * 16, 36, 46);
       // iris: a circle of 8px blocks opens from the logo, showing the title screen behind
-      const open = clamp((t - 1900) / 550);
+      const open = clamp((t - 1400) / 550);
       if (!still && open > 0) {
         const r = open * open * Math.hypot(W, H);
         for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) if (Math.hypot(x + 2 - cx, y + 2 - logoY - 32) < r) g.clearRect(x, y, 4, 4);
       }
-      if (still ? now - (t0 ??= now) > 900 : t > 2450) return done();
+      if (still ? now - (t0 ??= now) > 900 : t > 1950) return done();
       raf = requestAnimationFrame(frame);
     };
     boot.style.background = 'none'; boot.append(c);

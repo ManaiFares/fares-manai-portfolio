@@ -6,14 +6,20 @@
   0 16px 0 #cfe8f8,16px 16px 0 #cfe8f8,32px 16px 0 #cfe8f8,48px 16px 0 #cfe8f8,64px 16px 0 #cfe8f8}
 @keyframes drift{from{translate:-200px 0}to{translate:calc(100vw + 200px) 0}}
 .hero .stage{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr 1fr;align-items:end;gap:24px;max-width:1200px;width:100%;margin:0 auto;padding:0 24px}
-.title{padding-bottom:14vh}
+.title{padding-bottom:5vh}
 .title .p1{font:16px/1 var(--h);color:var(--ink);background:var(--yellow);display:inline-block;padding:10px 14px;margin-bottom:22px;box-shadow:4px 4px 0 var(--ink)}
 .title h1{font-size:clamp(36px,min(5.2vw,10vh),80px);line-height:1.15;color:var(--white);text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),8px 8px 0 var(--plum)}
 .title h1 span{color:var(--yellow)}
-.title .role{margin:26px 0 30px;font-size:clamp(30px,min(2vw,4vh),36px);max-width:22ch;color:var(--ink);background:rgba(244,244,244,.8);padding:6px 10px;display:inline-block}
+.title .role{margin:22px 0 18px;font-size:clamp(30px,min(2vw,4vh),36px);max-width:22ch;color:var(--ink);background:rgba(244,244,244,.8);padding:6px 10px;display:inline-block}
+.peek{display:flex;gap:12px;margin-bottom:18px}
+.peek a{width:clamp(88px,9vw,132px);aspect-ratio:4/3;background:var(--white);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.peek img{width:100%;height:100%;object-fit:cover;display:block}
+.start{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.start .btn{min-height:44px;padding:16px}
+.start .alt{font-size:10px;background:var(--white)}
 .me{justify-self:center;width:100%;position:relative;left:min(7vw,120px)}
 /* the sprite has 2 empty rows of 36 under the shoes: pull them into the terrace so it stands on it */
-.me .pixme{width:min(100%,540px,60vh);margin:0 auto calc(min(100%,540px,60vh) * -.0555)}
+.me .pixme{width:min(100%,420px,50vh);margin:0 auto calc(min(100%,420px,50vh) * -.0555)}
 /* like the level: the town scrolls past and the sky turns to sunset and back */
 .hero::before{z-index:1;animation:town 48s steps(240) infinite}
 @keyframes town{to{background-position-x:-960px}}
@@ -38,8 +44,9 @@
   .hero .stage{grid-template-columns:1fr}
   .title{padding-bottom:0}
   .title .p1{font-size:14px;padding:9px 12px}
-  .title .role{font-size:30px}
-  .me .pixme{width:min(75%,300px);margin-bottom:calc(min(75%,300px) * -.0555)}
+  .title .role{font-size:26px;margin:16px 0 14px}
+  .peek{gap:10px;margin-bottom:14px}
+  .me .pixme{width:min(48%,180px);margin-bottom:calc(min(48%,180px) * -.0555)}
   .me{left:0}
   .cue{display:none}
 }
