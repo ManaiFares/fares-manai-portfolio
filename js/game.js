@@ -48,6 +48,24 @@ if (typeof document !== 'undefined') (() => {
   let W = 320;
   const fit = () => { W = c.width = Math.round(Math.min(430, Math.max(240, 180 * innerWidth / innerHeight))); g.imageSmoothingEnabled = false; c.style.objectFit = Math.abs(W - 180 * innerWidth / innerHeight) < 1 ? 'cover' : 'contain'; }; // cover hides the rounding strip
   addEventListener('resize', fit); fit();
+  // phone portrait: the canvas is taller than the 180px scene; `top` rows of sky go above it, the rest is terrace below
+  const phone = matchMedia('(orientation:portrait) and (max-width:600px)');
+  let top = 0, below = 0;
+  function size() {
+    const tall = phone.matches && $('end').hidden && c.clientWidth;
+    const h = tall ? Math.max(180, Math.round(c.clientHeight * (onTitle ? 240 : 170) / c.clientWidth)) : 180;
+    top = Math.round((h - 180) * (onTitle ? 1 : .7)); below = h - 180 - top;
+    if (c.height !== h) { c.height = h; main.imageSmoothingEnabled = false; }
+    main.setTransform(1, 0, 0, 1, 0, top);
+  }
+  const sky = (col, time) => { // extra sky above the scene, with a few more clouds
+    if (!top) return;
+    rect(0, -top, W, top, col); g.fillStyle = '#f4f4f4';
+    for (let y = -26, i = 0; y > -top; y -= 30, i++) { const x = ((i * 97 + time * 4) % (W + 60)) - 40; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
+  };
+  // chunky 5x7 digits for the phone coin counter: whole pixels, so they stay sharp over anything
+  const GLYPH = { 0: '.###.#...##..###.#.###..##...#.###.', 1: '..#...##....#....#....#....#...###.', 2: '.###.#...#....#...#...#...#...#####', 3: '####.....#....#.###.....#....#####.', 4: '...#...##..#.#.#..#.#####...#....#.', 5: '######....####.....#....##...#.###.', 6: '.###.#....#....####.#...##...#.###.', 7: '#####....#...#...#...#....#....#...', 8: '.###.#...##...#.###.#...##...#.###.', '/': '....#....#...#...#...#...#....#....' };
+  const digits = (str, x, y) => [...str].forEach((ch, n) => [...GLYPH[ch]].forEach((bit, i) => { if (bit === '#') rect(x + n * 12 + i % 5 * 2, y + (i / 5 | 0) * 2, 2, 2, '#f4f4f4'); }));
   const hero = new Image(); hero.src = 'game/hero.png';
   const keys = {}, pops = [];
   let s = newGame(), playing = false, onTitle = true, introAt = null, last = 0, face = 1;
@@ -58,8 +76,10 @@ if (typeof document !== 'undefined') (() => {
   addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = false));
   document.querySelectorAll('.pad button').forEach(b => {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; };
-    b.onpointerup = b.onpointercancel = () => keys[b.dataset.k] = false;
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => keys[b.dataset.k] = false;
+    b.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // no long-press selection or callout on iOS
   });
+  for (const el of [c, document.querySelector('.pad')]) el.addEventListener('contextmenu', e => e.preventDefault());
   // every way into the portfolio (finish button and both skip links) goes through the door
   document.querySelectorAll('a[href^="index.html"]').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); closeDoor(a.href); }));
   $('go').onclick = () => { $('start').hidden = true; onTitle = false; introAt = performance.now() / 1000; $('go').blur(); };
@@ -99,8 +119,9 @@ if (typeof document !== 'undefined') (() => {
   const titleCv = document.createElement('canvas');
   const big = () => ({ x: Math.round(W * .03), y: 34, s: 3 }); // the waving hero, left side
   function title(time) {
-    titleCv.width = W; titleCv.height = 180; g = titleCv.getContext('2d'); g.imageSmoothingEnabled = false;
+    titleCv.width = W; titleCv.height = c.height; g = titleCv.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(0, top);
     [['#2f6fd0', 0], ['#3f8fe8', 30], ['#63b4f4', 56], ['#ffcd9a', 80]].forEach(([col, y]) => { g.fillStyle = col; g.fillRect(0, y, W, 180 - y); });
+    sky('#2f6fd0', time);
     disc(W * .58, 92, 16, 16, '#fff3b0');
     g.fillStyle = '#f4f4f4';
     for (let i = 0; i < 4; i++) { const x = ((i * 130 + time * 5) % (W + 60)) - 40, y = 10 + i * 31 % 40; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
@@ -121,8 +142,8 @@ if (typeof document !== 'undefined') (() => {
     g.fillStyle = '#14151f'; g.fillRect(fx - 3, fy - 3, 3, 62); disc(fx - 1.5, fy - 4, 3, 3, '#ffcd25');
     for (let i = 0; i < 60; i += 2) g.drawImage(flag, i, 0, 2, 40, fx + i, fy + Math.round(Math.sin(time * 4 - i / 9) * 2 * i / 60), 2, 40);
     // terrace
-    box(-1, 164, W + 2, 17, '#e6dfd2'); box(-1, 164, W + 2, 4, '#1f5fd0');
-    for (let x = 4; x < W; x += 22) box(x, 171, 19, 7, '#d6cdbd', '#a89f92');
+    box(-1, 164, W + 2, 17 + below, '#e6dfd2'); box(-1, 164, W + 2, 4, '#1f5fd0');
+    for (let y = 171, row = 0; y < 180 + below; y += 9, row++) for (let x = 4 - row % 2 * 11; x < W; x += 22) box(x, y, 19, 7, '#d6cdbd', '#a89f92');
     g = main;
   }
 
@@ -174,12 +195,13 @@ if (typeof document !== 'undefined') (() => {
   function draw(cam, time, showHero) {
     const dusk = Math.max(0, Math.min(1, (cam - 600) / 500));
     rect(0, 0, W, 180, mix('#41a6f6', '#5b3f8c', dusk)); rect(0, 56, W, 24, mix('#5ab6f7', '#b0527f', dusk)); rect(0, 80, W, 24, mix('#73c8f8', '#ff9d5c', dusk));
+    sky(mix('#41a6f6', '#5b3f8c', dusk), time);
     disc(W - 47, 29 + dusk * 62, 11 + dusk * 5, 11 + dusk * 5, mix('#ffcd75', '#ffe08a', dusk));
     g.fillStyle = '#f4f4f4';
     for (let i = 0; i < 10; i++) { const x = i * 120 + 30 - cam * .2, y = 16 + i * 29 % 38; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
     g.fillStyle = '#4b6e8f';
     for (let i = 0; i < 5; i++) { const x = i * 340 + 160 - cam * .35; g.beginPath(); g.moveTo(x, 104); g.lineTo(x + 45, 86); g.lineTo(x + 75, 92); g.lineTo(x + 110, 76); g.lineTo(x + 140, 104); g.fill(); }
-    rect(0, 104, W, 76, mix('#29759c', '#3c3a78', dusk));
+    rect(0, 104, W, 76 + below, mix('#29759c', '#3c3a78', dusk));
     g.fillStyle = '#73c8f8';
     for (let i = 0; i < 90; i++) g.fillRect(((i * 83 - cam * .5 + time * (i % 3) * 3) % (W + 20) + W + 20) % (W + 20) - 10, 108 + i * 31 % 70, 2 + i % 5, 1);
     g.save(); g.translate(-Math.round(cam), 0);
@@ -199,8 +221,8 @@ if (typeof document !== 'undefined') (() => {
     sign(1180, 'LIGHTHOUSE'); palm(1220); lamp(1300, 1); lighthouse(1360); bunting(1390, 1500, 46); lamp(1450, 1);
     let from = 0;
     for (const [a, b] of [...gaps, [END + 200, 0]]) {
-      box(from, G, a - from, 31, '#e6dfd2'); box(from, G, a - from, 5, '#1f5fd0');
-      for (let row = 0; row < 3; row++) for (let x = from + row % 2 * 8 + 2; x < a - 15; x += 16) box(x, G + 8 + row * 8, 14, 6, '#d6cdbd', '#a89f92');
+      box(from, G, a - from, 31 + below, '#e6dfd2'); box(from, G, a - from, 5, '#1f5fd0');
+      for (let row = 0; row < 3 + Math.ceil(below / 8); row++) for (let x = from + row % 2 * 8 + 2; x < a - 15; x += 16) box(x, G + 8 + row * 8, 14, 6, '#d6cdbd', '#a89f92');
       from = b;
     }
     ledges.forEach(([x, y, w]) => { box(x, y, w, 9, '#f4f4f4'); g.fillStyle = '#1f5fd0'; g.fillRect(x + 1, y + 1, w - 2, 3); });
@@ -222,7 +244,8 @@ if (typeof document !== 'undefined') (() => {
     g.translate(Math.round(s.x), Math.round(s.y) - 45); g.scale(face, 1);
     if (showHero) g.drawImage(hero, f * 36, 0, 36, 46, -15, 0, 36, 46);
     g.restore();
-    coin(crop + 14, 14, 1); text(`x ${s.got.size}/${coins.length}`, crop + 28, 18);
+    if (!phone.matches) { coin(crop + 14, 14, 1); text(`x ${s.got.size}/${coins.length}`, crop + 28, 18); return; }
+    box(crop + 4, 4 - top, 62, 22, '#1a1c2c', '#f4f4f4'); coin(crop + 16, 15 - top, 1); digits(`${s.got.size}/${coins.length}`, crop + 29, 8 - top);
   }
 
   // finish: the camera closes in on the hero, confetti falls and the bubble types itself
@@ -231,7 +254,7 @@ if (typeof document !== 'undefined') (() => {
   function finish(cam, time) {
     const t = time - doneAt, p = Math.min(t / .8, 1), e = p * p * (3 - 2 * p);
     draw(cam, time, false);
-    main.fillStyle = `rgba(26,28,44,${.45 * e})`; main.fillRect(0, 0, W, 180);
+    main.fillStyle = `rgba(26,28,44,${.45 * e})`; main.fillRect(0, -top, W, c.height);
     for (let i = 0; i < 90; i++) {
       main.fillStyle = ['#ffcd25', '#e70013', '#1f5fd0', '#f4f4f4', '#3fbf6f'][i % 5];
       const y = (t * (35 + i % 7 * 9) + i * 53) % 220 - 30;
@@ -259,20 +282,21 @@ if (typeof document !== 'undefined') (() => {
     }
     while (pops.length && time - pops[0].t > .6) pops.shift();
     const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));
+    size();
     // portrait cover box: keep the hero on screen and as much road ahead as fits
-    const view = c.clientWidth * 180 / c.clientHeight, cut = getComputedStyle(c).objectFit === 'cover' ? Math.max(0, W - view) : 0;
+    const view = c.clientWidth * c.height / c.clientHeight, cut = getComputedStyle(c).objectFit === 'cover' ? Math.max(0, W - view) : 0;
     crop = Math.round(Math.max(0, Math.min(cut, s.x - cam - Math.max(24, Math.min(56, view - 110)))));
-    c.style.objectPosition = cut > 1 ? `${-crop * c.clientHeight / 180}px 0` : '';
+    c.style.objectPosition = cut > 1 ? `${-crop * c.clientHeight / c.height}px 0` : '';
     if (onTitle) {
-      title(time); main.drawImage(titleCv, 0, 0);
+      title(time); main.drawImage(titleCv, 0, -top);
       const b = big();
       main.drawImage(hero, (6 + (time * 4 | 0) % 2) * 36, 0, 36, 46, b.x, b.y, 36 * b.s, 46 * b.s);
     } else if (introAt !== null) {
       // the title breaks into pixel blocks while the hero runs to the start of the level
       const p = Math.min((time - introAt) / 1.4, 1), b = big();
       draw(0, time, false); title(time);
-      for (let y = 0; y < 180; y += 10) for (let x = 0; x < W; x += 10)
-        if ((x * 7 + y * 13) % 101 / 101 > p * 1.3 - .3 * x / W) main.drawImage(titleCv, x, y, 10, 10, x, y, 10, 10);
+      for (let y = -top; y < 180 + below; y += 10) for (let x = 0; x < W; x += 10)
+        if ((x * 7 + y * 13) % 101 / 101 > p * 1.3 - .3 * x / W) main.drawImage(titleCv, x, y + top, 10, 10, x, y, 10, 10);
       const k = b.s + (1 - b.s) * p, x = b.x + (s.x - 15 - b.x) * p, y = b.y + (s.y - 45 - b.y) * p - Math.sin(p * Math.PI) * 30;
       main.drawImage(hero, (1 + (time * 10 | 0) % 3) * 36, 0, 36, 46, Math.round(x), Math.round(y), 36 * k, 46 * k);
       if (p === 1) { introAt = null; playing = true; $('skip').hidden = false; }
