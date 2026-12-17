@@ -12,10 +12,12 @@
   const done = () => { cancelAnimationFrame(raf); boot.remove(); removeEventListener('keydown', done); };
   addEventListener('keydown', done);
   boot.addEventListener('click', done);
-  setTimeout(done, 4000); // never trap the visitor if an image is slow to arrive
+  setTimeout(done, 4000); // never trap the visitor if frames stall
+  const slow = setTimeout(done, 800); // slow connection: go straight to the page
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   Promise.all([load('fares_pixel_logo_for_dark_bg.svg'), load('game/hero.png')]).then(([logo, hero]) => {
     if (!boot.isConnected) return;
+    clearTimeout(slow);
     const s = Math.max(1, Math.floor(Math.min(innerWidth / 130, innerHeight / 170))); // screen pixels per art pixel
     const c = document.createElement('canvas'), g = c.getContext('2d');
     const W = Math.ceil(innerWidth / s), H = Math.ceil(innerHeight / s);

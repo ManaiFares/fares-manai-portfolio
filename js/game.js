@@ -170,6 +170,7 @@ if (typeof document !== 'undefined') (() => {
     for (const l of [-6, -1, 4]) rect(x + l, G - 3, 2, 3 - (bob && l === -1 ? 1 : 0), col);
   };
 
+  let crop = 0; // art px cut off the left edge by the portrait cover box
   function draw(cam, time, showHero) {
     const dusk = Math.max(0, Math.min(1, (cam - 600) / 500));
     rect(0, 0, W, 180, mix('#41a6f6', '#5b3f8c', dusk)); rect(0, 56, W, 24, mix('#5ab6f7', '#b0527f', dusk)); rect(0, 80, W, 24, mix('#73c8f8', '#ff9d5c', dusk));
@@ -221,7 +222,7 @@ if (typeof document !== 'undefined') (() => {
     g.translate(Math.round(s.x), Math.round(s.y) - 45); g.scale(face, 1);
     if (showHero) g.drawImage(hero, f * 36, 0, 36, 46, -15, 0, 36, 46);
     g.restore();
-    coin(14, 14, 1); text(`x ${s.got.size}/${coins.length}`, 28, 18);
+    coin(crop + 14, 14, 1); text(`x ${s.got.size}/${coins.length}`, crop + 28, 18);
   }
 
   // finish: the camera closes in on the hero, confetti falls and the bubble types itself
@@ -258,6 +259,10 @@ if (typeof document !== 'undefined') (() => {
     }
     while (pops.length && time - pops[0].t > .6) pops.shift();
     const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));
+    // portrait cover box: keep the hero on screen and as much road ahead as fits
+    const view = c.clientWidth * 180 / c.clientHeight, cut = getComputedStyle(c).objectFit === 'cover' ? Math.max(0, W - view) : 0;
+    crop = Math.round(Math.max(0, Math.min(cut, s.x - cam - Math.max(24, Math.min(56, view - 110)))));
+    c.style.objectPosition = cut > 1 ? `${-crop * c.clientHeight / 180}px 0` : '';
     if (onTitle) {
       title(time); main.drawImage(titleCv, 0, 0);
       const b = big();

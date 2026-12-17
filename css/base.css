@@ -41,3 +41,18 @@ html.lenis{scroll-behavior:auto}
 
 /* the game character (game/hero.png: 16 frames of 36x46, idle first); js/pixme.js animates it */
 .pixme{display:block;aspect-ratio:36/46;background:url(../game/hero.png) 0 0/1600% 100%;image-rendering:pixelated}
+
+/* big screens: the same layout, scaled. Zoom goes on the blocks, never on the pinned rails' section or <body>,
+   so ScrollTrigger's measured px are not scaled twice. Zoom also scales vh/vw, so those are divided by --z. */
+@media (min-width:2201px){
+  :root{--z:1.5}
+  :root :is(.hud,.hero,.about,.map,.gal>*,.marks,.contact,footer,.pv){zoom:var(--z)}
+  :root .hero{min-height:calc(100svh / var(--z))}
+  :root .title{padding-bottom:calc(5vh / var(--z))}
+  :root .level{min-height:calc(80vh / var(--z))}
+  :root .pv{width:calc(100vw / var(--z));height:calc(100dvh / var(--z))}
+  :root .gal.pin{padding-top:calc(56px * var(--z))}
+  :root #screens.pin{--cw:min(540px,calc((100svh / var(--z) - 360px)*4/3 + 24px))}
+  :root #walls.pin .m img{height:min(440px,calc(100svh / var(--z) - 380px))}
+}
+@media (min-width:3400px){:root{--z:2.25}}

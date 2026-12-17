@@ -27,9 +27,13 @@ button,a.btn{font:12px PS,monospace;background:#ffcd75;color:#1a1c2c;border:4px 
 #enter.big:active{transform:translateY(6px);box-shadow:0 2px 0 #14151f}
 @keyframes nudge{50%{transform:translateY(-4px)}}
 @media (orientation:portrait){#end{align-items:center;justify-content:flex-end;padding:16px 16px 32px}#end>*{max-width:100%}}
+/* portrait title: canvas band (240x180 art, 75vw tall) at the top, title and buttons on the dark below it */
+@media (orientation:portrait){body:has(#start:not([hidden])) canvas{object-position:50% 0}body:has(#start:not([hidden])) .pad{display:none}#start{padding:75vw 16px 0}}
+/* portrait, playing: a taller canvas box that crops the sides; js/game.js picks which side and moves the coin counter */
+@media (orientation:portrait){body:has(#start[hidden]):has(#end[hidden]) canvas{position:absolute;inset:0;margin:auto;height:62%;max-height:150vw;object-fit:cover!important}}
 .pad[hidden]{display:none}
-.skip{position:absolute;top:8px;right:8px;font-size:9px;color:#f4f4f4;padding:8px;text-shadow:2px 2px 0 #14151f}
-.pad{display:none;position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;padding:0 16px}
+.skip{position:absolute;top:1px;right:max(16px,env(safe-area-inset-right));font-size:9px;color:#f4f4f4;padding:15px 8px;min-width:44px;text-shadow:2px 2px 0 #14151f}
+.pad{display:none;position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .pad div{display:flex;gap:12px}
 .pad button{width:68px;height:68px;font-size:18px;touch-action:none}
 @media (pointer:coarse){.pad{display:flex}}
@@ -40,7 +44,7 @@ button,a.btn{font:12px PS,monospace;background:#ffcd75;color:#1a1c2c;border:4px 
 <div class="screen">
   <canvas id="c" width="320" height="180" aria-label="Platform game set in Sidi Bou Said. Arrow keys to move, space to jump."></canvas>
   <a class="skip" id="skip" href="index.html" hidden>SKIP &#9654;</a>
-  <div class="over" id="start"><h1>FARES MANAI</h1><button id="go">&#9654; START</button><a class="skip" style="position:static" href="index.html">Skip to portfolio</a></div>
+  <div class="over" id="start"><h1>FARES MANAI</h1><button id="go">&#9654; START</button><a class="skip" style="position:static;margin:-7px 0" href="index.html">Skip to portfolio</a></div>
   <div class="over" id="end" hidden><p class="bubble"><span id="typed"></span><span id="untyped"></span></p><p id="score"></p><a class="btn big" id="enter" href="index.html#map">SEE MY WORK &#9654;</a></div>
 </div>
 <div class="pad"><div><button data-k="left" aria-label="Left">&#9664;</button><button data-k="right" aria-label="Right">&#9654;</button></div><button data-k="jump" aria-label="Jump">&#9650;</button></div>
