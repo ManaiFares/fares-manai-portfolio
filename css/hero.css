@@ -50,3 +50,14 @@
   .me{left:0}
   .cue{display:none}
 }
+
+/* phones held sideways: name beside role, work and buttons so all of it is on the first screen */
+@media (orientation:landscape) and (max-height:500px){
+  .hero .stage{grid-template-columns:1fr}
+  .title{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:28px;padding-bottom:8px}
+  .title .p1,.hero .me,.cue{display:none}
+  .title h1{grid-row:1/4;font-size:clamp(28px,9vh,44px)}
+  .title .role{margin:0 0 12px;font-size:24px;justify-self:start;max-width:324px}
+  .peek{margin-bottom:14px}
+  .peek a{width:96px}
+}
