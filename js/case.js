@@ -2,15 +2,20 @@
 (()=>{
   const card=document.querySelector('#screens .card[data-case=vos]');
   if(!card||!window.HTMLDialogElement)return;
-  // TODO texts come from Fares: role, goal and one note per section
-  const INFO={Role:'To be added',Tools:'Figma',Goal:'To be added'};
-  const SECTIONS=['Nav','Hero','Cards','Join','Footer'].map(name=>({name,note:'Note to be added'}));
+  const INFO={Role:'UI/UX Designer',Tools:'Figma',Goal:'A platform connecting Tunisian talent with opportunities in the international market.'};
+  const SECTIONS=[
+    {name:'Nav',note:'Clear paths to opportunities, contact and sign-up.'},
+    {name:'Hero',note:'A globe and tech icons show local developers connecting worldwide.'},
+    {name:'Cards',note:'Quick access to the local team and client support.'},
+    {name:'Join',note:'Vision, mission and role cards lead visitors to sign up.'},
+    {name:'Footer',note:'Closes the page with the key links.'},
+  ];
   const PAGES=[['Home'],['Sign up','signup',2200,1564],['Sign in','signin',2200,1564],['Offers','offers',2200,1564],['Job detail','job',1508,1678]];
   const img=(n,w,h,alt,cls='')=>`<img class="${cls}" src="work/vos/${n}.webp" width="${w}" height="${h}" alt="${alt}">`;
   const layer=(i,n,w,h,alt,cls='')=>img(n,w,h,alt,'layer '+cls).replace('<img',`<img data-i="${i}" style="--i:${[0,.08,.16,.4,.56][i]}"`);
-  const home=`<div class="notes">${SECTIONS.map(s=>`<p><b>${s.name}</b> ${s.note}</p>`).join('')}</div>
-    <div class="screen">${layer(1,'cards',2200,1564,'','over c')}${layer(0,'nav',2200,1564,'VOS navigation bar','over n')}${layer(2,'hero',2200,1564,'VOS home hero: a glowing globe and the headline Connectez-vous aux meilleurs développeurs')}</div>
-    ${layer(3,'join',2200,2415,'VOS vision, mission and the four roles that can join')}${layer(4,'footer',2200,171,'VOS footer links')}`;
+  const home=`<div class="screen">${layer(1,'cards',2200,1564,'','over c')}${layer(0,'nav',2200,1564,'VOS navigation bar','over n')}${layer(2,'hero',2200,1564,'VOS home hero: a glowing globe and the headline Connectez-vous aux meilleurs développeurs')}</div>
+    ${layer(3,'join',2200,2415,'VOS vision, mission and the four roles that can join')}${layer(4,'footer',2200,171,'VOS footer links')}
+    <div class="notes">${SECTIONS.map(s=>`<p><b>${s.name}</b> ${s.note}</p>`).join('')}</div>`;
 
   const dlg=document.createElement('dialog');
   dlg.className='pv case';dlg.setAttribute('aria-labelledby','case-title');dlg.setAttribute('data-lenis-prevent','');

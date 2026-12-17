@@ -15,7 +15,7 @@
 .case .screen .over{position:absolute;inset:0}
 .case .screen .n{z-index:3}
 .case .screen .c{z-index:2}
-.case .notes{display:grid;gap:8px;margin-bottom:16px}
+.case .notes{display:grid;gap:8px;margin-top:16px}
 .case .notes b,.case aside b{display:block;font:10px var(--h);color:var(--yellow);margin-bottom:6px}
 .case aside{display:none}
 .case canvas{position:absolute;left:0;z-index:9;display:none;pointer-events:none;image-rendering:pixelated}
