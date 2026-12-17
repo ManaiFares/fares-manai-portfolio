@@ -1,6 +1,6 @@
 // full-screen project view: a button over each rail card opens one shared <dialog>
 (()=>{
-  const cards=[...document.querySelectorAll('#screens .card,#marks .card:has(img),#walls .card')];
+  const cards=[...document.querySelectorAll('#screens .card:not([data-case]),#marks .card:has(img),#walls .card')];
   if(!cards.length||!window.HTMLDialogElement)return;
   const dlg=document.createElement('dialog');
   dlg.className='pv';dlg.setAttribute('aria-labelledby','pv-title');dlg.setAttribute('data-lenis-prevent','');
