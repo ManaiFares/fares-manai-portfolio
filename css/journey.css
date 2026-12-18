@@ -1,5 +1,5 @@
-/* the scroll-journey character (js/journey.js): ONE fixed sprite; frames from game/journey.png (10 of 36x46) */
-.fly{position:fixed;left:0;top:0;z-index:40;aspect-ratio:36/46;background:url(../game/journey.png) 0 0/1000% 100%;image-rendering:pixelated;pointer-events:none;visibility:hidden;will-change:transform}
+/* the scroll-journey character (js/journey.js): ONE fixed sprite; frames from game/journey.png (11 of 36x46) */
+.fly{position:fixed;left:0;top:0;z-index:40;aspect-ratio:36/46;background:url(../game/journey.png) 0 0/1100% 100%;image-rendering:pixelated;pointer-events:none;visibility:hidden;will-change:transform}
 .dialog .face{position:relative}
 .face .mz{position:absolute;left:0;top:0}
 .fly.sm{background-image:url(../game/journey-small.png);background-size:700% 100%}
@@ -12,3 +12,6 @@ html.jny #walls .walker{visibility:hidden}
 /* the contact portrait slot stays as his spot; he takes its white outline */
 html.jny .me2 .pixme{visibility:hidden}
 .fly.outl{filter:drop-shadow(6px 0 0 var(--white)) drop-shadow(-6px 0 0 var(--white)) drop-shadow(0 -6px 0 var(--white))}
+/* the portrait while he is away: a dark silhouette, never an empty box */
+.dialog .face .pixme.ghost{filter:brightness(0);opacity:.3}
+html.jgo .cue{visibility:hidden}
