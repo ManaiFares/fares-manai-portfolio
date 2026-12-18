@@ -1,5 +1,5 @@
 /* HERO */
-.hero{min-height:100svh;padding-top:70px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
+.hero{min-height:100svh;padding-top:112px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
   background:linear-gradient(var(--blue) 0 14%,var(--sky) 14% 30%,#6bbcfa 30% 44%,var(--cyan) 44% 58%,#b7f6f9 58% 100%)}
 .cloud{position:absolute;left:0;width:16px;height:16px;background:var(--white);animation:drift linear infinite;
   box-shadow:16px 0 var(--white),32px 0 var(--white),48px 0 var(--white),64px 0 var(--white),8px -16px 0 var(--white),24px -16px 0 var(--white),40px -16px 0 var(--white),24px -32px 0 var(--white),
@@ -41,6 +41,7 @@
 @media (prefers-reduced-motion:reduce){.cloud,.hero::before,.dusk{animation:none}}
 
 @media (max-width:820px){
+  .hero{padding-top:84px}
   .hero .stage{grid-template-columns:1fr}
   .title{padding-bottom:0}
   .title .p1{font-size:14px;padding:9px 12px}

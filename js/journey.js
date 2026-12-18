@@ -85,7 +85,7 @@
         by=lerp(P0.by-S*p0,P1.by,smooth(u))-arc*4*u*(1-u);
         pose=u<.3?6:u<.55?10:u<.88?0:7;
       }
-      const x=Math.min(innerWidth-w,Math.max(0,cx-w/2)),y=Math.max(60,by-h); // never under the HUD
+      const x=Math.min(innerWidth-w,Math.max(0,cx-w/2)),y=Math.max(80,by-h); // never under the HUD
       // in the last moment the portrait frame crops him, exactly as it does the avatar
       const c=clamp((p-.96)/.04),fy=F.y-s,cu=v=>Math.round(Math.max(0,v)*c)+'px';
       frame(false,pose);

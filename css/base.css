@@ -50,6 +50,6 @@ html.lenis{scroll-behavior:auto}
   :root .hero{min-height:calc(100svh / var(--z))}
   :root .title{padding-bottom:calc(5vh / var(--z))}
   :root .pv{width:calc(100vw / var(--z));height:calc(100dvh / var(--z))}
-  :root .gal.pin{padding-top:calc(56px * var(--z))}
+  :root .gal.pin{padding-top:calc(76px * var(--z))}
 }
 @media (min-width:3400px){:root{--z:2.25}}
