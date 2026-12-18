@@ -4,9 +4,12 @@
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
   $$('.rv').forEach(el=>io.observe(el));
   const tw=$('#tw'),txt=tw.dataset.t,out=tw.appendChild(document.createElement('span'));let started=false;
-  new IntersectionObserver(([e],o)=>{if(e.isIntersecting&&!started){started=true;o.disconnect();
+  const type=()=>{if(started)return;started=true;
     if(matchMedia('(prefers-reduced-motion:reduce)').matches){out.textContent=txt;return}
-    let i=0;const t=setInterval(()=>{out.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(t)},32)}},{threshold:.6}).observe(tw);
+    let i=0;const t=setInterval(()=>{out.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(t)},32)};
+  // with the scroll journey the character lands in the portrait first (js/journey.js), then the dialogue types
+  document.documentElement.classList.contains('jny')?addEventListener('journey:land',type):
+  new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();type()}},{threshold:.6}).observe(tw);
   // images arrive as a pixel mosaic: 3 hard steps on a canvas over the img, then the canvas goes
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const seen=new WeakSet();

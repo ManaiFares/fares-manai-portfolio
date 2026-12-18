@@ -1,0 +1,4 @@
+/* the scroll-journey character (js/journey.js): ONE fixed sprite; frames from game/journey.png (10 of 36x46) */
+.fly{position:fixed;left:0;top:0;z-index:40;aspect-ratio:36/46;background:url(../game/journey.png) 0 0/1000% 100%;image-rendering:pixelated;pointer-events:none;visibility:hidden;will-change:transform}
+.dialog .face{position:relative}
+.face .mz{position:absolute;left:0;top:0}
