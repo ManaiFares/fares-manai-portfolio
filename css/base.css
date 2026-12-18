@@ -1,5 +1,5 @@
-@font-face{font-family:'Press Start 2P';src:url(../vendor/PressStart2P.ttf);font-display:swap}
-@font-face{font-family:'VT323';src:url(../vendor/VT323.ttf);font-display:swap}
+@font-face{font-family:'Press Start 2P';src:url(../vendor/PressStart2P.woff2) format('woff2'),url(../vendor/PressStart2P.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'VT323';src:url(../vendor/VT323.woff2) format('woff2'),url(../vendor/VT323.ttf) format('truetype');font-display:swap}
 :root{
   --ink:#1a1c2c; --plum:#5d275d; --red:#b13e53; --orange:#ef7d57; --yellow:#ffcd75;
   --lime:#a7f070; --green:#38b764; --teal:#257179; --navy:#29366f; --blue:#3b5dc9;
