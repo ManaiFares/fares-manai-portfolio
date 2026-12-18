@@ -13,7 +13,7 @@
 #screens{background:var(--navy)}
 
 /* PINNED: one monitor, one project per scroll step */
-#screens.pin{--sh:max(220px,100svh - 250px)}
+#screens.pin{--sh:max(220px,100svh - 250px - var(--dock,0px))}
 #screens.pin .deck{max-width:1600px}
 #screens.pin .card{grid-template-columns:minmax(0,1fr) 300px}
 #screens.pin .secT h2{font-size:clamp(16px,2.4vw,28px);text-shadow:3px 3px 0 var(--ink)}
