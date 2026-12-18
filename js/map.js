@@ -110,7 +110,7 @@
     if(still||vertical||!pvEl)return;
     const z=clamp((innerHeight*.85-pvEl.getBoundingClientRect().top)/(innerHeight*.7));
     pvEl.style.transform=z?`scale(${(1+Math.round(z*6)*.05).toFixed(2)})`:'';
-    if(z>0&&hover===null&&cur!==0)show(0);
+    if(z>0&&hover===null&&cur!==0)show(0,0);
   };
   let pr=0;addEventListener('scroll',()=>pr||(pr=requestAnimationFrame(()=>{pr=0;push()})),{passive:true});push();
   let w0=innerWidth;new ResizeObserver(()=>{measure()}).observe(world);
