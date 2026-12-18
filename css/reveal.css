@@ -1,5 +1,0 @@
-.rv{opacity:0;transform:translateY(24px);transition:opacity .25s steps(3),transform .25s steps(3)}
-.rv.in{opacity:1;transform:none}
-
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
-.clear{position:absolute;left:50%;top:50%;translate:-50% -50%;font:12px/1.5 var(--h);white-space:nowrap;background:var(--yellow);color:var(--ink);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
