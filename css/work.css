@@ -17,8 +17,8 @@
 .card .c span{color:var(--red)}
 .hint{padding:0 24px;font:10px var(--h);color:var(--yellow)}
 
-/* PINNED RAILS: js adds .pin (wide, tall, motion allowed); 56px = fixed HUD */
-.gal.pin{min-height:100svh;padding:56px 0 var(--dock,0px);display:flex;flex-direction:column;justify-content:center}
+/* PINNED RAILS: js adds .pin (wide, tall, motion allowed); 76px = fixed HUD */
+.gal.pin{min-height:100svh;padding:76px 0 var(--dock,0px);display:flex;flex-direction:column;justify-content:center}
 .gal.pin .wrap{width:100%}
 .gal.pin .secT{padding:16px 0 12px}
 .gal.pin .rail{overflow:clip;outline-offset:-4px}

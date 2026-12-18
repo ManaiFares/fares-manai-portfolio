@@ -50,7 +50,7 @@
   background:url(../game/hero.png) 0 0/1600% 100%}
 
 /* PINNED: vertical scroll walks the street */
-#walls.pin{justify-content:flex-end;padding:56px 0 var(--gnd);--ph:max(200px,100svh - 364px)}
+#walls.pin{justify-content:flex-end;padding:76px 0 var(--gnd);--ph:max(200px,100svh - 364px)}
 #walls.pin>.wrap{margin-bottom:auto}
 #walls.pin .secT{padding:12px 0 0}
 #walls.pin .secT h2{font-size:clamp(16px,2.4vw,28px);text-shadow:3px 3px 0 var(--ink)}
@@ -58,7 +58,7 @@
 #walls.pin .rail{flex-wrap:nowrap;justify-content:flex-start;padding:16px 24px 0}
 #walls.pin .walker{display:block}
 
-@media (min-width:2201px){:root #walls.pin{padding-top:calc(56px * var(--z));--ph:max(200px,100svh / var(--z) - 364px)}}
+@media (min-width:2201px){:root #walls.pin{padding-top:calc(76px * var(--z));--ph:max(200px,100svh / var(--z) - 364px)}}
 @media (max-width:820px){
   #walls{--door:96px}
   #walls .card{padding:48px 12px 68px}
