@@ -9,3 +9,6 @@
 html.jny #screens.pin .fan{display:none}
 /* the street's own walker gives way to the journey sprite (its box stays as his spot) */
 html.jny #walls .walker{visibility:hidden}
+/* the contact portrait slot stays as his spot; he takes its white outline */
+html.jny .me2 .pixme{visibility:hidden}
+.fly.outl{filter:drop-shadow(6px 0 0 var(--white)) drop-shadow(-6px 0 0 var(--white)) drop-shadow(0 -6px 0 var(--white))}
