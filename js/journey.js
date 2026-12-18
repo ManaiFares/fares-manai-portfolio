@@ -3,7 +3,7 @@
 // (Street and contact anchors come in later steps; for now he stays docked until the street starts.)
 (()=>{
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return; // static hero + portrait, as before
-  const $=s=>document.querySelector(s),hero=$('.hero .me .pixme'),face=hero&&$('#about .face .pixme');
+  const $=s=>document.querySelector(s),hero=$('.hero .me .pixme'),face=hero&&$('#about .face .pixme'),walker=$('#walls .walker');
   if(!face)return;
   const fly=document.createElement('span');fly.className='fly';fly.setAttribute('aria-hidden','true');const deck=document.createElement('i');deck.className='dockbar';deck.setAttribute('aria-hidden','true');document.body.append(deck,fly);
   const sheet=new Image();sheet.src='game/hero.png';
@@ -11,7 +11,7 @@
   const rect=el=>{el=el.closest('.pin-spacer')||el;let x=0,y=0,n=el;for(;n;n=n.offsetParent){x+=n.offsetLeft+(n.offsetParent?n.offsetParent.clientLeft:0);y+=n.offsetTop+(n.offsetParent?n.offsetParent.clientTop:0)}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
   const probe=document.createElement('i');probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-bottom) 0 0 env(safe-area-inset-left)';document.body.append(probe);
   const lerp=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.min(1,Math.max(0,t)),smooth=t=>t*t*(3-2*t);
-  let A,B,F,S,H,E,X,D,phone,last=0,dir=1,phase='',tok=0,fired=false,hopAt=0,moved=0,idleT=0;
+  let A,B,F,S,H,E,Y,D,phone,last=0,dir=1,phase='',tok=0,fired=false,hopAt=0,moved=0,idleT=0;
   const measure=()=>{
     hero.style.visibility=face.style.visibility='';
     phone=innerWidth<=820;
@@ -21,7 +21,7 @@
     E=S+H+innerHeight*(phone?.5:.7);                  // docked from here
     const w=$('#walls'),cs=getComputedStyle(probe),k=phone?2:3;
     document.documentElement.style.setProperty('--dock',(phone?56:80)+'px'); // pinned sections keep this much clear at the bottom
-    X=w?rect(w).y-innerHeight*.5:Infinity;            // the street takes over from here (next step)
+    Y=w&&walker?Math.max(E+1,rect(w).y-innerHeight*.6):Infinity; // the street takes him over: he walks to the street's own spot
     D={w:18*k,h:23*k,x:Math.max(12,parseFloat(cs.paddingLeft)+8),by:innerHeight-8-parseFloat(cs.paddingTop)};
     last=scrollY;phase='';render();
   };
@@ -49,7 +49,7 @@
   function render(){
     const s=scrollY,now=performance.now();
     if(s!==last){dir=s>last?1:-1;moved=now;last=s}
-    let ph=s<=0?'hero':s<S?'fly':s<S+H?'hold':s<E?'leave':s<X?'dock':'gone';
+    let ph=s<=0?'hero':s<S?'fly':s<S+H?'hold':s<E?'leave':s<Y?'dock':'street';
     hero.style.visibility=ph==='hero'?'':'hidden';
     if(s>=S&&!fired){fired=true;dispatchEvent(new Event('journey:land'))}
     if(ph!==phase){
@@ -60,8 +60,8 @@
       phase=ph;
     }
     // the ground he walks on slides up while he leaves the portrait; it keeps him off the work itself
-    deck.style.transform=ph==='leave'?`translateY(${Math.round((1-smooth(clamp((s-S-H)/(E-S-H))))*110)}%)`:ph==='dock'?'none':'translateY(110%)';
-    if(ph==='hero'||ph==='hold'||ph==='gone'){fly.style.visibility='hidden';return}
+    deck.style.transform=ph==='leave'?`translateY(${Math.round((1-smooth(clamp((s-S-H)/(E-S-H))))*110)}%)`:ph==='dock'?'none':ph==='street'?`translateY(${Math.round(smooth(clamp((s-Y)/(innerHeight*.6)))*110)}%)`:'translateY(110%)';
+    if(ph==='hero'||ph==='hold'){fly.style.visibility='hidden';return}
     if(ph==='fly'){
       const p=clamp(s/S),e=smooth(p),arc=phone?0:Math.min(120,innerHeight*.14);
       const k=Math.max(1,Math.round(lerp(A.w,B.w,e)/36)),w=k*36,h=w*46/36;
@@ -72,6 +72,23 @@
       const mid=p>.08&&p<.92,toward=dir>0?B.x<A.x:A.x<B.x;
       frame(false,p<.08?5:p<.92?(phone?0:6):7);
       place(x,y,w,mid&&toward,c?`inset(${cut(fy-y)} ${cut(x+w-F.x-F.w)} ${cut(y+h-fy-F.h)} ${cut(F.x-x)})`:'');
+      return;
+    }
+    if(ph==='street'){
+      // his own spot on the street's pavement (the old walker is hidden, its box is the target); the street scrolls sideways under him
+      const wr=walker.getBoundingClientRect();
+      if(wr.bottom<0||wr.top>innerHeight*2){fly.style.visibility='hidden';return}
+      const q=smooth(clamp((s-Y)/(innerHeight*.6))),w=Math.round(wr.width/36)*36||72,ww=lerp(D.w,w,q),small=ww<63;
+      const wd=small?Math.max(18,Math.round(ww/18)*18):Math.max(36,Math.round(ww/36)*36),hh=wd*(small?23/18:46/36);
+      // he stays on the ground strip until the street's pavement rises to his level, then rides with it
+      const sb=$('#walls').getBoundingClientRect().bottom;
+      deck.style.transform=`translateY(${Math.round(smooth(clamp((innerHeight+60-sb)/60))*110)}%)`;
+      const cx=lerp(D.x+D.w/2,wr.left+w/2,q),by=Math.min(D.by,wr.bottom)-hopY(now);
+      const walking=now-moved<150,hop=now-hopAt<520,t=now-hopAt;
+      const f=hop?(t<110?5:t>420?7:6):walking?1+(Math.abs(s/22)|0)%4:0;
+      frame(small,small?(hop?(t<110?5:t>420?6:3):f):f);
+      place(Math.min(innerWidth-wd,Math.max(0,cx-wd/2)),by-hh,wd,dir<0);
+      clearTimeout(idleT);if(walking||hop)idleT=setTimeout(()=>requestAnimationFrame(render),hop?30:170);
       return;
     }
     // leaving the portrait for the dock: screen-space blend from the avatar's place
@@ -92,7 +109,7 @@
   addEventListener('scroll',on,{passive:true});
   // stage starts: hop (only while docked)
   let ready=false;setTimeout(()=>ready=true,1500);
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(ready&&e.isIntersecting&&phase==='dock'){hopAt=performance.now();render()}}),{rootMargin:'0px 0px -55% 0px'});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(ready&&e.isIntersecting&&(phase==='dock'||phase==='street')){hopAt=performance.now();render()}}),{rootMargin:'0px 0px -55% 0px'});
   ['screens','marks','walls'].forEach(id=>{const el=document.getElementById(id);el&&io.observe(el.closest('.pin-spacer')||el)});
   // fonts, images and pins move things after first paint: measure again whenever the page height changes
   new ResizeObserver(measure).observe(document.body);

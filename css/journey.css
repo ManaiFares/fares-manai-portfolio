@@ -7,3 +7,5 @@
   background:linear-gradient(#1f5fd0 0 10px,var(--ink) 10px 14px,transparent 14px),repeating-linear-gradient(90deg,#e6dfd2 0 60px,#a89f92 60px 64px)}
 /* one character only: the arcade's cheering fan gives way to the journey sprite */
 html.jny #screens.pin .fan{display:none}
+/* the street's own walker gives way to the journey sprite (its box stays as his spot) */
+html.jny #walls .walker{visibility:hidden}
