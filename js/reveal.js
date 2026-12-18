@@ -3,6 +3,9 @@
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
   $$('.rv').forEach(el=>io.observe(el));
+  // video posters load when their card is near the screen, not at page load (they were 86 KB fighting the stylesheet)
+  const po=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.poster=e.target.dataset.poster;po.unobserve(e.target)}}),{rootMargin:'1500px 0px'});
+  $$('video[data-poster]').forEach(v=>po.observe(v));
   const tw=$('#tw'),txt=tw.dataset.t,out=tw.appendChild(document.createElement('span'));let started=false;
   const type=()=>{if(started)return;started=true;
     if(matchMedia('(prefers-reduced-motion:reduce)').matches){out.textContent=txt;return}
