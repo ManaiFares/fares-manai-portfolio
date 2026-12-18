@@ -1,0 +1,660 @@
+/* ---- base.css ---- */
+@font-face{font-family:'Press Start 2P';src:url(../vendor/PressStart2P.woff2) format('woff2'),url(../vendor/PressStart2P.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'VT323';src:url(../vendor/VT323.woff2) format('woff2'),url(../vendor/VT323.ttf) format('truetype');font-display:swap}
+:root{
+  --ink:#1a1c2c; --plum:#5d275d; --red:#b13e53; --orange:#ef7d57; --yellow:#ffcd75;
+  --lime:#a7f070; --green:#38b764; --teal:#257179; --navy:#29366f; --blue:#3b5dc9;
+  --sky:#41a6f6; --cyan:#73eff7; --white:#f4f4f4; --grey:#94b0c2; --slate:#566c86; --night:#333c57;
+  --px:4px;
+  --h:'Press Start 2P',ui-monospace,monospace; --b:'VT323',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--b);font-size:24px;line-height:1.1;color:var(--ink);background:var(--navy);overflow-x:hidden}
+img{display:block;max-width:100%;image-rendering:pixelated}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,.px{font-family:var(--h);font-weight:400;line-height:1.35;letter-spacing:0}
+.box{background:var(--white);color:var(--ink);box-shadow:
+  0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),
+  calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink),
+  0 calc(var(--px)*2) 0 0 rgba(26,28,44,.35);margin:var(--px)}
+.btn{display:inline-block;font:12px/1 var(--h);padding:14px 16px;background:var(--yellow);color:var(--ink);cursor:pointer;border:0;
+  box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset -4px -4px 0 0 var(--orange),inset 4px 4px 0 0 #fff0b8;margin:4px}
+.btn:hover{background:var(--lime);box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset -4px -4px 0 0 var(--green),inset 4px 4px 0 0 #e4ffc9}
+.btn:active{transform:translateY(4px)}
+:focus-visible{outline:4px dashed var(--yellow);outline-offset:4px}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+section{position:relative}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+html.lenis{scroll-behavior:auto}
+/* pixel dissolve: 1 canvas pixel = 1 block */
+.dz{position:relative;overflow:hidden;pointer-events:none}
+.dz canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+
+@media (prefers-reduced-motion:reduce){.blink{animation:none}html{scroll-behavior:auto}}
+
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  body{font-size:22px}
+}
+
+/* the game character (game/hero.png: 16 frames of 36x46, idle first); js/pixme.js animates it */
+.pixme{display:block;aspect-ratio:36/46;background:url(../game/hero.png) 0 0/1600% 100%;image-rendering:pixelated}
+
+/* big screens: the same layout, scaled. Zoom goes on the blocks, never on the pinned rails' section or <body>,
+   so ScrollTrigger's measured px are not scaled twice. Zoom also scales vh/vw, so those are divided by --z. */
+@media (min-width:2201px){
+  :root{--z:1.5}
+  :root :is(.hud,.hero,.about,.map,.gal>*,.marks,.contact,footer,.pv){zoom:var(--z)}
+  :root .hero{min-height:calc(100svh / var(--z))}
+  :root .title{padding-bottom:calc(5vh / var(--z))}
+  :root .pv{width:calc(100vw / var(--z));height:calc(100dvh / var(--z))}
+  :root .gal.pin{padding-top:calc(76px * var(--z))}
+}
+@media (min-width:3400px){:root{--z:2.25}}
+/* ---- hud.css ---- */
+/* HUD: badge logo, pixel link buttons, framed score panel, HIRE ME, progress along the bottom edge */
+.hud{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;height:var(--hud-h,96px);padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));background:var(--ink);color:var(--white);border-bottom:4px solid #333c57;font:10px/1.4 var(--h)}
+.hud.compact{--hud-h:72px}
+@media (prefers-reduced-motion:no-preference){.hud{transition:height .15s steps(3)}.hud .badge{transition:padding .15s steps(3)}.hud .badge img{transition:height .15s steps(3)}}
+/* the logo sits on a light pixel badge, with the plum shadow of the letters */
+.hud .logo{flex:none;display:flex;align-items:center;min-width:44px;min-height:44px}
+.hud .badge{display:block;padding:6px 10px;background:var(--white);border:4px solid var(--ink);box-shadow:0 0 0 4px var(--yellow),6px 6px 0 4px var(--plum)}
+.hud .badge img{display:block;height:64px;width:auto;image-rendering:pixelated}
+.hud.compact .badge{padding:2px 6px}.hud.compact .badge img{height:48px}
+@media (prefers-reduced-motion:no-preference){.hud .logo:hover .badge,.hud .logo:focus-visible .badge{animation:bob .4s steps(4)}
+  @keyframes bob{0%,100%{translate:0 0}30%{translate:0 -8px}60%{translate:0 -3px}}}
+.hud a:focus-visible,.hud button:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
+/* link buttons: bevelled pixel border; the current section is yellow with an arrow cursor */
+.hud nav{display:flex;gap:14px}
+.hud nav a,.hud .hire,.pause a,.pause button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:10px 16px;color:var(--white);background:#29366f;font:11px/1 var(--h);text-transform:uppercase;border:4px solid var(--ink);box-shadow:inset 4px 4px 0 #3b5dc9,inset -4px -4px 0 #1a2350,4px 4px 0 #000}
+.hud nav a::before{content:'';width:0;height:12px;flex:none;background:var(--ink);clip-path:polygon(0 0,4px 0,4px 2px,8px 2px,8px 4px,12px 4px,12px 8px,8px 8px,8px 10px,4px 10px,4px 12px,0 12px)}
+.hud nav a.on{background:var(--yellow);color:var(--ink);box-shadow:inset 4px 4px 0 #fff3b0,inset -4px -4px 0 #e0a43b,4px 4px 0 #000}
+.hud nav a.on::before{width:12px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.hud nav a,.hud .hire{transition:translate .1s steps(2)}.hud nav a:hover:not(.on),.hud .hire:hover{translate:0 -4px}}
+.hud nav a:hover:not(.on){background:#3b5dc9}
+.hud-r{display:flex;align-items:center;gap:18px}
+.hud .stats{display:flex;gap:16px;align-items:center;padding:10px 14px;background:#0e0f18;border:4px solid var(--white);box-shadow:inset 4px 4px 0 #333c57,4px 4px 0 #000}
+.hud .score{color:var(--yellow)}
+.hearts{display:flex;gap:4px}
+.hearts i{width:16px;height:14px;background:var(--red);clip-path:polygon(12% 0,38% 0,38% 12%,50% 12%,50% 0,88% 0,88% 12%,100% 12%,100% 50%,88% 50%,88% 62%,75% 62%,75% 75%,62% 75%,62% 88%,50% 88%,50% 100%,38% 100%,38% 88%,25% 88%,25% 75%,12% 75%,12% 62%,0 62%,0 12%,12% 12%)}
+.hud .hire,.pause .hire{background:var(--yellow);color:var(--ink);box-shadow:inset 4px 4px 0 #fff3b0,inset -4px -4px 0 #e0a43b,4px 4px 0 #000}
+.hud .mbtn{display:none}
+/* thin progress along the bottom edge */
+.hud .hprog{position:absolute;left:0;right:0;bottom:-4px;height:4px;background:#333c57;pointer-events:none}
+.hud .hprog b{display:block;height:100%;width:100%;background:var(--yellow);transform:scaleX(var(--p,0));transform-origin:left}
+
+/* PAUSE menu (phones) */
+.pause{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;background-color:#1a1c2c;background-image:repeating-linear-gradient(transparent 0 6px,rgba(255,255,255,.03) 6px 8px);padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.pause[hidden]{display:none}
+.pause-in{display:grid;gap:18px;width:min(100%,420px)}
+.pause .pt{font-size:28px;color:var(--yellow);text-align:center;text-shadow:4px 4px 0 var(--plum);margin-bottom:10px}
+.pause a,.pause button{min-height:60px;font-size:14px;cursor:pointer;width:100%}
+.pause .resume{background:var(--green);color:var(--ink);box-shadow:inset 4px 4px 0 #8ae9a0,inset -4px -4px 0 #1f7a43,4px 4px 0 #000}
+.pause a:active,.pause button:active{translate:2px 2px}
+.pause a:focus-visible,.pause button:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
+html.paused{overflow:hidden}
+
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  .hud{--hud-h:68px;gap:10px}.hud.compact{--hud-h:68px}
+  .hud nav,.hud .hire,.hud .lives{display:none}
+  .hud .badge,.hud.compact .badge{padding:2px 6px}.hud .badge img,.hud.compact .badge img{height:44px}
+  .hud .stats{padding:6px 10px;gap:8px}
+  .hud .mbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:8px 12px;background:var(--yellow);color:var(--ink);font:10px/1 var(--h);border:4px solid var(--ink);box-shadow:inset 4px 4px 0 #fff3b0,inset -4px -4px 0 #e0a43b,4px 4px 0 #000}
+  .hud .mbtn i{width:16px;height:4px;background:var(--ink);box-shadow:0 -6px var(--ink),0 6px var(--ink)}
+  .hud-r{gap:12px}
+}
+@media (max-width:420px){.hud .mbtn span{display:none}.hud .stats{font-size:9px}}
+@media (max-width:360px){.hud .score{display:none}}
+
+/* first stop for keyboards: jumps past the bar */
+.skip-link{position:fixed;left:12px;top:-100px;z-index:70;padding:12px 16px;background:var(--yellow);color:var(--ink);font:11px/1 var(--h);border:4px solid var(--ink);box-shadow:4px 4px 0 #000}
+.skip-link:focus{top:12px;outline:4px solid var(--cyan);outline-offset:4px}
+
+/* short landscape phones: the whole PAUSE menu fits without scrolling */
+@media (max-height:480px){
+  .pause{padding-block:12px}
+  .pause-in{gap:8px}
+  .pause .pt{font-size:20px;margin-bottom:0}
+  .pause a,.pause button{min-height:44px;font-size:12px}
+}
+/* ---- hero.css ---- */
+/* HERO */
+.hero{min-height:100svh;padding-top:112px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
+  background:linear-gradient(var(--blue) 0 14%,var(--sky) 14% 30%,#6bbcfa 30% 44%,var(--cyan) 44% 58%,#b7f6f9 58% 100%)}
+.cloud{position:absolute;left:0;width:16px;height:16px;background:var(--white);animation:drift linear infinite;
+  box-shadow:16px 0 var(--white),32px 0 var(--white),48px 0 var(--white),64px 0 var(--white),8px -16px 0 var(--white),24px -16px 0 var(--white),40px -16px 0 var(--white),24px -32px 0 var(--white),
+  0 16px 0 #cfe8f8,16px 16px 0 #cfe8f8,32px 16px 0 #cfe8f8,48px 16px 0 #cfe8f8,64px 16px 0 #cfe8f8}
+@keyframes drift{from{translate:-200px 0}to{translate:calc(100vw + 200px) 0}}
+.hero .stage{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr 1fr;align-items:end;gap:24px;max-width:1200px;width:100%;margin:0 auto;padding:0 24px}
+.title{padding-bottom:5vh}
+.title .p1{font:16px/1 var(--h);color:var(--ink);background:var(--yellow);display:inline-block;padding:10px 14px;margin-bottom:22px;box-shadow:4px 4px 0 var(--ink)}
+.title h1{font-size:clamp(36px,min(5.2vw,10vh),80px);line-height:1.15;color:var(--white);text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),-4px -4px var(--ink),8px 8px 0 var(--plum)}
+.title h1 span{color:var(--yellow)}
+.title .role{margin:22px 0 18px;font-size:clamp(30px,min(2vw,4vh),36px);max-width:22ch;color:var(--ink);background:rgba(244,244,244,.8);padding:6px 10px;display:inline-block}
+.peek{display:flex;gap:12px;margin-bottom:18px}
+.peek a{width:clamp(88px,9vw,132px);aspect-ratio:4/3;background:var(--white);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.peek img{width:100%;height:100%;object-fit:cover;display:block}
+.start{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.start .btn{min-height:44px;padding:16px}
+.start .alt{font-size:10px;background:var(--white)}
+.me{justify-self:center;width:100%;position:relative;left:min(7vw,120px)}
+/* the sprite has 2 empty rows of 36 under the shoes: pull them into the terrace so it stands on it */
+.me .pixme{width:min(100%,420px,50vh);margin:0 auto calc(min(100%,420px,50vh) * -.0555)}
+/* like the level: the town scrolls past and the sky turns to sunset and back */
+.hero::before{z-index:1;animation:town 48s steps(240) infinite}
+@keyframes town{to{background-position-x:-960px}}
+.dusk{position:absolute;inset:0;opacity:0;animation:dusk 24s infinite;
+  background:linear-gradient(#3b2a6b 0 14%,#6b3d8f 14% 30%,#b84a7a 30% 44%,#ef7d57 44% 58%,#ffcd75 58% 100%)}
+@keyframes dusk{0%,35%{opacity:0;animation-timing-function:steps(8)}50%,85%{opacity:1;animation-timing-function:steps(8)}}
+/* terrace: blue edge over pale paving stones */
+.ground{position:relative;z-index:3;height:96px;border-top:4px solid var(--ink);background:
+  linear-gradient(#1f5fd0 0 16px,var(--ink) 16px 20px,transparent 20px),
+  repeating-linear-gradient(transparent 0 22px,#a89f92 22px 26px) 0 20px/100% 26px,
+  repeating-linear-gradient(90deg,#e6dfd2 0 60px,#a89f92 60px 64px)}
+/* Sidi Bou Said skyline standing on the terrace (theme/village.py) */
+.hero,.contact{image-rendering:pixelated}
+.hero::before,.contact::before{content:'';position:absolute;left:0;right:0;bottom:96px;height:288px;background:url(../theme/village-day.png) left bottom/960px 288px repeat-x;pointer-events:none}
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){.hero::before,.contact::before{height:216px;background-size:720px 216px}
+  @keyframes town{to{background-position-x:-720px}}}
+.cue{position:absolute;left:50%;bottom:112px;translate:-50% 0;z-index:4;font:10px var(--h);color:var(--ink);background:var(--white);padding:8px 10px;box-shadow:4px 4px 0 var(--ink)}
+
+@media (prefers-reduced-motion:reduce){.cloud,.hero::before,.dusk{animation:none}}
+
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  .hero{padding-top:84px}
+  .hero .stage{grid-template-columns:1fr}
+  .title{padding-bottom:0}
+  .title .p1{font-size:14px;padding:9px 12px}
+  .title .role{font-size:26px;margin:16px 0 14px}
+  .peek{gap:10px;margin-bottom:14px}
+  .me .pixme{width:min(48%,180px);margin-bottom:calc(min(48%,180px) * -.0555)}
+  .me{left:0}
+  .cue{display:none}
+}
+
+/* phones held sideways: name beside role, work and buttons so all of it is on the first screen */
+@media (orientation:landscape) and (max-height:500px){
+  .hero .stage{grid-template-columns:1fr}
+  .title{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:28px;padding-bottom:8px}
+  .title .p1,.hero .me,.cue{display:none}
+  .title h1{grid-row:1/4;font-size:clamp(28px,9vh,44px)}
+  .title .role{margin:0 0 12px;font-size:24px;justify-self:start;max-width:324px}
+  .peek{margin-bottom:14px}
+  .peek a{width:96px}
+}
+/* ---- work.css ---- */
+/* SECTION TITLES */
+.secT{padding:90px 0 36px;color:var(--white)}
+.secT .tag{font:11px var(--h);color:var(--yellow);margin-bottom:18px}
+.secT h2{font-size:clamp(22px,4vw,44px);text-shadow:6px 6px 0 var(--ink)}
+.secT p:not(.tag){font-size:28px;margin-top:18px;max-width:34ch;color:var(--cyan)}
+
+/* GALLERIES */
+.gal{padding:0 0 90px}
+.rail{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x proximity;padding:20px 24px 36px;scrollbar-color:var(--yellow) var(--ink)}
+.rail::-webkit-scrollbar{height:20px;background:var(--ink)}
+.rail::-webkit-scrollbar-thumb{background:var(--yellow);border:4px solid var(--ink)}
+.card{flex:none;scroll-snap-align:center;padding:12px}
+.card .m{background:var(--ink);position:relative}
+.card .m img{image-rendering:auto}
+.card .c{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font:10px/1.5 var(--h)}
+.card .c b{font-weight:400}
+.card .c span{color:var(--red)}
+.hint{padding:0 24px;font:10px var(--h);color:var(--yellow)}
+
+/* PINNED RAILS: js adds .pin (wide, tall, motion allowed); 76px = fixed HUD */
+.gal.pin{min-height:100svh;padding:76px 0 var(--dock,0px);display:flex;flex-direction:column;justify-content:center}
+.gal.pin .wrap{width:100%}
+.gal.pin .secT{padding:16px 0 12px}
+.gal.pin .rail{overflow:clip;outline-offset:-4px}
+.gal.pin .hint{display:none}
+
+/* MARKS */
+.marks{background:var(--ink)}
+.marks{padding-bottom:42px}
+.mgroup{padding-bottom:48px}
+.mgroup h3{font-size:14px;color:var(--yellow);margin-bottom:22px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:start}
+.mgrid .m img,.mgrid video{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.mgrid video{background:#000}
+/* the 4:3 card crop must not cut the lettering in these two mockups */
+
+/* MOSAIC: js lays a .mz canvas over each work image while it sharpens */
+.mz{position:absolute;pointer-events:none;image-rendering:pixelated}
+@media print,(prefers-reduced-motion:reduce){.mz{display:none}}
+
+/* PROJECT VIEW: js adds .pv-open over each rail card and one dialog.pv */
+.card{position:relative}
+.pv-open{position:absolute;inset:0;background:none;border:0;cursor:pointer}
+html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
+.pv{width:100vw;height:100dvh;max-width:none;max-height:none;padding:20px;gap:20px;overflow:auto;overscroll-behavior:contain;background:var(--ink);color:var(--white);border:4px solid var(--white)}
+.pv[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(40dvh,1fr);animation:pv-in .24s steps(4)}
+.pv.closing[open]{animation:pv-out .18s steps(3) forwards}
+.pv::backdrop{background:rgba(26,28,44,.85)}
+.pv header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.pv h2{font-size:14px;margin-bottom:10px}
+.pv-tag{font:10px/1.5 var(--h);color:var(--yellow)}
+.pv .btn{flex:none;min-width:44px;min-height:44px}
+/* scale-down: contain, without upscaling */
+.pv img{width:100%;height:100%;min-height:0;object-fit:scale-down;image-rendering:auto}
+/* a whole page: full width, scroll the dialog */
+.pv img.long{height:auto;max-width:900px;justify-self:center;align-self:start}
+@keyframes pv-in{from{transform:scale(.5);opacity:0}}
+@keyframes pv-out{to{transform:scale(.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pv[open]{animation:none}}
+
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  .mgrid{grid-template-columns:1fr}
+}
+/* ---- map.css ---- */
+/* WORLD 1 · SELECT STAGE: a pixel world map. Nodes are links; js/map.js walks the character, fills the preview and keeps the explored count. */
+.map{background-color:var(--teal);background-image:radial-gradient(rgba(115,239,247,.1) 25%,transparent 26%);background-size:32px 32px;padding-bottom:90px}
+.map .secT{padding:70px 0 22px;display:grid;grid-template-columns:1fr auto;column-gap:24px;align-items:end}
+.map .secT .tag,.map .secT h2,.map .secT>p:not(.prog){grid-column:1}
+.map .secT>p:not(.prog){margin-top:12px}
+.map .secT .prog{grid-column:2;grid-row:2/4;align-self:end;font:12px var(--h);color:var(--ink);background:var(--yellow);padding:10px 12px;box-shadow:4px 4px 0 var(--ink);margin:0}
+
+.map .wrap{max-width:1360px}
+.world{position:relative}
+.nodes{position:relative;z-index:1;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.nodes li{display:flex;flex-direction:column}
+.node{display:flex;flex-direction:column;flex:1;color:var(--white);transition:transform .12s steps(2)}
+.node .lv{font:10px var(--h);background:var(--ink);color:var(--yellow);align-self:flex-start;padding:6px 8px;margin:14px 0 10px}
+.node h3{font-size:14px;line-height:1.5;margin-bottom:8px}
+.node p{font-size:22px;color:var(--cyan);min-height:2.3em}
+.node .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font:10px var(--h)}
+.node .cnt{color:var(--yellow);font-weight:400}
+.node .go{color:var(--ink);background:var(--yellow);padding:6px 8px;visibility:hidden}
+.node:focus-visible{outline:4px solid var(--yellow);outline-offset:6px}
+
+/* the cartridge: lifts, and its prompt appears */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .world.in .node:hover,.world.in .node:focus-visible{transform:translateY(-12px)}
+}
+.node:hover .go,.node:focus-visible .go{visibility:visible}
+.node:hover .scene,.node:focus-visible .scene{box-shadow:0 0 0 4px var(--yellow),8px 8px 0 4px var(--ink)}
+@media (hover:none){.node .go{visibility:visible}}
+
+/* mini scenes, drawn with boxes: no blur */
+.scene{position:relative;display:block;height:200px;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);overflow:hidden;image-rendering:pixelated}
+.scene img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
+/* 1-1 arcade cabinet in a dark room */
+.s1{background:linear-gradient(#1a1c2c 0 78%,#333c57 78% 80%,#29366f 80%)}
+.cab{position:absolute;left:50%;bottom:0;translate:-50% 0;width:136px;height:176px;background:var(--red);border:4px solid var(--ink);border-bottom:0;box-shadow:inset 6px 0 #d4566b,inset -6px 0 #8f2f41}
+.cab .mq{display:block;height:20px;background:var(--yellow);border-bottom:4px solid var(--ink);font:7px/16px var(--h);text-align:center;color:var(--ink);font-style:normal}
+.cab .scr{display:block;margin:8px 8px 0;height:78px;background:#000;border:4px solid var(--ink);box-shadow:0 0 0 4px #333c57;overflow:hidden}
+.cab .ctl{position:absolute;left:18px;bottom:14px;width:8px;height:22px;background:var(--ink);box-shadow:0 -8px 0 4px var(--lime),44px 14px 0 4px var(--yellow),68px 14px 0 4px var(--cyan)}
+/* 1-2 a stack of cards on a table */
+.s2{background:linear-gradient(#29366f 0 74%,#5d275d 74% 76%,#3a1f3d 76%)}
+.cstack .c{position:absolute;display:block;width:108px;height:128px;background:var(--white);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:6px}
+.cstack .c img{object-fit:contain}
+.c1{left:calc(50% - 98px);bottom:24px}.c2{left:calc(50% - 54px);bottom:34px}.c3{left:calc(50% - 10px);bottom:44px}
+/* 1-3 white Sidi Bou Said wall with a poster */
+.s3{background:linear-gradient(#41a6f6 0 62%,#73eff7 62%)}
+.wall{position:absolute;left:14%;right:14%;bottom:0;top:34px;background:var(--white);border:4px solid var(--ink);border-bottom:0;box-shadow:inset -8px 0 #cfd8e4}
+.wall::after{content:'';position:absolute;left:-4px;right:-4px;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#e6dfd2 0 28px,#a89f92 28px 32px);border-top:4px solid var(--ink)}
+.wall .win{position:absolute;left:14px;top:14px;width:26px;height:34px;background:#1f5fd0;border:4px solid var(--ink)}
+.wall .arch{position:absolute;right:14px;bottom:16px;width:42px;height:78px;background:#1f5fd0;border:4px solid var(--ink);clip-path:polygon(0 12px,4px 12px,4px 8px,8px 8px,8px 4px,12px 4px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 4px,calc(100% - 8px) 4px,calc(100% - 8px) 8px,calc(100% - 4px) 8px,calc(100% - 4px) 12px,100% 12px,100% 100%,0 100%)}
+.wall .bloom{position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:#e0509b;box-shadow:8px 0 #e0509b,16px 8px #e0509b,24px 0 #b13e53,0 8px #38b764,8px 8px #38b764,32px 8px #e0509b,40px 0 #e0509b,48px 8px #38b764}
+.wall .poster{position:absolute;left:50%;top:10px;translate:-14px 0;width:72px;height:102px;background:var(--ink);border:4px solid var(--ink);box-shadow:4px 4px 0 rgba(26,28,44,.5)}
+.wall .poster::before,.wall .poster::after{content:'';position:absolute;top:-8px;width:8px;height:8px;background:var(--yellow)}
+.wall .poster::before{left:-4px}.wall .poster::after{right:-4px}
+
+/* the path and the stage pads */
+.pad{position:relative;align-self:center;display:grid;place-items:center;width:56px;height:56px;margin-top:62px;background:var(--ink);color:var(--white);border:4px solid var(--white);font:10px var(--h);z-index:1}
+.pad b{font-weight:400}
+.pad .star{position:absolute;right:-14px;top:-18px;font-style:normal;font-size:20px;color:var(--yellow);text-shadow:2px 2px 0 var(--ink);visibility:hidden}
+.pad.seen{background:var(--blue)}.pad.seen .star{visibility:visible}
+.trail{position:absolute;left:0;top:0;width:4px;height:4px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--white) 0 12px,transparent 12px 20px)}
+.trail.v{background:repeating-linear-gradient(var(--white) 0 12px,transparent 12px 20px)}
+.mapw{position:absolute;left:0;top:0;z-index:2;width:36px;aspect-ratio:18/23;background:url(../game/journey-small.png) 0 0/700% 100%;image-rendering:pixelated;pointer-events:none;will-change:transform}
+
+/* the larger preview */
+.preview{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:44px;padding:20px;background:rgba(26,28,44,.55);border:4px solid var(--ink)}
+.pimg{position:relative;aspect-ratio:16/9;background:var(--ink);border:4px solid var(--ink);box-shadow:0 0 0 4px var(--white);overflow:hidden}
+.pimg img{width:100%;height:100%;object-fit:contain;display:block;image-rendering:auto}
+.pimg canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.pinfo{display:flex;flex-direction:column;align-items:flex-start;gap:14px;color:var(--white)}
+.pinfo .lv{font:10px var(--h);background:var(--yellow);color:var(--ink);padding:6px 8px}
+.pinfo h3{font-size:clamp(14px,1.6vw,20px);line-height:1.4}
+.pinfo .cnt{font:12px var(--h);color:var(--yellow);font-weight:400}
+.pinfo .go{font:12px var(--h);color:var(--ink);background:var(--yellow);padding:10px 12px;box-shadow:4px 4px 0 var(--ink)}
+
+/* entrance: one after another, hard steps */
+@media (prefers-reduced-motion:no-preference){
+  .world:not(.in) .nodes li{opacity:0}
+  .world.in .nodes li{animation:pop .5s steps(5) both;animation-delay:calc(var(--i)*.22s)}
+  @keyframes pop{0%{opacity:0;transform:translateY(32px) scale(.8)}60%{opacity:1;transform:translateY(-8px) scale(1.04)}100%{opacity:1;transform:none}}
+}
+
+/* phones: the map runs down the page; tap enters */
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  .map .secT{grid-template-columns:1fr}
+  .map .secT .prog{grid-column:1;grid-row:auto;justify-self:start;margin-top:16px}
+  .nodes{grid-template-columns:1fr;gap:56px;padding-top:54px}
+  .nodes li{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:18px}
+  .nodes li .node{grid-column:2;grid-row:1}
+  .nodes li .pad{grid-column:1;grid-row:1;margin-top:0;align-self:start}
+  .scene{height:180px}
+  .preview{display:none}
+}
+@media (prefers-reduced-motion:reduce){.node{transition:none}}
+
+
+.map{overflow-x:clip}
+.preview{transform-origin:50% 0}
+
+/* Higher-contrast map, an option and not the default: open the site with ?map=hc.
+   Darker teal lifts the yellow and cyan text from 3.2-4.2:1 to 5-6:1 (4.5 is the AA minimum for small text). */
+html[data-map=hc] .map{background-color:#164349;background-image:radial-gradient(rgba(115,239,247,.06) 25%,transparent 26%)}
+/* ---- street.css ---- */
+/* STAGE 1-3: a Sidi Bou Said street. Without .pin (reduced motion, short screens) it is a static wall of posters. */
+#walls{--door:120px;--gnd:56px;--x:0;overflow:hidden;padding-bottom:var(--gnd);image-rendering:pixelated;
+  background:linear-gradient(#41a6f6 0 30%,#6bbcfa 30% 55%,#a5e4fa 55% 100%)}
+/* parallax layers, back to front: clouds, sea, village; --x is the street's scroll in px (set by transitions.js) */
+.street-bg{position:absolute;inset:0;pointer-events:none}
+.street-bg i,.street-bg::before,.street-bg::after{content:'';position:absolute;left:0;right:0;background-repeat:repeat-x}
+.street-bg i{top:72px;height:48px;background-size:480px 48px;background-position-x:calc(var(--x)*.1px);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23f4f4f4' d='M8 6h4V4h4V2h8v2h4v2h4v4H8zM70 8h4V6h8v2h6v3H70z'/%3E%3C/svg%3E")}
+.street-bg::before{bottom:var(--gnd);height:180px;background:
+  repeating-linear-gradient(90deg,transparent 0 46px,#73eff7 46px 62px,transparent 62px 112px) calc(var(--x)*.2px) 34px/112px 4px repeat-x,
+  repeating-linear-gradient(90deg,transparent 0 20px,#41a6f6 20px 32px,transparent 32px 80px) calc(var(--x)*.2px) 90px/80px 4px repeat-x,
+  #29759c}
+.street-bg::after{bottom:calc(var(--gnd) + 150px);height:288px;background-image:url(../theme/village-day.png);background-size:960px 288px;background-position-x:calc(var(--x)*.35px)}
+#walls>.wrap,#walls .rail{position:relative;z-index:1}
+#walls .secT{padding-top:64px}
+#walls .secT .tag{display:inline-block;background:var(--ink);padding:8px 10px}
+#walls .hint{display:none}
+/* pavement, as on the home page */
+#walls::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--gnd);border-top:4px solid var(--ink);background:
+  linear-gradient(#1f5fd0 0 12px,var(--ink) 12px 16px,transparent 16px),
+  repeating-linear-gradient(90deg,#e6dfd2 0 60px,#a89f92 60px 64px) calc(var(--x)*1px) 0}
+
+/* each poster hangs on its own white house */
+#walls .rail{flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:28px 0;overflow:visible;padding:20px 24px 0}
+#walls .card{width:max-content;max-width:100%;padding:52px 20px 68px;margin:0 var(--door) 0 0;background:#f4f4f4;border:4px solid var(--ink);border-bottom:0;box-shadow:inset -10px 0 0 #cfd6e4}
+#walls .m{background:none}
+#walls .m img{width:min(var(--ph,min(440px,72svh))*var(--r),100vw - 96px);height:auto;max-width:none;box-shadow:0 0 0 4px var(--ink),8px 8px 0 4px #cfd6e4}
+#walls .c{contain:inline-size;flex-wrap:wrap}
+/* the group's name, as a blue street plaque on its first house */
+#walls .grp{position:absolute;left:20px;top:14px;font:10px/1 var(--h);white-space:nowrap;color:var(--white);background:#1f5fd0;padding:8px 10px;box-shadow:0 0 0 2px var(--white),0 0 0 5px var(--ink)}
+/* static layout: each group starts its own row */
+#walls .brk{flex-basis:100%}
+#walls.pin .brk{display:none}
+/* bougainvillea over the roof corner */
+#walls .card::before{content:'';position:absolute;left:-8px;top:-14px;width:12px;height:12px;background:#e8468f;
+  box-shadow:12px 0 #e8468f,24px 0 #38b764,36px 0 #e8468f,0 12px #38b764,12px 12px #e8468f,0 24px #e8468f}
+/* a low wall with a blue studded door fills the gap after each house */
+#walls .card::after{content:'';position:absolute;left:calc(100% + 4px);bottom:0;width:var(--door);height:134px;border-top:4px solid var(--ink);background:
+    radial-gradient(circle,var(--ink) 0 2px,transparent 3px) 34px 50px/22px 24px no-repeat,
+    radial-gradient(circle,var(--ink) 0 2px,transparent 3px) 64px 50px/22px 24px no-repeat,
+    radial-gradient(circle,var(--ink) 0 2px,transparent 3px) 34px 86px/22px 24px no-repeat,
+    radial-gradient(circle,var(--ink) 0 2px,transparent 3px) 64px 86px/22px 24px no-repeat,
+    linear-gradient(var(--ink),var(--ink)) 58px 100%/4px 96px no-repeat,
+    radial-gradient(circle at 50% 100%,#1f5fd0 0 32px,var(--ink) 33px 36px,transparent 37px) 24px 2px/72px 36px no-repeat,
+    linear-gradient(90deg,var(--ink) 0 4px,#1f5fd0 4px 68px,var(--ink) 68px) 24px 100%/72px 96px no-repeat,
+    #f4f4f4}
+
+/* my character walks the pavement, below the posters */
+.walker{display:none;position:absolute;z-index:2;left:max(12px,6vw);bottom:18px;width:72px;aspect-ratio:36/46;pointer-events:none;
+  background:url(../game/hero.png) 0 0/1600% 100%}
+
+/* PINNED: vertical scroll walks the street */
+#walls.pin{justify-content:flex-end;padding:76px 0 var(--gnd);--ph:max(200px,100svh - 364px)}
+#walls.pin>.wrap{margin-bottom:auto}
+#walls.pin .secT{padding:12px 0 0}
+#walls.pin .secT h2{font-size:clamp(16px,2.4vw,28px);text-shadow:3px 3px 0 var(--ink)}
+#walls.pin .secT h2 br{display:none}
+#walls.pin .rail{flex-wrap:nowrap;justify-content:flex-start;padding:16px 24px 0}
+#walls.pin .walker{display:block}
+
+@media (min-width:2201px){:root #walls.pin{padding-top:calc(76px * var(--z));--ph:max(200px,100svh / var(--z) - 364px)}}
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  #walls{--door:96px}
+  #walls .card{padding:48px 12px 68px}
+  #walls .m img{width:min(var(--ph,min(440px,72svh))*var(--r),100vw - 56px)}
+  #walls .rail{padding-left:12px;padding-right:12px}
+  #walls:not(.pin) .card{margin:0}
+  #walls:not(.pin) .card::after{display:none}
+  #walls .card::after{background-position:22px 50px,52px 50px,22px 86px,52px 86px,46px 100%,12px 2px,12px 100%,0 0}
+  /* lighter parallax: only the village moves */
+  .street-bg i,.street-bg::before{--x:0}
+}
+/* ---- arcade.css ---- */
+/* STAGE 1-1: an arcade machine. Without .pin (reduced motion, short screens) every project is its own monitor. */
+.deck{display:grid;gap:48px;position:relative;width:100%;max-width:1200px;margin:0 auto;padding:0 24px}
+.deck .card{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:28px;align-items:center}
+.deck .m{background:var(--ink);border:12px solid var(--slate);box-shadow:0 0 0 4px var(--ink),inset 0 0 0 4px var(--ink);aspect-ratio:16/10}
+/* the whole mockup, never cropped */
+.deck .m img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.deck .c{display:grid;gap:18px;justify-items:start;margin:0;color:var(--white)}
+.deck .c b{font-size:clamp(20px,2.4vw,32px);color:var(--yellow);text-shadow:4px 4px 0 var(--ink)}
+.deck .c span{color:var(--cyan)}
+.deck .c i{font-style:normal;background:var(--yellow);color:var(--ink);padding:12px;box-shadow:4px 4px 0 var(--ink)}
+
+.pick{display:none}
+#screens{background:var(--navy)}
+
+/* PINNED: one monitor, one project per scroll step */
+#screens.pin{--sh:max(220px,100svh - 270px - var(--dock,0px))}
+#screens.pin .deck{max-width:1600px}
+#screens.pin .card{grid-template-columns:minmax(0,1fr) 300px}
+#screens.pin .secT h2{font-size:clamp(16px,2.4vw,28px);text-shadow:3px 3px 0 var(--ink)}
+#screens.pin .secT h2 br{display:none}
+#screens.pin .deck{gap:0}
+#screens.pin .card{grid-area:1/1;visibility:hidden}
+#screens.pin .card.on{visibility:visible}
+#screens.pin .m{width:min(100%,var(--sh)*1.6);justify-self:end;overflow:hidden}
+#screens.pin .m>img{display:none}
+#screens.pin .c{gap:14px;align-content:center}
+.deck .more dl{margin:0 0 12px}
+.deck .more dt{font:8px var(--h);color:var(--cyan);margin:10px 0 4px}
+.deck .more dd{margin:0;line-height:1.25}
+.deck .more .say{margin:0;padding:10px;min-height:7.5em;background:var(--ink);border:4px solid var(--white);line-height:1.25}
+.deck .more .say b{display:block;font:10px var(--h);color:var(--yellow);margin-bottom:6px}
+.pick .skip{width:auto;border-radius:0;padding:0 14px}
+.dis{position:absolute;pointer-events:none;image-rendering:pixelated}
+/* control panel: joystick, one button per project */
+#screens.pin .pick{display:flex;justify-content:center;align-items:center;gap:22px;margin:18px auto 0;padding:10px 28px;background:var(--red);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+.pick u{width:16px;height:16px;background:var(--white);box-shadow:0 0 0 4px var(--ink),0 16px 0 var(--slate)}
+.pick button{width:44px;height:44px;border-radius:50%;border:4px solid var(--ink);background:var(--white);font:10px var(--h);color:var(--ink);cursor:pointer}
+.pick button[aria-current=true]{background:var(--yellow);transform:translateY(3px)}
+/* my character watches beside the machine, clear of the screen */
+.fan{display:none}
+@media (min-width:1280px){#screens.pin .fan{display:block;position:absolute;left:24px;bottom:20px;width:96px}}
+
+@media (min-width:2201px){:root #screens.pin{--sh:max(220px,100svh / var(--z) - 270px)}}
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  .deck .card{grid-template-columns:minmax(0,1fr);gap:16px}
+  .deck .m{border-width:8px;aspect-ratio:4/3}
+  .deck .c{justify-items:center;text-align:center;gap:12px}
+}
+/* ---- case.css ---- */
+/* CASE VIEW (js/case.js): a .pv dialog with info, page tabs, the layer stack and a guide */
+.pv.case[open]{display:block;animation:none;padding:0;overflow-x:hidden}
+.case header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 20px;background:var(--ink);border-bottom:4px solid var(--slate)}
+.case h2{margin:0;color:var(--yellow)}
+.case nav{display:flex;flex-wrap:wrap;gap:8px;margin-right:auto}
+.case nav button{min-height:44px;padding:0 12px;font:10px var(--h);color:var(--white);background:none;border:4px solid var(--slate);cursor:pointer}
+.case nav button[aria-current=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.case dl{display:flex;flex-wrap:wrap;gap:14px 40px;max-width:1100px;margin:0 auto;padding:20px}
+.case dt{font:10px var(--h);color:var(--cyan);margin-bottom:8px}
+.case dd{margin:0}
+.case .body{display:grid;grid-template-columns:minmax(0,1100px);justify-content:center;gap:24px;padding:0 20px 40px}
+.case .page img{display:block;width:100%;height:auto;object-fit:fill;image-rendering:auto}
+.case .page.single{width:100%;margin:0 auto}
+/* a stack of page sections, used by the case view and the arcade monitor */
+.stack{position:relative;isolation:isolate}
+.stack .layer{display:block;width:100%;height:auto;image-rendering:auto}
+.stack .screen{position:relative;z-index:0}
+.stack .over{position:absolute;inset:0}
+.stack .over.nav{z-index:3}
+.stack .over.cards{z-index:2}
+.case .notes{display:grid;gap:8px;margin-top:16px}
+.case .notes b,.case aside b{display:block;font:10px var(--h);color:var(--yellow);margin-bottom:6px}
+.case aside{display:none}
+.case canvas{position:absolute;left:0;z-index:9;display:none;pointer-events:none;image-rendering:pixelated}
+
+/* RICH (desktop, motion allowed) */
+.case.guided .body{grid-template-columns:minmax(0,1100px) 180px}
+.case.guided .notes{display:none}
+.case.guided aside{display:block;position:sticky;bottom:16px;align-self:end}
+.case aside p{margin:0 0 12px;padding:12px;background:var(--navy);border:4px solid var(--white)}
+.case aside .pixme{width:96px;margin:0 auto}
+.case.rich .page.stack{transform:translateY(var(--hold,0px))}
+/* --f goes 0 (tilted stack) to 1 (the real page) */
+.stack.rich{--f:0}
+.stack.rich .layer{--u:calc(1 - var(--f));transform-origin:50% 0;
+  transform:perspective(2000px) translateY(calc(var(--u) * (var(--i) * var(--w,900px) - var(--top,0px)))) rotateX(calc(var(--u) * 48deg)) scale(calc(1 - var(--u) * .55));
+  outline:2px solid rgb(65 166 246 / var(--u));filter:drop-shadow(0 18px 14px rgb(0 0 0 / .55))}
+.stack.rich>.layer{position:relative;clip-path:inset(0 0 calc((1 - var(--f)) * 45%) 0)}
+.stack.rich .layer.on{outline-color:rgb(255 205 117 / var(--u));outline-width:4px}
+.stack.rich.flat .layer{transform:none;outline:0;filter:none;clip-path:none}
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){.case header{padding:10px 12px}.case h2{margin-right:auto}.case nav{order:3;width:100%;margin:0}.case dl{padding:16px 12px}.case .body{padding:0 12px 24px}}
+/* ---- cards.css ---- */
+/* STAGE 1-2: collectible cards. Without .cards (reduced motion) it is a static grid with captions. */
+#marks{overflow:clip}
+#marks .card em{font-style:normal}
+#marks .c em{flex-basis:100%;font:22px var(--b)}
+.hud .unlock{color:var(--yellow)}
+
+/* a loose, scattered grid; independent of the transform gsap uses for the fly-in */
+#marks.cards .mgrid{gap:44px 36px;padding:12px}
+#marks.cards .card{rotate:-2deg;background:none;box-shadow:none;padding:0;margin:0;perspective:900px}
+#marks.cards .card:nth-child(2){rotate:1.5deg;translate:0 22px}
+#marks.cards .card:nth-child(3){rotate:-1deg;translate:0 -6px}
+.cards .flip{position:relative;transform-style:preserve-3d;transition:transform .3s steps(6)}
+.cards .card.flipped .flip{transform:rotateY(180deg)}
+.cards .m,.cards .card .c{backface-visibility:hidden;border:10px solid var(--white);box-shadow:0 0 0 4px var(--ink),8px 12px 0 4px rgba(0,0,0,.35)}
+.cards .card .c{position:absolute;inset:0;margin:0;transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:16px 16px 56px;text-align:center;background:var(--yellow);color:var(--ink)}
+.cards .card .c b{font-size:clamp(14px,1.8vw,22px)}
+.cards .card .c span{color:var(--red)}
+/* the whole card turns; on its back, "view large" opens the work */
+.turn{position:absolute;inset:0;z-index:2;width:100%;background:none;border:0;cursor:pointer}
+#marks.cards .pv-open{inset:auto 0 20px 0;z-index:3;margin:auto;width:max-content;min-height:44px;padding:0 14px;background:var(--ink);color:var(--white);font:10px var(--h);visibility:hidden}
+#marks.cards .pv-open::after{content:'VIEW LARGE ▶'}
+#marks.cards .card.flipped .pv-open{visibility:visible;transition:visibility 0s .15s}
+
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  #marks.cards .mgrid{gap:28px}
+  #marks.cards .card:nth-child(n){rotate:-1deg;translate:none}
+  #marks.cards .card:nth-child(even){rotate:1deg}
+}
+/* narrow HUD: no room for both, so the counter stands in for the score too */
+@media (max-width:600px){.hud .stats:has(.unlock:not([hidden])) .score{display:none}.hud .unlock{font-size:9px;max-width:9ch}}
+/* ---- about.css ---- */
+/* ABOUT */
+.about{padding:100px 0;background-color:#153a78;background-image:repeating-conic-gradient(from 45deg,#1a468d 0 25%,transparent 0 50%);background-size:64px 64px}
+.dialog{display:grid;grid-template-columns:200px 1fr;gap:28px;max-width:960px;margin:0 auto;padding:28px}
+.dialog .face{background:var(--sky);box-shadow:0 0 0 4px var(--ink);align-self:start;overflow:hidden;aspect-ratio:1}
+.dialog .face .pixme{width:135%;margin:4% 0 0 -6%}
+.dialog .nm{font:12px var(--h);color:var(--red);margin-bottom:14px}
+.dialog p{font-size:32px;line-height:1.15}
+.dialog p+p{margin-top:12px}
+/* a hidden copy of the full text holds the final height while the typed one fills in */
+.tw{display:grid}
+.tw::before{content:attr(data-t) ' ▮';visibility:hidden;grid-area:1/1}
+.tw span{grid-area:1/1}
+.tw span::after{content:'▮';animation:blink 1s steps(1) infinite;margin-left:4px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:960px;margin:44px auto 0}
+.stat{background:var(--ink);color:var(--white);padding:18px;border:4px solid var(--white)}
+.stat b{font:11px/1.4 var(--h);color:var(--yellow);display:block;margin-bottom:12px;font-weight:400}
+.stat span{font-size:22px;color:var(--grey);display:block;margin-top:10px}
+.inv{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;max-width:960px;margin:28px auto 0;padding:0;list-style:none}
+.inv li{display:grid;place-items:center;min-width:96px;min-height:96px;max-width:100%;padding:12px;background:var(--ink);border:4px solid var(--white);color:var(--yellow);font:11px/1.5 var(--h);text-align:center;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.inv li.rv:nth-child(2){transition-delay:60ms}}
+
+@media (prefers-reduced-motion:reduce){.tw span::after{animation:none}}
+
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  .stats-row{grid-template-columns:1fr}
+  .dialog{grid-template-columns:1fr}.dialog .face{max-width:160px}
+}
+/* ---- journey.css ---- */
+/* the scroll-journey character (js/journey.js): ONE fixed sprite; frames from game/journey.png (11 of 36x46) */
+.fly{position:fixed;left:0;top:0;z-index:40;aspect-ratio:36/46;background:url(../game/journey.png) 0 0/1100% 100%;image-rendering:pixelated;pointer-events:none;visibility:hidden;will-change:transform}
+.dialog .face{position:relative}
+.face .mz{position:absolute;left:0;top:0}
+.fly.sm{background-image:url(../game/journey-small.png);background-size:700% 100%}
+.dockbar{position:fixed;left:0;right:0;bottom:0;z-index:39;height:calc(var(--dock,80px) + env(safe-area-inset-bottom));pointer-events:none;transform:translateY(110%);border-top:4px solid var(--ink);
+  background:linear-gradient(#1f5fd0 0 10px,var(--ink) 10px 14px,transparent 14px),repeating-linear-gradient(90deg,#e6dfd2 0 60px,#a89f92 60px 64px)}
+/* one character only: the arcade's cheering fan gives way to the journey sprite */
+html.jny #screens.pin .fan{display:none}
+/* the street's own walker gives way to the journey sprite (its box stays as his spot) */
+html.jny #walls .walker{visibility:hidden}
+/* the contact portrait slot stays as his spot; he takes its white outline */
+html.jny .me2 .pixme{visibility:hidden}
+.fly.outl{filter:drop-shadow(6px 0 0 var(--white)) drop-shadow(-6px 0 0 var(--white)) drop-shadow(0 -6px 0 var(--white))}
+/* the portrait while he is away: a dark silhouette, never an empty box */
+.dialog .face .pixme.ghost{filter:brightness(0);opacity:.3}
+html.jgo .cue{visibility:hidden}
+
+/* the map walker only shows once the flying character has landed on node 1-1 */
+html.jny .mapw{visibility:hidden}
+html.jny.mapon .mapw{visibility:visible}
+/* ---- contact.css ---- */
+/* CONTACT */
+.contact{background:var(--ink);overflow:hidden}
+.contact::before{z-index:1;background-image:url(../theme/village-night.png)}
+.contact .cont{position:relative;z-index:2}
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){.contact .cont{padding-bottom:150px}}
+.contact .sky{position:absolute;inset:0;background:radial-gradient(var(--white) 12%,transparent 13%) 0 0/96px 96px,radial-gradient(var(--grey) 10%,transparent 11%) 48px 48px/96px 96px;opacity:.4}
+.cont{position:relative;display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:end;max-width:1100px;margin:0 auto;padding:110px 24px 0}
+.cont .dialog{grid-template-columns:1fr;padding:26px;margin:0 0 40px}
+.cont h2{font-size:clamp(16px,2.4vw,26px);margin-bottom:18px}
+.mail{display:block;font:clamp(10px,1.5vw,14px)/1.5 var(--h);overflow-wrap:anywhere;background:var(--ink);color:var(--yellow);padding:14px;margin:16px 0 4px;min-height:44px}
+.menu{display:grid;gap:10px;margin:18px 0}
+.menu a{font:12px var(--h);padding:12px 14px;background:var(--night);color:var(--white);display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.cont .btn{min-height:44px}
+.menu a:hover{background:var(--blue)}
+.menu a span{color:var(--cyan)}
+.me2{justify-self:center;width:min(100%,380px)}
+.me2 .pixme{width:min(100%,320px);margin:0 auto;filter:drop-shadow(6px 0 0 var(--white)) drop-shadow(-6px 0 0 var(--white)) drop-shadow(0 -6px 0 var(--white))}
+.contact .ground{margin-top:-4px}
+footer{background:var(--ink);color:var(--grey);padding:22px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:10px/1.6 var(--h)}
+footer a:hover{color:var(--yellow)}
+/* 44px hit area without a taller footer; uneven so stacked links do not cover each other */
+footer a{padding:22px 0 6px;margin:-22px 0 -6px}
+footer a:last-of-type{padding:6px 0 22px;margin:-6px 0 -22px}
+
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){
+  .cont{grid-template-columns:1fr}.me2{display:none}
+}
+/* ---- landscape.css ---- */
+/* Landscape phones (short touch screens): they get the phone layout, and this makes every card fit the small height
+   (usable height = 100svh minus the 68px bar), so a monitor, a logo card or a poster can be seen whole. */
+@media (orientation:landscape) and (pointer:coarse) and (max-height:480px){
+  .deck .card{grid-template-columns:calc((100svh - 130px)*1.6) minmax(0,1fr);justify-content:center}
+  .deck .m{aspect-ratio:16/10}
+  .deck .c{justify-items:start;text-align:left}
+  .mgrid{grid-template-columns:repeat(3,minmax(0,calc(100svh - 150px)));justify-content:center}
+  #walls{--ph:calc(100svh - 170px)}
+  #walls .card{padding:32px 12px 44px}
+}
+/* ---- reveal.css ---- */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .25s steps(3),transform .25s steps(3)}
+.rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+.clear{position:absolute;left:50%;top:50%;translate:-50% -50%;font:12px/1.5 var(--h);white-space:nowrap;background:var(--yellow);color:var(--ink);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+/* ---- door.css ---- */
+/* blue studded Sidi Bou Said door: slides shut over the game, swings open over the portfolio */
+.door{position:fixed;inset:0;z-index:999;display:flex;perspective:1400px}
+.door i{flex:1;background:radial-gradient(circle,#14151f 0 4px,#ffcd25 5px 6px,transparent 7px) 0 0/56px 56px,#1f5fd0;border:10px solid #14151f;box-shadow:inset 0 0 0 8px #3f8fe8}
+.door.shut i{animation:door-l .5s steps(10) both}
+.door.shut i+i{animation-name:door-r}
+.door.open{pointer-events:none}
+.door.open i{transform-origin:left;animation:swing-l .9s .25s cubic-bezier(.6,0,.4,1) both}
+.door.open i+i{transform-origin:right;animation-name:swing-r}
+@keyframes door-l{from{transform:translateX(-100%)}}
+@keyframes door-r{from{transform:translateX(100%)}}
+@keyframes swing-l{to{transform:rotateY(-95deg)}}
+@keyframes swing-r{to{transform:rotateY(95deg)}}
+/* intro (js/boot.js) */
+#boot{position:fixed;inset:0;z-index:100;background:#1a1c2c;cursor:pointer}
+#boot canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#boot span{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:12px var(--h,monospace);color:#14151f}
