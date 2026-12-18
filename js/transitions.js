@@ -5,7 +5,8 @@
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   // pixel dissolve before each section: RANDOM style, medium blocks. [section, colour above, colour below]
-  const bands=[['about','#e6dfd2','#153a78',4],['map','#1a1c2c','#257179'],['screens','#257179','#29366f'],
+  const tl='#164349'; // the map's own colour (css .map), so the bands meet it without a seam
+  const bands=[['about','#e6dfd2','#153a78',4],['map','#1a1c2c',tl],['screens',tl,'#29366f'],
     ['marks','#29366f','#1a1c2c'],['walls','#1a1c2c','#41a6f6'],['contact','#a89f92','#1a1c2c']].map(([id,from,to,rows])=>{
     const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0,rows};
     el.className='dz';el.setAttribute('aria-hidden','true');el.style.background=from;el.append(cv);
@@ -26,7 +27,7 @@
   let width=0;
   const build=()=>{
     if(innerWidth===width)return;width=innerWidth;
-    const size=width<=820?24:32;
+    const size=isPhone()?24:32;
     bands.forEach(b=>{
       if(b.pattern)b.el.style.backgroundPosition='0 '+-(document.getElementById('about').offsetHeight%64)+'px'; // same tile phase as the About above
       const cols=Math.ceil(width/size),rows=b.rows||Math.max(8,Math.round(innerHeight*.45/size));
@@ -41,7 +42,7 @@
   build();
   addEventListener('resize',build); // ScrollTrigger refreshes on resize itself
   if(!still)bands.forEach(b=>{
-    const set=s=>{b.p=s.progress;b.draw();if(b.el.contains(go11))go11.style.fontSize=Math.min(innerWidth<=820?24:36,12+Math.floor(b.p*7)*3)+'px'};
+    const set=s=>{b.p=s.progress;b.draw();if(b.el.contains(go11))go11.style.fontSize=Math.min(isPhone()?24:36,12+Math.floor(b.p*7)*3)+'px'};
     ScrollTrigger.create({trigger:b.el,start:'top 90%',end:'bottom 40%',onUpdate:set,onRefresh:set});
   });
 

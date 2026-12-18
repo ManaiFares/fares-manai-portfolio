@@ -3,6 +3,9 @@
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
   $$('.rv').forEach(el=>io.observe(el));
+  // video posters load when their card is near the screen, not at page load (they were 86 KB fighting the stylesheet)
+  const po=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.poster=e.target.dataset.poster;po.unobserve(e.target)}}),{rootMargin:'1500px 0px'});
+  $$('video[data-poster]').forEach(v=>po.observe(v));
   const tw=$('#tw'),txt=tw.dataset.t,out=tw.appendChild(document.createElement('span'));let started=false;
   const type=()=>{if(started)return;started=true;
     if(matchMedia('(prefers-reduced-motion:reduce)').matches){out.textContent=txt;return}
@@ -24,7 +27,7 @@
       if(img.closest('.m')){c.style.left=img.offsetLeft+'px';c.style.top=img.offsetTop+'px'}
       const draw=b=>{c.width=Math.max(1,Math.round(W/b));c.height=Math.max(1,Math.round(H/b));
         c.getContext('2d').drawImage(img,(nw-sw)*px,(nh-sh)*py,sw,sh,0,0,c.width,c.height)};
-      const [a,b,d]=innerWidth<=820?[24,12,6]:[32,16,8];
+      const [a,b,d]=isPhone()?[24,12,6]:[32,16,8];
       draw(a);img.after(c);
       setTimeout(()=>{draw(b);setTimeout(()=>{draw(d);setTimeout(()=>c.remove(),100)},100)},delay+100);
     };
