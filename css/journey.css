@@ -15,3 +15,7 @@ html.jny .me2 .pixme{visibility:hidden}
 /* the portrait while he is away: a dark silhouette, never an empty box */
 .dialog .face .pixme.ghost{filter:brightness(0);opacity:.3}
 html.jgo .cue{visibility:hidden}
+
+/* the map walker only shows once the flying character has landed on node 1-1 */
+html.jny .mapw{visibility:hidden}
+html.jny.mapon .mapw{visibility:visible}

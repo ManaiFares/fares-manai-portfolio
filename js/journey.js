@@ -6,6 +6,7 @@
   const $=s=>document.querySelector(s),hero=$('.hero .me .pixme'),face=hero&&$('#about .face .pixme'),walker=$('#walls .walker');
   if(!face)return;
   const fly=document.createElement('span');fly.className='fly';fly.setAttribute('aria-hidden','true');const deck=document.createElement('i');deck.className='dockbar';deck.setAttribute('aria-hidden','true');document.body.append(deck,fly);
+  const pad1=$('#world .pad'),mapw=$('#world .mapw');let walkAt=null;
   const sheet=new Image();sheet.src='game/hero.png';
   // page position through offsets, so the 24px reveal shift on the dialog does not count; a pinned section is measured by its spacer
   const rect=el=>{el=el.closest('.pin-spacer')||el;let x=0,y=0,n=el;for(;n;n=n.offsetParent){x+=n.offsetLeft+(n.offsetParent?n.offsetParent.clientLeft:0);y+=n.offsetTop+(n.offsetParent?n.offsetParent.clientTop:0)}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
@@ -70,9 +71,34 @@
     }
     // the ground he walks on slides up while he leaves the portrait; it keeps him off the work itself
     deck.style.transform=ph==='leave'?`translateY(${Math.round((1-smooth(clamp((s-S-H)/(E-S-H))))*110)}%)`:ph==='dock'?'none':ph==='street'?`translateY(${Math.round(smooth(clamp((s-Y)/(innerHeight*.6)))*110)}%)`:'translateY(110%)';
-    // the world map has its own walker: he steps out while that section is on screen
-    const mp=$('#map').getBoundingClientRect();
-    if(ph==='dock'&&mp.top<innerHeight*.6&&mp.bottom>innerHeight*.4){deck.style.transform='translateY(110%)';fly.style.visibility='hidden';return}
+    // the world map: he jumps from the dock onto node 1-1 and the map's own walker takes over; when the map ends he drops back to the dock
+    const mp=$('#map').getBoundingClientRect(),pd=pad1.getBoundingClientRect(),vh=innerHeight,dk=document.documentElement.classList;
+    let mq=0,mr=0;
+    if(ph==='dock'){
+      const L=Math.max(480,vh*.7);
+      mq=clamp((vh*.95-pd.top)/(vh*.22));
+      mr=clamp((s-(mp.bottom+s-1.14*L))/(.31*L));
+      if(mq>=1){const wr=mapw.getBoundingClientRect();walkAt={cx:wr.left+wr.width/2,by:wr.bottom+s}}
+    }
+    const mapOn=ph==='dock'&&mq>=1&&mr===0;
+    dk.toggle('mapon',mapOn);
+    if(ph==='dock'){
+      const hide=mr>0?1-clamp(mr/.2):clamp((mq-.8)/.2);
+      deck.style.transform=`translateY(${Math.round(smooth(hide)*110)}%)`;
+      if(mapOn){fly.style.visibility='hidden';return}
+      const jump=mq>0&&mq<1&&mr===0,drop=mr>0&&mr<1;
+      if(jump||drop){
+        // one low jump in screen space: left of the content, then along the gap above the path, so he never crosses the text
+        const k=jump?mq:mr,x0=D.x+D.w/2,y0=D.by,st=walkAt?{cx:walkAt.cx,by:walkAt.by-s}:{cx:pd.left+pd.width/2,by:pd.top};
+        const a=jump?{cx:x0,by:y0}:st,b=jump?{cx:pd.left+pd.width/2,by:pd.top}:{cx:x0,by:y0};
+        const ex=smooth(clamp(jump?(k-.55)/.45:k/.35)),ey=smooth(clamp(jump?k/.45:(k-.3)/.7)),arc=Math.min(vh*.04,40)*4*k*(1-k);
+        const ww=lerp(jump?D.w:36,jump?36:D.w,k),wd=Math.max(18,Math.round(ww/18)*18),hh=wd*23/18;
+        const cx=lerp(a.cx,b.cx,ex),by=lerp(a.by,b.by,ey)-arc;
+        frame(true,k<.1?5:k>.9?6:3);
+        place(Math.round(Math.min(innerWidth-wd,Math.max(0,cx-wd/2))),Math.round(by-hh),wd,jump?dir<0:dir>0);
+        return;
+      }
+    }else dk.remove('mapon');
     if(ph==='hero'||ph==='hold'){fly.style.visibility='hidden';return}
     if(ph==='fly'){
       // crouch on the hero ground, then one jump in screen space: rise, apex, fall, land squash. Size shrinks over the whole flight.
@@ -132,7 +158,8 @@
     const q=ph==='leave'?smooth(clamp((s-S-H)/(E-S-H))):1;
     const w0=B.w,w=q<1?lerp(w0,D.w,q):D.w,small=w<110,h=w*(small?23/18:46/36);
     let wr=q<1&&q>.25?(small?Math.max(18,Math.round(w/18)*18):Math.round(w/36)*36):w;
-    const cx=lerp(B.x+B.w/2,D.x+D.w/2,q),by=lerp(B.y+B.h-s,D.by,q)-(ph==='dock'?hopY(now):0);
+    // sideways first, into the margin left of the stat cards, then down: he never crosses them
+    const cx=lerp(B.x+B.w/2,D.x+D.w/2,smooth(clamp(q/.45))),by=lerp(B.y+B.h-s,D.by,smooth(clamp((q-.15)/.85)))-(ph==='dock'?hopY(now):0);
     const hh=wr*(small?23/18:46/36),x=Math.round(Math.min(innerWidth-wr,Math.max(0,cx-wr/2))),y=Math.round(by-hh);
     const c=1-clamp(q/.3),fy=F.y-s,cut=v=>Math.round(Math.max(0,v)*c)+'px';
     // walking while the page moves (a step per ~28px scrolled), idle when it stops, hop when a stage starts

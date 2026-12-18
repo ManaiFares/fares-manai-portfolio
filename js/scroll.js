@@ -6,7 +6,8 @@
   addEventListener('scroll',upd,{passive:true});upd();
   const links=$$('.hud nav a');
   const nv=()=>{const y=innerHeight*.4;let cur=null;
-    [['map',['map','screens','marks','walls']],['about',['about']],['contact',['contact']]].forEach(([k,ids])=>ids.forEach(i=>{const e=document.getElementById(i),b=(e.closest('.pin-spacer')||e).getBoundingClientRect();if(b.top<=y&&b.bottom>y)cur=k}));
+    // the last section that has started wins, so the dissolve bands between sections keep the link lit
+    [['about',['about']],['map',['map','screens','marks','walls']],['contact',['contact']]].forEach(([k,ids])=>ids.forEach(i=>{const e=document.getElementById(i);if((e.closest('.pin-spacer')||e).getBoundingClientRect().top<=y)cur=k}));
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))};
   addEventListener('scroll',nv,{passive:true});nv();
 

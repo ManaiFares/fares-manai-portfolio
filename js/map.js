@@ -4,7 +4,7 @@
   const world=$('#world'),map=$('#map');if(!world)return;
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const nodes=$$('.node',world),pads=$$('.pad',world),trail=$('.trail',world),walker=$('.mapw',world);
-  const lerp=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.min(1,Math.max(0,t));
+  const root=document.documentElement.classList,lerp=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.min(1,Math.max(0,t));
 
   // real project counts, read from the stages themselves
   const counts=nodes.map(n=>document.querySelectorAll(`#${n.dataset.sec} .card`).length);
@@ -32,6 +32,7 @@
     const t=++wait,im=new Image();im.src=src;
     im.decode().catch(()=>{}).then(()=>{
       if(t!==wait)return;
+      if(!im.naturalWidth){pimg.src=src;return} // failed to load: show it plainly, skip the mosaic
       const W=cv.width=Math.round(cv.clientWidth)||640,H=cv.height=Math.round(cv.clientHeight)||360,g=cv.getContext('2d'),off=document.createElement('canvas');
       const fit=(b)=>{ // the image "contain"ed, drawn small then scaled up without smoothing
         off.width=Math.max(1,Math.round(W/b));off.height=Math.max(1,Math.round(H/b));const o=off.getContext('2d');
@@ -69,8 +70,17 @@
     draw();
   };
   const pos=u=>{u=2*clamp(u/2);const i=Math.min(1,Math.floor(u)),f=u-i,a=P[i],b=P[i+1];return{x:lerp(a.x,b.x,f),y:lerp(a.top,b.top,f)}};
-  // scroll position decides where he is when nothing is hovered: 1-1 as the map arrives, 1-3 as it leaves
-  const scrollT=()=>{const r=map.getBoundingClientRect();return 2*clamp((innerHeight*.75-r.top)/(r.height*.8))};
+  // scroll decides where he is when nothing is hovered. Wide: he lands on 1-1, walks out to 1-3 and back to 1-1 as the path crosses the screen. Phones: he follows the scroll down the path.
+  const scrollT=()=>{
+    const vh=innerHeight;
+    if(vertical){
+      const y=vh*.6,top=i=>pads[i].getBoundingClientRect().top;let u=0;
+      for(let i=0;i<2;i++){const a=top(i),b=top(i+1);if(y>=b)u=i+1;else{if(y>a)u=i+(y-a)/(b-a);break}}
+      return u;
+    }
+    const w=clamp((vh*.73-pads[0].getBoundingClientRect().top)/(vh*.73-230));
+    return 2*(1-Math.abs(2*w-1));
+  };
   function draw(){
     if(!P.length)return;const p=pos(t);
     walker.style.transform=`translate3d(${Math.round(p.x-18)}px,${Math.round(p.y-46)}px,0)`+(face<0?' scaleX(-1)':'');
@@ -79,9 +89,11 @@
   function loop(now){
     if(!live)return;
     const dt=Math.min(.1,(now-last)/1000);last=now;
-    const want=hover!==null?hover:scrollT(),d=want-t,step=Math.min(Math.abs(d),dt*2.2);
-    if(Math.abs(d)>.002){
-      const before=pos(t).x;t+=Math.sign(d)*step;const dx=pos(t).x-before;
+    const want=hover!==null?hover:scrollT();
+    if(root.contains('jny')&&!root.contains('mapon'))t=want; // while the flying character has him, the walker waits on the node it will be on
+    const d2=want-t,step=Math.min(Math.abs(d2),dt*2.2);
+    if(Math.abs(d2)>.002){
+      const before=pos(t).x;t+=Math.sign(d2)*step;const dx=pos(t).x-before;
       if(!vertical&&Math.abs(dx)>.01)face=dx>0?1:-1;
       ft+=dt;frame=1+(ft*9|0)%4;
     }else frame=0;
@@ -92,5 +104,14 @@
     new IntersectionObserver(([e])=>{live=e.isIntersecting;if(live){last=performance.now();requestAnimationFrame(loop)}}).observe(world);
     measure();t=scrollT();
   }
+  // the preview pushes in as it rises: that is the zoom into the stage. It always shows 1-1 then, the stage that comes next.
+  const pvEl=$('#preview');
+  const push=()=>{
+    if(still||vertical||!pvEl)return;
+    const z=clamp((innerHeight*.85-pvEl.getBoundingClientRect().top)/(innerHeight*.7));
+    pvEl.style.transform=z?`scale(${(1+Math.round(z*6)*.05).toFixed(2)})`:'';
+    if(z>0&&hover===null&&cur!==0)show(0);
+  };
+  let pr=0;addEventListener('scroll',()=>pr||(pr=requestAnimationFrame(()=>{pr=0;push()})),{passive:true});push();
   let w0=innerWidth;new ResizeObserver(()=>{measure()}).observe(world);
 })();
