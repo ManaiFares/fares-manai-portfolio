@@ -5,7 +5,7 @@
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   // pixel dissolve before each section: RANDOM style, medium blocks. [section, colour above, colour below]
-  const tl=document.documentElement.dataset.map==='hc'?'#164349':'#257179'; // the map's own colour, so the bands meet it without a seam
+  const tl='#164349'; // the map's own colour (css .map), so the bands meet it without a seam
   const bands=[['about','#e6dfd2','#153a78',4],['map','#1a1c2c',tl],['screens',tl,'#29366f'],
     ['marks','#29366f','#1a1c2c'],['walls','#1a1c2c','#41a6f6'],['contact','#a89f92','#1a1c2c']].map(([id,from,to,rows])=>{
     const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0,rows};

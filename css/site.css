@@ -251,7 +251,7 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 }
 /* ---- map.css ---- */
 /* WORLD 1 · SELECT STAGE: a pixel world map. Nodes are links; js/map.js walks the character, fills the preview and keeps the explored count. */
-.map{background-color:var(--teal);background-image:radial-gradient(rgba(115,239,247,.1) 25%,transparent 26%);background-size:32px 32px;padding-bottom:90px}
+.map{background-color:#164349;background-image:radial-gradient(rgba(115,239,247,.06) 25%,transparent 26%);background-size:32px 32px;padding-bottom:90px}
 .map .secT{padding:70px 0 22px;display:grid;grid-template-columns:1fr auto;column-gap:24px;align-items:end}
 .map .secT .tag,.map .secT h2,.map .secT>p:not(.prog){grid-column:1}
 .map .secT>p:not(.prog){margin-top:12px}
@@ -348,9 +348,6 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 .map{overflow-x:clip}
 .preview{transform-origin:50% 0}
 
-/* Higher-contrast map, an option and not the default: open the site with ?map=hc.
-   Darker teal lifts the yellow and cyan text from 3.2-4.2:1 to 5-6:1 (4.5 is the AA minimum for small text). */
-html[data-map=hc] .map{background-color:#164349;background-image:radial-gradient(rgba(115,239,247,.06) 25%,transparent 26%)}
 /* ---- street.css ---- */
 /* STAGE 1-3: a Sidi Bou Said street. Without .pin (reduced motion, short screens) it is a static wall of posters. */
 #walls{--door:120px;--gnd:56px;--x:0;overflow:hidden;padding-bottom:var(--gnd);image-rendering:pixelated;
