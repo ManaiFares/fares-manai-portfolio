@@ -2,3 +2,8 @@
 .fly{position:fixed;left:0;top:0;z-index:40;aspect-ratio:36/46;background:url(../game/journey.png) 0 0/1000% 100%;image-rendering:pixelated;pointer-events:none;visibility:hidden;will-change:transform}
 .dialog .face{position:relative}
 .face .mz{position:absolute;left:0;top:0}
+.fly.sm{background-image:url(../game/journey-small.png);background-size:700% 100%}
+.dockbar{position:fixed;left:0;right:0;bottom:0;z-index:39;height:calc(var(--dock,80px) + env(safe-area-inset-bottom));pointer-events:none;transform:translateY(110%);border-top:4px solid var(--ink);
+  background:linear-gradient(#1f5fd0 0 10px,var(--ink) 10px 14px,transparent 14px),repeating-linear-gradient(90deg,#e6dfd2 0 60px,#a89f92 60px 64px)}
+/* one character only: the arcade's cheering fan gives way to the journey sprite */
+html.jny #screens.pin .fan{display:none}

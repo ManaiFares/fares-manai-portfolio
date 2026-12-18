@@ -1,63 +1,99 @@
 // ONE fixed character whose place, size and pose follow scroll between anchors.
-// Now: hero -> About portrait. (Work, street and contact anchors come in later steps.)
+// hero -> About portrait (lands, dialogue types) -> leaves as a small sprite and docks bottom-left for Work.
+// (Street and contact anchors come in later steps; for now he stays docked until the street starts.)
 (()=>{
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return; // static hero + portrait, as before
-  const hero=document.querySelector('.hero .me .pixme'),face=hero&&document.querySelector('#about .face .pixme');
+  const $=s=>document.querySelector(s),hero=$('.hero .me .pixme'),face=hero&&$('#about .face .pixme');
   if(!face)return;
-  const frame={idle:0,crouch:5,air:6,land:7};
-  const fly=document.createElement('span');fly.className='fly';fly.setAttribute('aria-hidden','true');document.body.append(fly);
+  const fly=document.createElement('span');fly.className='fly';fly.setAttribute('aria-hidden','true');const deck=document.createElement('i');deck.className='dockbar';deck.setAttribute('aria-hidden','true');document.body.append(deck,fly);
   const sheet=new Image();sheet.src='game/hero.png';
-  // page position through offsets, so the 24px reveal shift on the dialog does not count
-  const rect=el=>{let x=0,y=0,n=el;for(;n;n=n.offsetParent){x+=n.offsetLeft+(n.offsetParent?n.offsetParent.clientLeft:0);y+=n.offsetTop+(n.offsetParent?n.offsetParent.clientTop:0)}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
-  let A,B,F,S,phone,last=0,dir=1,landed=false,tok=0;
+  // page position through offsets, so the 24px reveal shift on the dialog does not count; a pinned section is measured by its spacer
+  const rect=el=>{el=el.closest('.pin-spacer')||el;let x=0,y=0,n=el;for(;n;n=n.offsetParent){x+=n.offsetLeft+(n.offsetParent?n.offsetParent.clientLeft:0);y+=n.offsetTop+(n.offsetParent?n.offsetParent.clientTop:0)}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
+  const probe=document.createElement('i');probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-bottom) 0 0 env(safe-area-inset-left)';document.body.append(probe);
+  const lerp=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.min(1,Math.max(0,t)),smooth=t=>t*t*(3-2*t);
+  let A,B,F,S,H,E,X,D,phone,last=0,dir=1,phase='',tok=0,fired=false,hopAt=0,moved=0,idleT=0;
   const measure=()=>{
     hero.style.visibility=face.style.visibility='';
-    A=rect(hero);B=rect(face);F=rect(face.parentNode);phone=innerWidth<=820;
-    S=Math.max(200,F.y+F.h/2-innerHeight*.5); // landed when the portrait is mid-screen
-    last=scrollY;render();
+    phone=innerWidth<=820;
+    A=rect(hero);B=rect(face);F=rect(face.parentNode);
+    S=Math.max(200,F.y+F.h/2-innerHeight*.5);       // landed: the portrait is mid-screen
+    H=innerHeight*.12;                                // he stays in the portrait this long (the mosaic sharpens)
+    E=S+H+innerHeight*(phone?.5:.7);                  // docked from here
+    const w=$('#walls'),cs=getComputedStyle(probe),k=phone?2:3;
+    document.documentElement.style.setProperty('--dock',(phone?56:80)+'px'); // pinned sections keep this much clear at the bottom
+    X=w?rect(w).y-innerHeight*.5:Infinity;            // the street takes over from here (next step)
+    D={w:18*k,h:23*k,x:Math.max(12,parseFloat(cs.paddingLeft)+8),by:innerHeight-8-parseFloat(cs.paddingTop)};
+    last=scrollY;phase='';render();
   };
-  const lerp=(a,b,t)=>a+(b-a)*t, show=f=>fly.style.backgroundPositionX=f/9*100+'%';
+  const frame=(small,i)=>{fly.classList.toggle('sm',small);fly.style.backgroundPositionX=i/(small?6:9)*100+'%'};
   // the portrait: a coarse pixel mosaic over the face that sharpens in 3 hard steps, like the work images
   const dissolve=()=>{
     const t=++tok,box=face.parentNode,fr=box.getBoundingClientRect(),pr=face.getBoundingClientRect();
-    const W=Math.round(fr.width),H=Math.round(fr.height),c=document.createElement('canvas');c.className='mz';c.setAttribute('aria-hidden','true');
-    c.style.width=W+'px';c.style.height=H+'px';
+    const W=Math.round(fr.width),Hh=Math.round(fr.height),c=document.createElement('canvas');c.className='mz';c.setAttribute('aria-hidden','true');
+    c.style.width=W+'px';c.style.height=Hh+'px';
     const off=document.createElement('canvas'),step=b=>{
       if(t!==tok)return c.remove();
-      off.width=Math.max(1,Math.round(W/b));off.height=Math.max(1,Math.round(H/b));
+      off.width=Math.max(1,Math.round(W/b));off.height=Math.max(1,Math.round(Hh/b));
       off.getContext('2d').drawImage(sheet,0,0,36,46,(pr.left-fr.left)/b,(pr.top-fr.top)/b,pr.width/b,pr.height/b);
-      c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(off,0,0,W,H);
+      c.width=W;c.height=Hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(off,0,0,W,Hh);
     };
     step(24);box.append(c);face.style.visibility='hidden';
     setTimeout(()=>{step(12);setTimeout(()=>{step(6);setTimeout(()=>{if(t===tok){c.remove();face.style.visibility=''}},100)},100)},100);
   };
+  const place=(x,y,w,flip,clip)=>{
+    fly.style.width=w+'px';fly.style.clipPath=clip||'none';
+    fly.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`+(flip?' scaleX(-1)':'');fly.style.visibility='visible';
+  };
+  // a hop when a stage starts: crouch, up in hard steps, land
+  const hopY=now=>{const t=now-hopAt;if(t<0||t>520)return 0;return t<110||t>420?0:Math.round(Math.sin((t-110)/310*Math.PI)*(phone?22:34)/6)*6};
   function render(){
-    const s=scrollY,p=Math.min(1,Math.max(0,s/S));
-    if(s!==last){dir=s>last?1:-1;last=s}
-    hero.style.visibility=p>0?'hidden':'';
-    if(p>=1){
-      fly.style.visibility='hidden';
-      if(!landed){landed=true;dissolve();dispatchEvent(new Event('journey:land'))}
+    const s=scrollY,now=performance.now();
+    if(s!==last){dir=s>last?1:-1;moved=now;last=s}
+    let ph=s<=0?'hero':s<S?'fly':s<S+H?'hold':s<E?'leave':s<X?'dock':'gone';
+    hero.style.visibility=ph==='hero'?'':'hidden';
+    if(s>=S&&!fired){fired=true;dispatchEvent(new Event('journey:land'))}
+    if(ph!==phase){
+      const arrive=ph==='hold'&&phase==='fly';
+      if(!arrive){tok++;face.parentNode.querySelector('.mz')?.remove()}
+      face.style.visibility=ph==='hold'&&!arrive?'':'hidden';
+      if(arrive)dissolve();
+      phase=ph;
+    }
+    // the ground he walks on slides up while he leaves the portrait; it keeps him off the work itself
+    deck.style.transform=ph==='leave'?`translateY(${Math.round((1-smooth(clamp((s-S-H)/(E-S-H))))*110)}%)`:ph==='dock'?'none':'translateY(110%)';
+    if(ph==='hero'||ph==='hold'||ph==='gone'){fly.style.visibility='hidden';return}
+    if(ph==='fly'){
+      const p=clamp(s/S),e=smooth(p),arc=phone?0:Math.min(120,innerHeight*.14);
+      const k=Math.max(1,Math.round(lerp(A.w,B.w,e)/36)),w=k*36,h=w*46/36;
+      const cx=lerp(A.x+A.w/2,B.x+B.w/2,e),by=lerp(A.y+A.h,B.y+B.h,e)-s-arc*4*p*(1-p);
+      const x=Math.round(Math.min(innerWidth-w,Math.max(0,cx-w/2))),y=Math.round(by-h);
+      // the portrait frame crops him (as it does when he is the avatar): ease that crop in so he never reaches the text beside it
+      const c=clamp((p-.7)/.3),fy=F.y-s,cut=v=>Math.round(Math.max(0,v)*c)+'px';
+      const mid=p>.08&&p<.92,toward=dir>0?B.x<A.x:A.x<B.x;
+      frame(false,p<.08?5:p<.92?(phone?0:6):7);
+      place(x,y,w,mid&&toward,c?`inset(${cut(fy-y)} ${cut(x+w-F.x-F.w)} ${cut(y+h-fy-F.h)} ${cut(F.x-x)})`:'');
       return;
     }
-    if(landed){landed=false;tok++;face.style.visibility='hidden';face.parentNode.querySelector('.mz')?.remove()}
-    face.style.visibility='hidden';
-    if(p===0){fly.style.visibility='hidden';face.style.visibility='hidden';return}
-    const e=p*p*(3-2*p),arc=phone?0:Math.min(120,innerHeight*.14);
-    const k=Math.max(1,Math.round(lerp(A.w,B.w,e)/36)),w=k*36,h=w*46/36; // whole pixels per sprite pixel: stays crisp
-    const cx=lerp(A.x+A.w/2,B.x+B.w/2,e),by=lerp(A.y+A.h,B.y+B.h,e)-s-arc*4*p*(1-p);
-    const x=Math.round(Math.min(innerWidth-w,Math.max(0,cx-w/2))),y=Math.round(by-h);
-    const mid=p>.08&&p<.92,toward=dir>0?B.x<A.x:A.x<B.x;
-    // the portrait frame crops him (as it does when he is the avatar): ease that crop in so he never reaches the text beside it
-    const c=Math.min(1,Math.max(0,(p-.7)/.3)),fy=F.y-s,cut=(v)=>Math.round(Math.max(0,v)*c)+'px';
-    fly.style.clipPath=c?`inset(${cut(fy-y)} ${cut(x+w-F.x-F.w)} ${cut(y+h-fy-F.h)} ${cut(F.x-x)})`:'none';
-    fly.style.width=w+'px';
-    fly.style.transform=`translate3d(${x}px,${y}px,0)`+(mid&&toward?' scaleX(-1)':'');
-    show(p<.08?frame.crouch:p<.92?(phone?frame.idle:frame.air):frame.land);
-    fly.style.visibility='visible';
+    // leaving the portrait for the dock: screen-space blend from the avatar's place
+    const q=ph==='leave'?smooth(clamp((s-S-H)/(E-S-H))):1;
+    const w0=B.w,w=q<1?lerp(w0,D.w,q):D.w,small=w<110,h=w*(small?23/18:46/36);
+    let wr=q<1&&q>.25?(small?Math.max(18,Math.round(w/18)*18):Math.round(w/36)*36):w;
+    const cx=lerp(B.x+B.w/2,D.x+D.w/2,q),by=lerp(B.y+B.h-s,D.by,q)-(ph==='dock'?hopY(now):0);
+    const hh=wr*(small?23/18:46/36),x=Math.round(Math.min(innerWidth-wr,Math.max(0,cx-wr/2))),y=Math.round(by-hh);
+    const c=1-clamp(q/.3),fy=F.y-s,cut=v=>Math.round(Math.max(0,v)*c)+'px';
+    // walking while the page moves (a step per ~28px scrolled), idle when it stops, hop when a stage starts
+    const walking=now-moved<150,hop=ph==='dock'&&now-hopAt<520;
+    const f=hop?(now-hopAt<110||now-hopAt>420?(now-hopAt<110?5:6):3):walking?1+(Math.abs(s/28)|0)%4:0;
+    frame(small,small?f:q<.5?5:0);
+    place(x,y,wr,ph==='dock'&&dir<0,c?`inset(${cut(fy-y)} ${cut(x+wr-F.x-F.w)} ${cut(y+hh-fy-F.h)} ${cut(F.x-x)})`:'');
+    clearTimeout(idleT);if(walking||hop)idleT=setTimeout(()=>requestAnimationFrame(render),hop?30:170);
   }
   let raf=0;const on=()=>raf||(raf=requestAnimationFrame(()=>{raf=0;render()}));
   addEventListener('scroll',on,{passive:true});
+  // stage starts: hop (only while docked)
+  let ready=false;setTimeout(()=>ready=true,1500);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(ready&&e.isIntersecting&&phase==='dock'){hopAt=performance.now();render()}}),{rootMargin:'0px 0px -55% 0px'});
+  ['screens','marks','walls'].forEach(id=>{const el=document.getElementById(id);el&&io.observe(el.closest('.pin-spacer')||el)});
   // fonts, images and pins move things after first paint: measure again whenever the page height changes
   new ResizeObserver(measure).observe(document.body);
   document.documentElement.classList.add('jny');
