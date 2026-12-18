@@ -143,7 +143,7 @@
     b.type='button';b.className='pv-open';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',PROJECTS[key].title+', open the project');
     b.addEventListener('click',e=>{
       opener=b;card=c;byKey=e.detail===0;
-      rich=matchMedia('(min-width:821px) and (prefers-reduced-motion:no-preference)').matches;
+      rich=!isPhone()&&matchMedia('(prefers-reduced-motion:no-preference)').matches;
       dlg.classList.toggle('rich',rich);
       b.blur();window.lenis?.stop();dlg.showModal();load(key);
       if(rich)zoom(true);

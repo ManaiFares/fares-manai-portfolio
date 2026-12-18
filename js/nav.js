@@ -23,5 +23,5 @@
       if(e.shiftKey&&document.activeElement===f){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();f.focus()}}
   });
   // the menu button only exists on phones: leaving that width closes the menu
-  matchMedia('(min-width:821px)').addEventListener('change',e=>{if(e.matches&&!pause.hidden)close(false)});
+  matchMedia(PHONE_Q).addEventListener('change',e=>{if(!e.matches&&!pause.hidden)close(false)});
 })();

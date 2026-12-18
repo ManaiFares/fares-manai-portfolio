@@ -15,7 +15,7 @@
   let A,B,F,S,H,E,Y,Z,R,T,D,P0,P1,spot,phone,last=0,dir=1,phase='',tok=0,fired=false,hopAt=0,moved=0,idleT=0;
   const measure=()=>{
     hero.style.visibility=face.style.visibility='';
-    phone=innerWidth<=820;
+    phone=isPhone();
     A=rect(hero);B=rect(face);F=rect(face.parentNode);
     S=Math.max(innerHeight,F.y+F.h/2-innerHeight*.5); // the jump takes about one screen of scroll at least
     P0={cx:A.x+A.w/2,by:A.y+A.h};P1={cx:B.x+B.w/2,by:B.y+B.h-S}; // jump from the hero spot to where the portrait will be on screen       // landed: the portrait is mid-screen

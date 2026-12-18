@@ -38,4 +38,4 @@
 .stack.rich>.layer{position:relative;clip-path:inset(0 0 calc((1 - var(--f)) * 45%) 0)}
 .stack.rich .layer.on{outline-color:rgb(255 205 117 / var(--u));outline-width:4px}
 .stack.rich.flat .layer{transform:none;outline:0;filter:none;clip-path:none}
-@media (max-width:820px){.case header{padding:10px 12px}.case h2{margin-right:auto}.case nav{order:3;width:100%;margin:0}.case dl{padding:16px 12px}.case .body{padding:0 12px 24px}}
+@media (max-width:820px),(pointer:coarse) and (max-height:480px){.case header{padding:10px 12px}.case h2{margin-right:auto}.case nav{order:3;width:100%;margin:0}.case dl{padding:16px 12px}.case .body{padding:0 12px 24px}}

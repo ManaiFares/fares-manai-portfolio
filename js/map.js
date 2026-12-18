@@ -61,7 +61,7 @@
   let P=[],vertical=false,t=0,face=1,frame=0,ft=0,last=performance.now(),live=false;
   const off=(el)=>{let x=0,y=0;for(;el&&el!==world;el=el.offsetParent){x+=el.offsetLeft;y+=el.offsetTop}return{x,y}};
   const measure=()=>{
-    vertical=matchMedia('(max-width:820px)').matches;
+    vertical=isPhone();
     P=pads.map(p=>{const o=off(p);return{x:o.x+p.offsetWidth/2,top:o.y,mid:o.y+p.offsetHeight/2}});
     const a=P[0],z=P[2];
     trail.classList.toggle('v',vertical);

@@ -26,7 +26,7 @@
   let width=0;
   const build=()=>{
     if(innerWidth===width)return;width=innerWidth;
-    const size=width<=820?24:32;
+    const size=isPhone()?24:32;
     bands.forEach(b=>{
       if(b.pattern)b.el.style.backgroundPosition='0 '+-(document.getElementById('about').offsetHeight%64)+'px'; // same tile phase as the About above
       const cols=Math.ceil(width/size),rows=b.rows||Math.max(8,Math.round(innerHeight*.45/size));
@@ -41,7 +41,7 @@
   build();
   addEventListener('resize',build); // ScrollTrigger refreshes on resize itself
   if(!still)bands.forEach(b=>{
-    const set=s=>{b.p=s.progress;b.draw();if(b.el.contains(go11))go11.style.fontSize=Math.min(innerWidth<=820?24:36,12+Math.floor(b.p*7)*3)+'px'};
+    const set=s=>{b.p=s.progress;b.draw();if(b.el.contains(go11))go11.style.fontSize=Math.min(isPhone()?24:36,12+Math.floor(b.p*7)*3)+'px'};
     ScrollTrigger.create({trigger:b.el,start:'top 90%',end:'bottom 40%',onUpdate:set,onRefresh:set});
   });
 
