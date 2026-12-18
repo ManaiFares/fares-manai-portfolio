@@ -70,6 +70,9 @@
     }
     // the ground he walks on slides up while he leaves the portrait; it keeps him off the work itself
     deck.style.transform=ph==='leave'?`translateY(${Math.round((1-smooth(clamp((s-S-H)/(E-S-H))))*110)}%)`:ph==='dock'?'none':ph==='street'?`translateY(${Math.round(smooth(clamp((s-Y)/(innerHeight*.6)))*110)}%)`:'translateY(110%)';
+    // the world map has its own walker: he steps out while that section is on screen
+    const mp=$('#map').getBoundingClientRect();
+    if(ph==='dock'&&mp.top<innerHeight*.6&&mp.bottom>innerHeight*.4){deck.style.transform='translateY(110%)';fly.style.visibility='hidden';return}
     if(ph==='hero'||ph==='hold'){fly.style.visibility='hidden';return}
     if(ph==='fly'){
       // crouch on the hero ground, then one jump in screen space: rise, apex, fall, land squash. Size shrinks over the whole flight.
