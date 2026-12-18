@@ -10,11 +10,15 @@
     const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0,rows};
     el.className='dz';el.setAttribute('aria-hidden','true');el.style.background=from;el.append(cv);
     document.getElementById(id).before(el);
+    if(id==='map'){const a=getComputedStyle(document.getElementById('about'));el.style.background=a.backgroundColor+' '+a.backgroundImage;el.style.backgroundSize=a.backgroundSize;b.pattern=true} // no dark gap: the About pattern runs on into the band
     b.draw=()=>{const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.fillStyle=to;
       b.at.forEach((t,i)=>{if(t<=b.p)g.fillRect(i%cv.width,i/cv.width|0,1,1)})};
     return b;
   });
   // between stages: a card inside the dissolve band, so it scrolls past and blocks nothing
+  // into STAGE 1-1: a title card in the band that grows in hard steps as the band dissolves
+  const go11=document.createElement('p');go11.className='clear';go11.textContent='STAGE 1-1 ▶ SCREENS & SYSTEMS';go11.style.cssText='font-size:18px;white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 48px)';
+  bands.find(b=>b.el.nextElementSibling.id==='screens').el.append(go11);
   [['marks','1-1'],['walls','1-2']].forEach(([id,n])=>{
     const card=document.createElement('p');card.className='clear';card.textContent='STAGE '+n+' CLEAR';
     document.getElementById(id).previousElementSibling.append(card);
@@ -24,6 +28,7 @@
     if(innerWidth===width)return;width=innerWidth;
     const size=width<=820?24:32;
     bands.forEach(b=>{
+      if(b.pattern)b.el.style.backgroundPosition='0 '+-(document.getElementById('about').offsetHeight%64)+'px'; // same tile phase as the About above
       const cols=Math.ceil(width/size),rows=b.rows||Math.max(8,Math.round(innerHeight*.45/size));
       b.cv.width=cols;b.cv.height=rows;
       b.cv.style.width=cols*size+'px';b.cv.style.height=b.el.style.height=rows*size+'px';
@@ -36,7 +41,7 @@
   build();
   addEventListener('resize',build); // ScrollTrigger refreshes on resize itself
   if(!still)bands.forEach(b=>{
-    const set=s=>{b.p=s.progress;b.draw()};
+    const set=s=>{b.p=s.progress;b.draw();if(b.el.contains(go11))go11.style.fontSize=Math.min(innerWidth<=820?24:36,12+Math.floor(b.p*7)*3)+'px'};
     ScrollTrigger.create({trigger:b.el,start:'top 90%',end:'bottom 40%',onUpdate:set,onRefresh:set});
   });
 

@@ -91,3 +91,7 @@
   .preview{display:none}
 }
 @media (prefers-reduced-motion:reduce){.node{transition:none}}
+
+
+.map{overflow-x:clip}
+.preview{transform-origin:50% 0}
