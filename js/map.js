@@ -32,6 +32,7 @@
     const t=++wait,im=new Image();im.src=src;
     im.decode().catch(()=>{}).then(()=>{
       if(t!==wait)return;
+      if(!im.naturalWidth){pimg.src=src;return} // failed to load: show it plainly, skip the mosaic
       const W=cv.width=Math.round(cv.clientWidth)||640,H=cv.height=Math.round(cv.clientHeight)||360,g=cv.getContext('2d'),off=document.createElement('canvas');
       const fit=(b)=>{ // the image "contain"ed, drawn small then scaled up without smoothing
         off.width=Math.max(1,Math.round(W/b));off.height=Math.max(1,Math.round(H/b));const o=off.getContext('2d');
