@@ -29,6 +29,7 @@
 <script src="js/door.js"></script>
 <script src="js/boot.js"></script>
 
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="hud" id="hud">
   <a class="logo" href="#hero" aria-label="Fares Manai, top"><span class="badge"><img src="fares_pixel_logo.svg" alt="Fares" width="87" height="57"></span></a>
   <nav aria-label="Main"><a href="#about">About</a><a href="#map">Work</a><a href="#contact">Contact</a></nav>
@@ -41,13 +42,14 @@
 </header>
 <div class="pause" id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-t" hidden>
   <div class="pause-in">
-    <h2 id="pause-t">PAUSE</h2>
+    <p id="pause-t" class="pt">PAUSE</p>
     <button class="resume" type="button" data-close>▶ RESUME</button>
     <a href="#about">About</a><a href="#map">Work</a><a href="#contact">Contact</a>
     <a class="hire" href="#contact">HIRE ME</a>
   </div>
 </div>
 
+<main id="main">
 <section class="hero" id="hero">
   <div class="dusk" aria-hidden="true"></div>
   <i class="cloud" style="top:16%;animation-duration:60s;animation-delay:-10s"></i>
@@ -189,6 +191,7 @@
   </div>
   <div class="ground" aria-hidden="true"></div>
 </section>
+</main>
 <footer><span>© 2026 FARES MANAI</span><a href="game.html">▶ PLAY AGAIN</a><a href="#hero">▲ BACK TO TOP</a></footer>
 
 <script src="js/case.js"></script>
