@@ -11,12 +11,13 @@
   const rect=el=>{el=el.closest('.pin-spacer')||el;let x=0,y=0,n=el;for(;n;n=n.offsetParent){x+=n.offsetLeft+(n.offsetParent?n.offsetParent.clientLeft:0);y+=n.offsetTop+(n.offsetParent?n.offsetParent.clientTop:0)}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
   const probe=document.createElement('i');probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-bottom) 0 0 env(safe-area-inset-left)';document.body.append(probe);
   const lerp=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.min(1,Math.max(0,t)),smooth=t=>t*t*(3-2*t);
-  let A,B,F,S,H,E,Y,Z,R,T,D,spot,phone,last=0,dir=1,phase='',tok=0,fired=false,hopAt=0,moved=0,idleT=0;
+  let A,B,F,S,H,E,Y,Z,R,T,D,P0,P1,spot,phone,last=0,dir=1,phase='',tok=0,fired=false,hopAt=0,moved=0,idleT=0;
   const measure=()=>{
     hero.style.visibility=face.style.visibility='';
     phone=innerWidth<=820;
     A=rect(hero);B=rect(face);F=rect(face.parentNode);
-    S=Math.max(200,F.y+F.h/2-innerHeight*.5);       // landed: the portrait is mid-screen
+    S=Math.max(innerHeight,F.y+F.h/2-innerHeight*.5); // the jump takes about one screen of scroll at least
+    P0={cx:A.x+A.w/2,by:A.y+A.h};P1={cx:B.x+B.w/2,by:B.y+B.h-S}; // jump from the hero spot to where the portrait will be on screen       // landed: the portrait is mid-screen
     H=innerHeight*.12;                                // he stays in the portrait this long (the mosaic sharpens)
     E=S+H+innerHeight*(phone?.5:.7);                  // docked from here
     const w=$('#walls'),cs=getComputedStyle(probe),k=phone?2:3;
@@ -31,8 +32,10 @@
     D={w:18*k,h:23*k,x:Math.max(12,parseFloat(cs.paddingLeft)+8),by:innerHeight-8-parseFloat(cs.paddingTop)};
     last=scrollY;phase='';render();
   };
-  const frame=(small,i)=>{fly.classList.toggle('sm',small);fly.style.backgroundPositionX=i/(small?6:9)*100+'%'};
+  const frame=(small,i)=>{fly.classList.toggle('sm',small);fly.style.backgroundPositionX=i/(small?6:10)*100+'%'};
   // the portrait: a coarse pixel mosaic over the face that sharpens in 3 hard steps, like the work images
+  // the portrait is never empty: a dark silhouette while he is away, the avatar once he has landed. Typing starts after the landing dissolve.
+  const ghost=on=>face.classList.toggle('ghost',on),fire=()=>{if(!fired){fired=true;dispatchEvent(new Event('journey:land'))}};
   const dissolve=()=>{
     const t=++tok,box=face.parentNode,fr=box.getBoundingClientRect(),pr=face.getBoundingClientRect();
     const W=Math.round(fr.width),Hh=Math.round(fr.height),c=document.createElement('canvas');c.className='mz';c.setAttribute('aria-hidden','true');
@@ -44,7 +47,7 @@
       c.width=W;c.height=Hh;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(off,0,0,W,Hh);
     };
     step(24);box.append(c);face.style.visibility='hidden';
-    setTimeout(()=>{step(12);setTimeout(()=>{step(6);setTimeout(()=>{if(t===tok){c.remove();face.style.visibility=''}},100)},100)},100);
+    setTimeout(()=>{step(12);setTimeout(()=>{step(6);setTimeout(()=>{if(t===tok){c.remove();face.style.visibility='';ghost(false);fire()}},100)},100)},100);
   };
   const place=(x,y,w,flip,clip)=>{
     fly.style.width=w+'px';fly.style.clipPath=clip||'none';
@@ -57,27 +60,33 @@
     if(s!==last){dir=s>last?1:-1;moved=now;last=s}
     let ph=s<=0?'hero':s<S?'fly':s<S+H?'hold':s<E?'leave':s<Y?'dock':s<Z?'street':s<R?'run':'end';
     hero.style.visibility=ph==='hero'?'':'hidden';
-    if(s>=S&&!fired){fired=true;dispatchEvent(new Event('journey:land'))}
+    document.documentElement.classList.toggle('jgo',ph!=='hero'); // the "scroll to play" hint goes once he jumps
     if(ph!==phase){
       const arrive=ph==='hold'&&phase==='fly';
       if(!arrive){tok++;face.parentNode.querySelector('.mz')?.remove()}
-      face.style.visibility=ph==='hold'&&!arrive?'':'hidden';
-      if(arrive)dissolve();
+      face.style.visibility='';ghost(ph!=='hold'||arrive);
+      if(arrive)dissolve();else if(ph!=='hero'&&ph!=='fly')fire(); // came from below or loaded past the landing: no dissolve, just type
       phase=ph;
     }
     // the ground he walks on slides up while he leaves the portrait; it keeps him off the work itself
     deck.style.transform=ph==='leave'?`translateY(${Math.round((1-smooth(clamp((s-S-H)/(E-S-H))))*110)}%)`:ph==='dock'?'none':ph==='street'?`translateY(${Math.round(smooth(clamp((s-Y)/(innerHeight*.6)))*110)}%)`:'translateY(110%)';
     if(ph==='hero'||ph==='hold'){fly.style.visibility='hidden';return}
     if(ph==='fly'){
-      const p=clamp(s/S),e=smooth(p),arc=phone?0:Math.min(120,innerHeight*.14);
-      const k=Math.max(1,Math.round(lerp(A.w,B.w,e)/36)),w=k*36,h=w*46/36;
-      const cx=lerp(A.x+A.w/2,B.x+B.w/2,e),by=lerp(A.y+A.h,B.y+B.h,e)-s-arc*4*p*(1-p);
-      const x=Math.round(Math.min(innerWidth-w,Math.max(0,cx-w/2))),y=Math.round(by-h);
-      // the portrait frame crops him (as it does when he is the avatar): ease that crop in so he never reaches the text beside it
-      const c=clamp((p-.7)/.3),fy=F.y-s,cut=v=>Math.round(Math.max(0,v)*c)+'px';
-      const mid=p>.08&&p<.92,toward=dir>0?B.x<A.x:A.x<B.x;
-      frame(false,p<.08?5:p<.92?(phone?0:6):7);
-      place(x,y,w,mid&&toward,c?`inset(${cut(fy-y)} ${cut(x+w-F.x-F.w)} ${cut(y+h-fy-F.h)} ${cut(F.x-x)})`:'');
+      // crouch on the hero ground, then one jump in screen space: rise, apex, fall, land squash. Size shrinks over the whole flight.
+      const p=clamp(s/S),p0=.1,arc=phone?innerHeight*.14:Math.min(innerHeight*.28,300);
+      const w=lerp(A.w,B.w,p),h=w*46/36;let cx,by,pose,u=0;
+      if(p<p0){cx=P0.cx;by=P0.by-s;pose=p<.04?0:5}
+      else{
+        u=(p-p0)/(1-p0);
+        cx=lerp(P0.cx,P1.cx,smooth(clamp((u-.4)/.6)));            // straight up first, so he leaves the hero text behind before he travels left
+        by=lerp(P0.by-S*p0,P1.by,smooth(u))-arc*4*u*(1-u);
+        pose=u<.3?6:u<.55?10:u<.88?0:7;
+      }
+      const x=Math.min(innerWidth-w,Math.max(0,cx-w/2)),y=Math.max(60,by-h); // never under the HUD
+      // in the last moment the portrait frame crops him, exactly as it does the avatar
+      const c=clamp((p-.96)/.04),fy=F.y-s,cu=v=>Math.round(Math.max(0,v)*c)+'px';
+      frame(false,pose);
+      place(x,y,Math.round(w),u>.1&&u<.9&&(dir>0?B.x<A.x:A.x<B.x),c?`inset(${cu(fy-y)} ${cu(x+w-F.x-F.w)} ${cu(y+h-fy-F.h)} ${cu(F.x-x)})`:'');
       return;
     }
     if(ph==='street'){
