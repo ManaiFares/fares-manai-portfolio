@@ -19,8 +19,9 @@
   };
   const sprite=(name,k)=>{const rows=SPR[name],cv=document.createElement('canvas');cv.width=rows[0].length;cv.height=rows.length;const g=cv.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));const im=new Image();im.src=cv.toDataURL();im.width=cv.width*k;im.height=cv.height*k;im.alt='';return im};
 
-  gsap.matchMedia().add('(max-width:820px),(pointer:coarse) and (prefers-reduced-motion:no-preference)',()=>{
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches||sec.classList.contains('pin'))return;
+  // phones and touch screens get the LEVEL tags and the +500 as well; the pinned desktop version gets the backdrop only
+  gsap.matchMedia().add({phone:'(max-width:820px),(pointer:coarse)',desk:'(min-width:821px) and (min-height:560px) and (pointer:fine)',ok:'(prefers-reduced-motion:no-preference)'},ctx=>{
+    const {phone,desk,ok}=ctx.conditions;if(!ok||(!phone&&!desk))return;
     const hud=document.getElementById('score'),made=[],sts=[];
     const slam=(el)=>{el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')};
     const pop=()=>{
@@ -29,7 +30,7 @@
       p.style.cssText=`left:${Math.round(r.left)}px;top:${Math.round(r.bottom+6)}px`;
       document.body.append(p);setTimeout(()=>p.remove(),900);
     };
-    cards.forEach((card,i)=>{
+    if(phone)cards.forEach((card,i)=>{
       const m=card.querySelector('.m'),tag=document.createElement('span');
       tag.className='fx-lv';tag.setAttribute('aria-hidden','true');tag.textContent='LEVEL '+(i+1);
       m.append(tag);card.classList.add('fx');made.push(tag);
@@ -40,6 +41,17 @@
     const names=Object.keys(SPR),sprites=[];
     const place=()=>{
       bg.querySelectorAll('.fx-s').forEach(e=>e.remove());sprites.length=0;
+      if(desk){ // scatter over the stage, keeping clear of the title, the monitor, its text and the picker
+        const sr=sec.getBoundingClientRect(),W=sec.clientWidth,H=sec.offsetHeight;let seed=5,n=0;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+        const busy=[sec.querySelector('.secT'),sec.querySelector('.pick'),...sec.querySelectorAll('.card.on .m,.card.on .c,.card.on .more')].filter(Boolean).map(e=>e.getBoundingClientRect()).map(r=>[r.left-sr.left-16,r.top-sr.top-16,r.right-sr.left+16,r.bottom-sr.top+16]);
+        for(let t=0;t<90&&sprites.length<16;t++){
+          const nm=names[n%names.length],k=4+Math.floor(rnd()*3),w=SPR[nm][0].length*k,h=SPR[nm].length*k,x=Math.round(rnd()*(W-w)),y=Math.round(rnd()*(H-h));
+          if(busy.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1])||sprites.some(o=>Math.abs(o.x0-x)<90&&Math.abs(o.y0-y)<90))continue;
+          n++;const e=document.createElement('div');e.className='fx-s';e.dataset.s=(.3+rnd()*.7).toFixed(2);e.x0=x;e.y0=y;
+          e.style.cssText=`left:${x}px;top:${y}px;animation-delay:${(-rnd()*3).toFixed(2)}s`;e.append(sprite(nm,k));bg.append(e);sprites.push(e);
+        }
+        return;
+      }
       const top=sec.getBoundingClientRect().top+scrollY;let seed=11,n=0;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
       const add=(x,y,k,amp,side)=>{const e=document.createElement('div'),nm=names[n++%names.length];
         e.className='fx-s';e.dataset.s=amp;e.style.cssText=`${side?x+':2px':'left:'+x+'%'};top:${Math.round(y)}px;animation-delay:${(-rnd()*3).toFixed(2)}s`;
@@ -53,10 +65,15 @@
       for(let y=160,i=0;y<sec.offsetHeight-120;y+=150+rnd()*100,i++)add(i%2?"right":"left",y,3,.3+rnd()*.7,true);
     };
     place();
-    sts.push(ScrollTrigger.create({trigger:sec,start:'top bottom',end:'bottom top',onRefresh:place,
-      onUpdate:s=>{const d=(s.progress-.5)*sec.offsetHeight;sprites.forEach(e=>e.style.translate=`0 ${Math.round(-d*e.dataset.s*.12/4)*4}px`);sec.style.setProperty('--dots',Math.round(d*-.3/4)*4+'px')}}));
+    sts.push(ScrollTrigger.create({trigger:desk?(sec.closest('.pin-spacer')||sec):sec,start:'top bottom',end:'bottom top',onRefresh:place,
+      onUpdate:s=>{
+        const sp=desk?(sec.closest('.pin-spacer')||sec):sec,d=(s.progress-.5)*sp.offsetHeight;
+        if(desk){const H=sec.offsetHeight+160; // sprites scroll up past the top and come back in at the bottom, out of sight
+          sprites.forEach(e=>e.style.translate=`0 ${((Math.round((e.y0-d*e.dataset.s*.5+80)/4)*4%H)+H)%H-80-e.y0}px`)}
+        else sprites.forEach(e=>e.style.translate=`0 ${Math.round(-d*e.dataset.s*.12/4)*4}px`);
+        sec.style.setProperty('--dots',Math.round(d*-.3/4)*4+'px')}}));
     const h2=sec.querySelector('.secT h2');
-    if(h2)sts.push(ScrollTrigger.create({trigger:h2,start:'top 85%',onEnter:()=>slam(h2),onLeaveBack:()=>h2.classList.remove('hit')}));
+    if(phone&&h2)sts.push(ScrollTrigger.create({trigger:h2,start:'top 85%',onEnter:()=>slam(h2),onLeaveBack:()=>h2.classList.remove('hit')}));
     ScrollTrigger.refresh();
     return()=>{sts.forEach(s=>s.kill());made.forEach(e=>e.remove());sec.style.removeProperty('--dots');cards.forEach(c=>c.classList.remove('fx','hit'));sec.querySelector('.secT h2')?.classList.remove('hit')};
   });
