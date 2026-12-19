@@ -551,7 +551,7 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 @media (max-width:600px){.hud .stats:has(.unlock:not([hidden])) .score{display:none}.hud .unlock{font-size:9px;max-width:9ch}}
 /* ---- about.css ---- */
 /* ABOUT: two columns on desktop (dialog + quest log | stat bars + tools + CV), one column on phones */
-.about{padding:100px 0;background-color:#153a78;background-image:repeating-conic-gradient(from 45deg,#1a468d 0 25%,transparent 0 50%);background-size:64px 64px}
+.about{min-height:calc(100svh / var(--z,1));display:grid;align-content:center;padding:100px 0;background-color:#153a78;background-image:repeating-conic-gradient(from 45deg,#1a468d 0 25%,transparent 0 50%);background-size:64px 64px}
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 .about .col{display:grid;gap:32px;min-width:0}
 .dialog{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:24px}
@@ -567,9 +567,17 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 .tw span::after{content:'\25AE';animation:blink 1s steps(1) infinite;margin-left:4px}
 .quest{padding:24px}
 .quest h3{font-size:12px;color:var(--red);margin-bottom:18px}
-.quest dt{font:10px/1.4 var(--h);color:var(--plum);margin-top:16px}
-.quest dd{font-size:26px;margin-top:6px}
-.quest .todo{color:var(--slate);border:4px dashed var(--grey);padding:8px 12px}
+.tl{position:relative;list-style:none;display:grid;gap:18px;padding-left:34px}
+.tl::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:4px;background:repeating-linear-gradient(var(--ink) 0 8px,transparent 0 12px)}
+.tl li{position:relative}
+.tl li::before{content:'';position:absolute;left:-34px;top:2px;width:20px;height:20px;background:var(--yellow);border:4px solid var(--ink)}
+.tl time{display:block;font:10px/1.4 var(--h);color:var(--ink);margin-bottom:4px}
+.tl p{font-size:26px;line-height:1.1}
+.tl b{font-weight:700}
+.tl .now::before{border:0;width:28px;height:28px;left:-38px;top:-3px;background:var(--orange);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)}
+.tl .now{display:grid;grid-template-columns:1fr 48px;column-gap:12px;align-items:end}
+.tl .now time,.tl .now p{grid-column:1}
+.tl .now .pixme{grid-column:2;grid-row:1/3;width:44px}
 .stats-row{display:grid;gap:16px}
 .stat{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center;background:var(--ink);color:var(--white);padding:16px 18px;border:4px solid var(--white)}
 .stat b{font:11px/1.4 var(--h);color:var(--yellow);font-weight:400}
@@ -582,9 +590,13 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 .inv{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0;list-style:none}
 .inv li{position:relative;display:grid;justify-items:center;align-content:center;gap:10px;min-height:132px;padding:12px 6px;background:var(--ink);border:4px solid var(--white);color:var(--yellow);font:10px/1.4 var(--h);text-align:center;cursor:default}
 .inv svg{width:64px;height:64px}
-.inv .use{position:absolute;left:50%;bottom:calc(100% + 12px);width:max-content;max-width:210px;padding:8px 10px;background:var(--white);color:var(--ink);border:4px solid var(--ink);font:22px/1 var(--b);opacity:0;pointer-events:none;transform:translateX(-50%)}
-.inv li:hover .use,.inv li:focus-visible .use{opacity:1;z-index:2}
-.cv{text-align:center}
+.inv .use{position:absolute;left:50%;top:calc(100% + 12px);width:max-content;max-width:210px;padding:8px 10px;background:var(--white);color:var(--ink);border:4px solid var(--ink);font:22px/1 var(--b);opacity:0;pointer-events:none;transform:translateX(-50%)}
+.inv li:first-child .use{left:0;transform:none}
+.inv li:last-child .use{left:auto;right:0;transform:none}
+.inv li:hover,.inv li:focus-visible{z-index:3}
+.inv li:hover .use,.inv li:focus-visible .use{opacity:1}
+.cv{text-align:center;margin-top:56px}
+.cv small{display:block;margin-top:10px;font-size:20px;color:var(--grey)}
 .cv .btn{min-height:44px;padding:16px 22px}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
 @keyframes hop{50%{transform:translateY(-12px)}}
@@ -601,6 +613,7 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
   .dialog{grid-template-columns:1fr}.dialog .face{max-width:160px}
   .inv{grid-template-columns:repeat(2,1fr)}
   .inv li{min-height:44px}
+  .cv{margin-top:0}
   .inv .use{position:static;transform:none;width:auto;max-width:none;opacity:1;background:none;border:0;padding:0;color:var(--grey);font-size:20px}
 }
 /* ---- journey.css ---- */
