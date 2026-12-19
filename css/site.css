@@ -551,7 +551,7 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 @media (max-width:600px){.hud .stats:has(.unlock:not([hidden])) .score{display:none}.hud .unlock{font-size:9px;max-width:9ch}}
 /* ---- about.css ---- */
 /* ABOUT: two columns on desktop (dialog + quest log | stat bars + tools + CV), one column on phones */
-.about{min-height:calc(100svh / var(--z,1));display:grid;align-content:center;padding:100px 0;background-color:#153a78;background-image:repeating-conic-gradient(from 45deg,#1a468d 0 25%,transparent 0 50%);background-size:64px 64px}
+.about{padding:110px 0 64px;background-color:#153a78;background-image:repeating-conic-gradient(from 45deg,#1a468d 0 25%,transparent 0 50%);background-size:64px 64px}
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 .about .col{display:grid;gap:32px;min-width:0}
 .dialog{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:24px}
