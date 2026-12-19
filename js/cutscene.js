@@ -102,7 +102,8 @@
   // ---- state: idx is the scene (7 = the closing screen), t the seconds into it
   let idx=0,t=0,started=!anim,userPaused=false,inView=false,ended=false,raf=0,last=0;
   const $=s=>sec.querySelector(s),btn={};
-  const running=()=>anim&&started&&!userPaused&&inView&&!document.hidden&&!ended;
+  let quiz=false;
+  const running=()=>anim&&started&&!userPaused&&!quiz&&inView&&!document.hidden&&!ended;
   function render(){
     const s=scenes[idx],x=anim?clamp(t/s.dur):1,p=!anim?1:idx?clamp(t/DT):clamp(.4+.6*t/DT); // the first scene opens already part-dissolved, so the stage is never an empty box
     if(cur!==idx){
@@ -156,7 +157,7 @@
   $('.cut-start button').onclick=start;
   btn.snd.setAttribute('aria-pressed',snd.on);btn.snd.dataset.ic=snd.on?'on':'off'; // the remembered state; the audio context itself waits for a tap
   addEventListener('keydown',e=>{
-    if(!inView||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+    if(quiz||!inView||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
     const onCtl=/^(BUTTON|A)$/.test(e.target.tagName);
     if(e.key==='Escape'){$('.skip').click()}
     else if(e.key==='ArrowRight'&&started&&idx<7)go(idx+1);
@@ -165,6 +166,12 @@
     else return;
     if(e.key!==' '&&e.key!=='Escape')e.preventDefault();
   });
+  // the quiz (js/quiz.js) borrows the scenes as backdrops: the story clock stops and the captions hide
+  window.cutQuiz={
+    enter(i){quiz=true;sec.classList.add('quiz');started=true;$('.cut-start').hidden=true;userPaused=true;go(i)},
+    show(i){go(i)},
+    exit(i){quiz=false;sec.classList.remove('quiz');userPaused=false;go(i);ended=false;sync()}
+  };
   document.addEventListener('visibilitychange',sync);
   new IntersectionObserver(e=>{inView=e[0].intersectionRatio>=.35;sync()},{threshold:[0,.35,1]}).observe(sec);
   // the docked character and his ground sit out the stage
