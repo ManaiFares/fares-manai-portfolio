@@ -5,9 +5,12 @@
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   // pixel dissolve before each section: RANDOM style, medium blocks. [section, colour above, colour below]
+  const touchy=matchMedia('(max-width:820px),(pointer:coarse)').matches;
   const tl='#164349'; // the map's own colour (css .map), so the bands meet it without a seam
   const bands=[['about','#e6dfd2','#153a78',4],['cutscene','#153a78','#1a1c2c'],['map','#1a1c2c',tl],['screens',tl,'#29366f'],
-    ['marks','#29366f','#1a1c2c'],['walls','#1a1c2c','#41a6f6'],['contact','#a89f92','#1a1c2c']].map(([id,from,to,rows])=>{
+    ['marks','#29366f','#1a1c2c'],['walls','#1a1c2c','#41a6f6'],['contact','#a89f92','#1a1c2c']]
+    .filter(([id])=>!(touchy&&['about','cutscene','map','screens'].includes(id))) // phones: plain section edges up to STAGE 1-1
+    .map(([id,from,to,rows])=>{
     const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0,rows};
     el.className='dz';el.setAttribute('aria-hidden','true');el.style.background=from;el.append(cv);
     document.getElementById(id).before(el);
@@ -19,7 +22,7 @@
   // between stages: a card inside the dissolve band, so it scrolls past and blocks nothing
   // into STAGE 1-1: a title card in the band that grows in hard steps as the band dissolves
   const go11=document.createElement('p');go11.className='clear';go11.textContent='STAGE 1-1 ▶ SCREENS & SYSTEMS';go11.style.cssText='font-size:18px;white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 48px)';
-  bands.find(b=>b.el.nextElementSibling.id==='screens').el.append(go11);
+  bands.find(b=>b.el.nextElementSibling.id==='screens')?.el.append(go11);
   [['marks','1-1'],['walls','1-2']].forEach(([id,n])=>{
     const card=document.createElement('p');card.className='clear';card.textContent='STAGE '+n+' CLEAR';
     document.getElementById(id).previousElementSibling.append(card);

@@ -33,7 +33,12 @@
     });
 
     // each group is dealt from a stack in its middle
-    sec.querySelectorAll('.mgrid').forEach(grid=>{
+    const deck=matchMedia('(max-width:820px)').matches;
+    // phones: the card underneath shrinks and darkens as the next one slides over it
+    if(deck)sec.querySelectorAll('.mgrid').forEach(grid=>[...grid.children].forEach((c,i,l)=>{
+      if(i<l.length-1)gsap.to(c,{scale:.9,ease:'none',scrollTrigger:{trigger:l[i+1],start:'top 90%',end:'top 20%',scrub:true,onUpdate:t=>c.classList.toggle('under',t.progress>.5)}});
+    }));
+    if(!deck)sec.querySelectorAll('.mgrid').forEach(grid=>{
       const list=[...grid.children],mid=el=>[el.offsetLeft+el.offsetWidth/2,el.offsetTop+el.offsetHeight/2];
       gsap.from(list,{
         x:(i,el)=>mid(list[list.length>>1])[0]-mid(el)[0],
