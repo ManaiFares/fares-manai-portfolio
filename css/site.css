@@ -843,3 +843,4 @@ html.cuton .fly,html.cuton .dockbar{visibility:hidden!important}
 .cut.live.done .sc.fin [data-quiz]{animation:qpop .5s steps(5) both}
 @keyframes qpop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.cut.live.done .sc.fin [data-quiz]{animation:none}}
+.sc.fin [data-quiz]{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:44px;margin:12px auto 0;padding:14px 18px;pointer-events:auto}
