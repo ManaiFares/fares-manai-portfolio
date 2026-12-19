@@ -44,6 +44,14 @@
         ['lvl3','Level 3',900,'Level 3 goes sand-coloured.','MULTI ME level 3, a sand-coloured top-down map'],
       ],
       pages:[['Characters','characters',1400,1684],['Poster','poster',750,1000],['Logo','logo',1600,934]]},
+    stratlab:{title:'STRATLAB X',dir:'case-stratlab',w:1280,
+      info:{Role:'Game developer',Goal:'A financial trading game made for a client. You pick a strategy, such as Pairs Trading or Moving Average.'},
+      layers:[
+        ['key','Title art',720,'STRATLAB X over a night city, with a trader on a rooftop.','STRATLAB X title art: a trader on a rooftop above a night city'],
+        ['title','Start screen',725,'Start Game, About and Quit.','STRATLAB X start screen'],
+        ['welcome','Welcome',725,'Pierre Chartier, the head of trading, greets you.','STRATLAB X welcome dialogue with Pierre Chartier in a trading room'],
+        ['strategy','Strategy',725,'Pick Pairs Trading or Moving Average. Every second counts.','STRATLAB X strategy choice: Pairs Trading and Moving Average'],
+      ]},
   };
   const img=(src,w,h,alt,cls='',extra='')=>`<img class="${cls}" ${extra} src="work/${src}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy">`;
   const stack=p=>{
