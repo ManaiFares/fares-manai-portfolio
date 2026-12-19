@@ -567,10 +567,17 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 .tw span::after{content:'\25AE';animation:blink 1s steps(1) infinite;margin-left:4px}
 .quest{padding:24px}
 .quest h3{font-size:12px;color:var(--red);margin-bottom:18px}
-.quest dt{font:10px/1.4 var(--h);color:var(--plum);margin-top:16px}
-.quest dd{font-size:26px;line-height:1.1;margin-top:6px}
-.quest dd b{font-weight:400;color:var(--plum)}
-.quest dd br{display:block;content:'';margin-top:8px}
+.tl{position:relative;list-style:none;display:grid;gap:18px;padding-left:34px}
+.tl::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:4px;background:repeating-linear-gradient(var(--ink) 0 8px,transparent 0 12px)}
+.tl li{position:relative}
+.tl li::before{content:'';position:absolute;left:-34px;top:2px;width:20px;height:20px;background:var(--yellow);border:4px solid var(--ink)}
+.tl time{display:block;font:10px/1.4 var(--h);color:var(--ink);margin-bottom:4px}
+.tl p{font-size:26px;line-height:1.1}
+.tl b{font-weight:700}
+.tl .now::before{border:0;width:28px;height:28px;left:-38px;top:-3px;background:var(--orange);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)}
+.tl .now{display:grid;grid-template-columns:1fr 48px;column-gap:12px;align-items:end}
+.tl .now time,.tl .now p{grid-column:1}
+.tl .now .pixme{grid-column:2;grid-row:1/3;width:44px}
 .stats-row{display:grid;gap:16px}
 .stat{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:center;background:var(--ink);color:var(--white);padding:16px 18px;border:4px solid var(--white)}
 .stat b{font:11px/1.4 var(--h);color:var(--yellow);font-weight:400}
@@ -588,7 +595,8 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
 .inv li:last-child .use{left:auto;right:0;transform:none}
 .inv li:hover,.inv li:focus-visible{z-index:3}
 .inv li:hover .use,.inv li:focus-visible .use{opacity:1}
-.cv{text-align:center}
+.cv{text-align:center;margin-top:56px}
+.cv small{display:block;margin-top:10px;font-size:20px;color:var(--grey)}
 .cv .btn{min-height:44px;padding:16px 22px}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
 @keyframes hop{50%{transform:translateY(-12px)}}
@@ -605,6 +613,7 @@ html:has(.pv[open]){overflow:hidden;scrollbar-gutter:stable}
   .dialog{grid-template-columns:1fr}.dialog .face{max-width:160px}
   .inv{grid-template-columns:repeat(2,1fr)}
   .inv li{min-height:44px}
+  .cv{margin-top:0}
   .inv .use{position:static;transform:none;width:auto;max-width:none;opacity:1;background:none;border:0;padding:0;color:var(--grey);font-size:20px}
 }
 /* ---- journey.css ---- */
