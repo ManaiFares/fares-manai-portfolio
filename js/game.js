@@ -6,6 +6,8 @@ const pots = [200, 500, 960].map(x => [x, G - 18, 14]);
 const springs = [430, 1080]; // striped cushions: land on one to fly
 const foes = [[560, 620], [880, 940]]; // walking cats: [from, to]
 const foeX = ([a, b], t) => { const d = b - a, p = (t * 30) % (2 * d); return a + (p < d ? p : 2 * d - p); };
+// each coin is one thing I do, from the portfolio's own stages and tools
+const LABELS = ['UI/UX', 'FIGMA', 'LOGOS', 'MASCOTS', 'POSTERS', 'PIXEL ART', 'ASEPRITE', 'GAMES'];
 const coins = [[276, 98], [392, 100], [454, 30], [642, 100], [892, 68], [1094, 40], [1268, 100], [1378, 96]];
 const newGame = () => ({ x: 30, y: G, vx: 0, vy: 0, ground: true, got: new Set(), squashed: new Set(), safe: 30, done: false, t: 0 });
 
@@ -238,7 +240,7 @@ if (typeof document !== 'undefined') (() => {
     });
     coins.forEach(([x, y], i) => { if (!s.got.has(i)) coin(x, y + Math.round(Math.sin(time * 4 + i)), Math.max(.2, Math.abs(Math.cos(time * 3 + i)))); });
     door(END - 4, 116);
-    pops.forEach(p => text('+1', p.x - 6, p.y - (time - p.t) * 30));
+    pops.forEach(p => text(LABELS[p.i], Math.round(p.x - g.measureText(LABELS[p.i]).width / 2), p.y - 12 - (time - p.t) * 18));
     const f = s.done ? 5 : !s.ground ? 4 : s.vx ? 1 + (time * 10 | 0) % 3 : 0;
     if (s.vx) face = Math.sign(s.vx);
     g.translate(Math.round(s.x), Math.round(s.y) - 45); g.scale(face, 1);
@@ -249,7 +251,7 @@ if (typeof document !== 'undefined') (() => {
   }
 
   // finish: the camera closes in on the hero, confetti falls and the bubble types itself
-  const say = 'You made it! Great run. Now come see what I actually do all day.';
+  const say = "You made it! I'm Fares Manai, 21, a UI/UX and graphic designer from Tunis. I design screens, logos and posters, and I make games. Come see the work.";
   let doneAt = null;
   function finish(cam, time) {
     const t = time - doneAt, p = Math.min(t / .8, 1), e = p * p * (3 - 2 * p);
@@ -277,10 +279,10 @@ if (typeof document !== 'undefined') (() => {
     if (playing) {
       const before = new Set(s.got);
       step(s, keys, dt);
-      s.got.forEach(i => { if (!before.has(i)) pops.push({ x: coins[i][0], y: coins[i][1], t: time }); });
-      if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size}/${coins.length} coins collected`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
+      s.got.forEach(i => { if (!before.has(i)) pops.push({ i, x: coins[i][0], y: coins[i][1], t: time }); });
+      if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size === coins.length ? 'ALL ' : ''}${s.got.size}/${coins.length} SKILLS: ${[...s.got].sort((a, b) => a - b).map(i => LABELS[i]).join(' · ') || 'none yet, try again!'}`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
     }
-    while (pops.length && time - pops[0].t > .6) pops.shift();
+    while (pops.length && time - pops[0].t > 1.2) pops.shift();
     const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));
     size();
     // portrait cover box: keep the hero on screen and as much road ahead as fits
