@@ -34,6 +34,24 @@
         ['users','Users',876,'Add admins, coaches and employees, with statistics.','Aldawry user management screen'],
         ['coach','Coach',876,'A task board with quick access to matches and players.','Aldawry coach screen'],
       ]},
+    multime:{title:'MULTI ME',dir:'case-multime',w:1600,
+      info:{Role:'Pixel art and UI',Tools:'Aseprite',Goal:'A 2D pixel-art game: logo, characters, three levels, menus and a poster.'},
+      layers:[
+        ['key','Key art',900,'The logo over a planet and a moon, with the hero sitting on the moon.','MULTI ME key art: the logo over a planet and a moon'],
+        ['menu','Main menu',898,'Play, Settings, Help and Quit over the same space scene.','MULTI ME main menu'],
+        ['lvl1','Level 1',900,'A top-down level with a score, a timer and hearts.','MULTI ME level 1, a pale top-down map'],
+        ['lvl2','Level 2',900,'Level 2 turns the palette to lava orange.','MULTI ME level 2, an orange top-down map'],
+        ['lvl3','Level 3',900,'Level 3 goes sand-coloured.','MULTI ME level 3, a sand-coloured top-down map'],
+      ],
+      pages:[['Characters','characters',1400,1684],['Poster','poster',750,1000],['Logo','logo',1600,934]]},
+    stratlab:{title:'STRATLAB X',dir:'case-stratlab',w:1280,
+      info:{Role:'Game developer',Goal:'A financial trading game made for a client. You pick a strategy, such as Pairs Trading or Moving Average.'},
+      layers:[
+        ['key','Title art',720,'STRATLAB X over a night city, with a trader on a rooftop.','STRATLAB X title art: a trader on a rooftop above a night city'],
+        ['title','Start screen',725,'Start Game, About and Quit.','STRATLAB X start screen'],
+        ['welcome','Welcome',725,'Pierre Chartier, the head of trading, greets you.','STRATLAB X welcome dialogue with Pierre Chartier in a trading room'],
+        ['strategy','Strategy',725,'Pick Pairs Trading or Moving Average. Every second counts.','STRATLAB X strategy choice: Pairs Trading and Moving Average'],
+      ]},
   };
   const img=(src,w,h,alt,cls='',extra='')=>`<img class="${cls}" ${extra} src="work/${src}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy">`;
   const stack=p=>{
@@ -138,7 +156,7 @@
     load(keys[(keys.findIndex(k=>PROJECTS[k]===project)+1)%keys.length]);
   });
 
-  cards.forEach(c=>{
+  cards.filter(c=>PROJECTS[c.dataset.case]).forEach(c=>{ // a card without a project (an old cached script) must not stop the others
     const key=c.dataset.case,b=document.createElement('button');
     b.type='button';b.className='pv-open';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',PROJECTS[key].title+', open the project');
     b.addEventListener('click',e=>{
