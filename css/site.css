@@ -780,9 +780,8 @@ html.cuton .fly,html.cuton .dockbar{visibility:hidden!important}
 
 /* ---- phone-fx.css ---- */
 /* STAGE 1-1 on touch: drifting pixel backdrop, LEVEL tag, +500 (js/phone-fx.js) */
-#screens{position:relative;overflow:hidden}
-#screens>*:not(.fx-bg){position:relative;z-index:1}
-.fx-bg{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;background:radial-gradient(#3b5dc9 2px,transparent 2.5px) 0 var(--dots,0px)/32px 32px,radial-gradient(#5d7be0 2px,transparent 2.5px) 16px calc(16px + var(--dots,0px)*1.6)/64px 64px}
+#screens{position:relative;isolation:isolate}
+.fx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(#3b5dc9 2px,transparent 2.5px) 0 var(--dots,0px)/32px 32px,radial-gradient(#5d7be0 2px,transparent 2.5px) 16px calc(16px + var(--dots,0px)*1.6)/64px 64px}
 .fx-s{position:absolute;opacity:.85}
 .fx-s img{display:block;image-rendering:pixelated;animation:bobfx 1.6s steps(4) infinite;animation-delay:inherit}
 @keyframes bobfx{50%{translate:0 -8px}}
