@@ -156,7 +156,7 @@
     load(keys[(keys.findIndex(k=>PROJECTS[k]===project)+1)%keys.length]);
   });
 
-  cards.forEach(c=>{
+  cards.filter(c=>PROJECTS[c.dataset.case]).forEach(c=>{ // a card without a project (an old cached script) must not stop the others
     const key=c.dataset.case,b=document.createElement('button');
     b.type='button';b.className='pv-open';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',PROJECTS[key].title+', open the project');
     b.addEventListener('click',e=>{
