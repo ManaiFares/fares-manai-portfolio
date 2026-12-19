@@ -777,3 +777,16 @@ html.cuton .fly,html.cuton .dockbar{visibility:hidden!important}
   .cut.live .bub::before,.cut.live .bub::after{display:none}
   .cut-ctl{flex-wrap:nowrap;width:100%;margin:0}
 }
+
+/* ---- phone-fx.css ---- */
+/* STAGE 1-1 on touch: card boot dissolve, LEVEL tag, +500 (js/phone-fx.js) */
+.deck .card.fx .m{position:relative}
+.fx-dis{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:2}
+.fx-lv{position:absolute;left:0;top:0;z-index:3;padding:8px 10px;background:var(--yellow);color:var(--ink);font:10px/1 var(--h);box-shadow:4px 4px 0 var(--ink);pointer-events:none;transform-origin:0 0;opacity:0}
+.fx-lv.hit{opacity:1;animation:slam .4s steps(5) both}
+#screens .secT h2.hit{animation:shake .4s steps(6)}
+.fx-pop{position:fixed;z-index:60;font:12px/1 var(--h);color:var(--lime);text-shadow:2px 2px 0 var(--ink);pointer-events:none;animation:pop .9s steps(9) forwards}
+@keyframes slam{0%{transform:scale(3.2);opacity:0}40%{transform:scale(.9);opacity:1}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-6px 3px}40%{translate:6px -3px}60%{translate:-4px 2px}80%{translate:3px -1px}}
+@keyframes pop{from{translate:0 0;opacity:1}to{translate:0 -36px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.fx-lv{opacity:1;animation:none}}
