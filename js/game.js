@@ -1,14 +1,19 @@
 // opening platform level: physics first (testable in node), drawing below
 const G = 150, END = 1500;
-const gaps = [];
-const ledges = [];
+const gaps = [[450, 482], [950, 984]];
+const ledges = [[500, 118, 52], [880, 112, 48], [1300, 116, 56]];
 const pots = [];
-const springs = [];
-const foes = [];
+const springs = [1082];
+const foes = [[560, 700], [1240, 1340]]; // walking cats: [from, to]
 const foeX = ([a, b], t) => { const d = b - a, p = (t * 30) % (2 * d); return a + (p < d ? p : 2 * d - p); };
 // the street: three buildings, one per stage of the portfolio; step into a door and press jump to go in
-const coins = [];
-const SHOPS = [[330, 'SCREENS', 'screens', '#1f5fd0'], [760, 'MARKS', 'marks', '#e0913a'], [1190, 'POSTERS', 'walls', '#c0392b']];
+// each coin is one thing I do, from the portfolio's own stages and tools
+const LABELS = ['UI/UX', 'FIGMA', 'LOGOS', 'MASCOTS', 'POSTERS', 'PIXEL ART', 'ASEPRITE', 'GAMES'];
+const coins = [[210, 110], [420, 100], [525, 90], [640, 108], [900, 86], [1010, 96], [1094, 40], [1380, 96]];
+const SHOPS = [
+  [330, 'SCREENS', 'screens', '#1f5fd0', 'STAGE 1-1', 'Screens & Systems', 'UI/UX and web, designed end to end in Figma.', [['work/ui-vos-hero.webp', 'VOS'], ['work/ui-cultivate-banner.webp', 'Cultivate'], ['work/ui-aldawry-laptop.webp', 'Aldawry'], ['work/case-multime/key.webp', 'MULTI ME'], ['work/case-stratlab/key.webp', 'STRATLAB X']]],
+  [760, 'MARKS', 'marks', '#e0913a', 'STAGE 1-2', 'Marks & Mascots', 'Logos and identities drawn from a single line.', [['work/thumb-mark-ostedh.webp', 'El Ostedh'], ['work/logo-gogym.webp', 'GoGym'], ['work/logo-hajji.webp', 'HajjiTex']]],
+  [1190, 'POSTERS', 'walls', '#c0392b', 'STAGE 1-3', 'Walls & Posters', 'Print and campaigns loud enough to stop a scroll.', [['work/poster-bats.webp', 'Bats Fight'], ['work/poster-kencarson.webp', 'Ken Carson'], ['work/poster-carti.webp', 'Carti']]]];
 const newGame = () => ({ x: 30, y: G, vx: 0, vy: 0, ground: true, got: new Set(), squashed: new Set(), safe: 30, done: false, t: 0 });
 
 function step(s, k, dt) {
@@ -70,6 +75,7 @@ if (typeof document !== 'undefined') (() => {
   const digits = (str, x, y) => [...str].forEach((ch, n) => [...GLYPH[ch]].forEach((bit, i) => { if (bit === '#') rect(x + n * 12 + i % 5 * 2, y + (i / 5 | 0) * 2, 2, 2, '#f4f4f4'); }));
   const hero = new Image(); hero.src = 'game/hero.png';
   const keys = {}, pops = [];
+  const seen = new Set();
   let tap = false; // a jump press, kept until the next frame so a quick tap still counts
   let s = newGame(), playing = false, onTitle = true, introAt = null, last = 0, face = 1;
 
@@ -248,13 +254,17 @@ if (typeof document !== 'undefined') (() => {
       if (s.squashed.has(i)) { rect(x - 10, G - 3, 20, 3, '#3a3a4a'); return; }
       cat(x, foeX(f, s.t + .05) > x ? 1 : -1, time, i % 2 ? '#e0913a' : '#3a3a4a');
     });
+    coins.forEach(([x, y], i) => { if (!s.got.has(i)) coin(x, y + Math.round(Math.sin(time * 4 + i)), Math.max(.2, Math.abs(Math.cos(time * 3 + i)))); });
     door(END - 4, 116);
+    pops.forEach(p => text(LABELS[p.i], Math.round(p.x - g.measureText(LABELS[p.i]).width / 2), p.y - 12 - (time - p.t) * 18));
     const f = s.done ? 5 : !s.ground ? 4 : s.vx ? 1 + (time * 10 | 0) % 3 : 0;
     if (s.vx) face = Math.sign(s.vx);
     g.translate(Math.round(s.x), Math.round(s.y) - 45); g.scale(face, 1);
     if (showHero) g.drawImage(hero, f * 36, 0, 36, 46, -15, 0, 36, 46);
     g.restore();
-    text('\u25B2 ENTER', crop + 8, 14 - top);
+    if (!phone.matches) { coin(crop + 14, 14, 1); text(`x ${s.got.size}/${coins.length}`, crop + 28, 18); text(`SHOPS ${seen.size}/${SHOPS.length}`, crop + 84, 18); return; }
+    box(crop + 4, 4 - top, 62, 22, '#1a1c2c', '#f4f4f4'); coin(crop + 16, 15 - top, 1); digits(`${s.got.size}/${coins.length}`, crop + 29, 8 - top);
+    text(`SHOPS ${seen.size}/${SHOPS.length}`, crop + 72, 18 - top);
   }
 
   // finish: the camera closes in on the hero, confetti falls and the bubble types itself
@@ -280,6 +290,18 @@ if (typeof document !== 'undefined') (() => {
     if ($('end').hidden) { $('end').hidden = false; $('enter').focus(); }
   }
 
+  // a building opens a panel inside the game; the street waits behind it
+  const pad = document.querySelector('.pad');
+  function openShop([, , id, , lv, title, blurb, imgs]) {
+    playing = false; Object.keys(keys).forEach(k => keys[k] = false); tap = false; seen.add(id); pad.hidden = true;
+    $('shopLv').textContent = lv; $('shopT').textContent = title; $('shopP').textContent = blurb; $('shopGo').href = 'index.html#' + id;
+    $('shopG').replaceChildren(...imgs.map(([src, cap]) => { const f = document.createElement('figure'), i = new Image(), c = document.createElement('figcaption'); i.src = src; i.alt = cap; c.textContent = cap; f.append(i, c); return f; }));
+    $('shop').hidden = false; $('shopX').focus();
+  }
+  function closeShop() { if ($('shop').hidden) return; $('shop').hidden = true; pad.hidden = false; playing = true; }
+  $('shopX').onclick = closeShop;
+  addEventListener('keydown', e => { if (e.code === 'Escape') closeShop(); });
+
   function loop(now) {
     const dt = Math.min((now - last) / 1000 || 0, 1 / 30); last = now;
     const time = now / 1000;
@@ -287,9 +309,9 @@ if (typeof document !== 'undefined') (() => {
       const before = new Set(s.got);
       step(s, keys, dt);
       s.got.forEach(i => { if (!before.has(i)) pops.push({ i, x: coins[i][0], y: coins[i][1], t: time }); });
-      if (s.done) { playing = false; doneAt = time; $('score').textContent = ''; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
+      if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size === coins.length ? 'ALL ' : ''}${s.got.size}/${coins.length} SKILLS: ${[...s.got].sort((a, b) => a - b).map(i => LABELS[i]).join(' · ') || 'none yet, try again!'}`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
     }
-    if (playing && (keys.jump || tap)) { const d = SHOPS.find(([x]) => Math.abs(s.x - x - 22) < 18); if (d) { playing = false; closeDoor(new URL('index.html#' + d[2], location.href).href); } }
+    if (playing && (keys.jump || tap)) { const d = SHOPS.find(([x]) => Math.abs(s.x - x - 22) < 18); if (d) openShop(d); }
     tap = false;
     while (pops.length && time - pops[0].t > 1.2) pops.shift();
     const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));

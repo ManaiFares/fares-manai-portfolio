@@ -24,6 +24,13 @@ button,a.btn{font:12px PS,monospace;background:#ffcd75;color:#1a1c2c;border:4px 
 #end>*{max-width:min(46vw,520px)}
 .bubble{background:#f4f4f4;color:#14151f;border:4px solid #14151f;box-shadow:0 8px 0 rgba(20,21,31,.5);padding:20px;font-size:clamp(11px,1.6vw,20px);line-height:2;text-align:left}
 #untyped{color:transparent}
+#shop{z-index:5;background:rgba(26,28,44,.85)}
+.panel{background:#1a1c2c;border:6px solid #f4f4f4;box-shadow:0 8px 0 #14151f;padding:clamp(12px,2vw,24px);width:min(92vw,820px);max-height:92%;overflow:auto;touch-action:pan-y;text-align:left;display:flex;flex-direction:column;gap:12px}
+.panel #shopLv{color:#73eff7;font-size:10px}.panel h2{color:#ffcd75;font-size:clamp(14px,2.4vw,24px)}.panel #shopP{font-size:clamp(10px,1.5vw,14px)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.shots img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:4px solid #f4f4f4;background:#14151f}
+.shots figcaption{font-size:10px;color:#ffcd75;margin-top:4px}
+.panel .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 #score{color:#ffcd75;text-shadow:2px 2px 0 #14151f}
 #enter.big{font-size:clamp(14px,2vw,28px);padding:clamp(16px,2vw,26px) clamp(20px,3vw,40px);border-width:6px;box-shadow:0 8px 0 #14151f;animation:nudge 1s steps(2) infinite}
 #enter.big:active{transform:translateY(6px);box-shadow:0 2px 0 #14151f}
@@ -57,11 +64,12 @@ body:has(#start:not([hidden])) canvas{top:0;height:calc(100% - 290px - env(safe-
 <div class="screen">
   <canvas id="c" width="320" height="180" aria-label="Platform game set in Sidi Bou Said. Arrow keys to move, space to jump."></canvas>
   <a class="skip" id="skip" href="index.html" hidden>SKIP &#9654;</a>
-  <div class="over" id="start"><h1>FARES MANAI</h1><p class="sub">UI/UX &amp; graphic designer</p><p class="goal">Walk down the street and step into a building to see my work.</p><button id="go">&#9654; START</button><a class="skip" style="position:static;margin:-7px 0" href="index.html">Skip to portfolio</a></div>
+  <div class="over" id="start"><h1>FARES MANAI</h1><p class="sub">UI/UX &amp; graphic designer</p><p class="goal">Collect the skills, then step into a building to see my work.</p><button id="go">&#9654; START</button><a class="skip" style="position:static;margin:-7px 0" href="index.html">Skip to portfolio</a></div>
+  <div class="over" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopT"><div class="panel"><p id="shopLv"></p><h2 id="shopT"></h2><p id="shopP"></p><div class="shots" id="shopG"></div><div class="row"><button id="shopX" type="button">&#9664; BACK TO THE STREET</button><a class="btn" id="shopGo" href="index.html#map">OPEN THE FULL STAGE &#9654;</a></div></div></div>
   <div class="over" id="end" hidden><p class="bubble"><span id="typed"></span><span id="untyped"></span></p><p id="score"></p><a class="btn big" id="enter" href="index.html#map">SEE MY WORK &#9654;</a></div>
 </div>
 <div class="pad"><div><button data-k="left" aria-label="Left">&#9664;</button><button data-k="right" aria-label="Right">&#9654;</button></div><button data-k="jump" aria-label="Jump">&#9650;</button></div>
 <script src="js/door.js"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/game.js?v=8"></script>
 </body>
 </html>
