@@ -133,6 +133,7 @@
   }
   function sync(){ // call after anything that changes whether the clock runs
     const r=running(),s=scenes[idx];
+    sec.classList.toggle('done',ended||quiz);
     if(r&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}
     if(s.voice&&s.vp){if(r&&!s.voice.ended)s.voice.play().catch(()=>{});else s.voice.pause()}
     if(btn.play){const pl=!started||ended||userPaused;btn.play.setAttribute('aria-label',ended?'Replay':pl?'Play':'Pause');btn.play.dataset.ic=pl?'play':'pause'}
