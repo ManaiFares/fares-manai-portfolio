@@ -34,6 +34,16 @@
         ['users','Users',876,'Add admins, coaches and employees, with statistics.','Aldawry user management screen'],
         ['coach','Coach',876,'A task board with quick access to matches and players.','Aldawry coach screen'],
       ]},
+    multime:{title:'MULTI ME',dir:'case-multime',w:1600,
+      info:{Role:'Pixel art and UI',Tools:'Aseprite',Goal:'A 2D pixel-art game: logo, characters, three levels, menus and a poster.'},
+      layers:[
+        ['key','Key art',900,'The logo over a planet and a moon, with the hero sitting on the moon.','MULTI ME key art: the logo over a planet and a moon'],
+        ['menu','Main menu',898,'Play, Settings, Help and Quit over the same space scene.','MULTI ME main menu'],
+        ['lvl1','Level 1',900,'A top-down level with a score, a timer and hearts.','MULTI ME level 1, a pale top-down map'],
+        ['lvl2','Level 2',900,'Level 2 turns the palette to lava orange.','MULTI ME level 2, an orange top-down map'],
+        ['lvl3','Level 3',900,'Level 3 goes sand-coloured.','MULTI ME level 3, a sand-coloured top-down map'],
+      ],
+      pages:[['Characters','characters',1400,1684],['Poster','poster',750,1000],['Logo','logo',1600,934]]},
   };
   const img=(src,w,h,alt,cls='',extra='')=>`<img class="${cls}" ${extra} src="work/${src}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy">`;
   const stack=p=>{
