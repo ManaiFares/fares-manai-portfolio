@@ -1,14 +1,14 @@
 // opening platform level: physics first (testable in node), drawing below
 const G = 150, END = 1500;
-const gaps = [[376, 408], [730, 766], [1250, 1286]];
-const ledges = [[250, 118, 52], [620, 120, 44], [800, 118, 60], [870, 90, 44], [1350, 116, 56]];
-const pots = [200, 500, 960].map(x => [x, G - 18, 14]);
-const springs = [430, 1080]; // striped cushions: land on one to fly
-const foes = [[560, 620], [880, 940]]; // walking cats: [from, to]
+const gaps = [];
+const ledges = [];
+const pots = [];
+const springs = [];
+const foes = [];
 const foeX = ([a, b], t) => { const d = b - a, p = (t * 30) % (2 * d); return a + (p < d ? p : 2 * d - p); };
-// each coin is one thing I do, from the portfolio's own stages and tools
-const LABELS = ['UI/UX', 'FIGMA', 'LOGOS', 'MASCOTS', 'POSTERS', 'PIXEL ART', 'ASEPRITE', 'GAMES'];
-const coins = [[276, 98], [392, 100], [454, 30], [642, 100], [892, 68], [1094, 40], [1268, 100], [1378, 96]];
+// the street: three buildings, one per stage of the portfolio; step into a door and press jump to go in
+const coins = [];
+const SHOPS = [[330, 'SCREENS', 'screens', '#1f5fd0'], [760, 'MARKS', 'marks', '#e0913a'], [1190, 'POSTERS', 'walls', '#c0392b']];
 const newGame = () => ({ x: 30, y: G, vx: 0, vy: 0, ground: true, got: new Set(), squashed: new Set(), safe: 30, done: false, t: 0 });
 
 function step(s, k, dt) {
@@ -70,14 +70,15 @@ if (typeof document !== 'undefined') (() => {
   const digits = (str, x, y) => [...str].forEach((ch, n) => [...GLYPH[ch]].forEach((bit, i) => { if (bit === '#') rect(x + n * 12 + i % 5 * 2, y + (i / 5 | 0) * 2, 2, 2, '#f4f4f4'); }));
   const hero = new Image(); hero.src = 'game/hero.png';
   const keys = {}, pops = [];
+  let tap = false; // a jump press, kept until the next frame so a quick tap still counts
   let s = newGame(), playing = false, onTitle = true, introAt = null, last = 0, face = 1;
 
   const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump' };
   for (const [ev, v] of [['keydown', true], ['keyup', false]])
-    addEventListener(ev, e => { if (playing && map[e.code]) { keys[map[e.code]] = v; e.preventDefault(); } });
+    addEventListener(ev, e => { if (playing && map[e.code]) { keys[map[e.code]] = v; if (v && map[e.code] === 'jump') tap = true; e.preventDefault(); } });
   addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = false));
   document.querySelectorAll('.pad button').forEach(b => {
-    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; };
+    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; if (b.dataset.k === 'jump') tap = true; };
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => keys[b.dataset.k] = false;
     b.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // no long-press selection or callout on iOS
   });
@@ -194,6 +195,21 @@ if (typeof document !== 'undefined') (() => {
   };
 
   let crop = 0; // art px cut off the left edge by the portrait cover box
+  const shop = (x, label, col, near, time) => {
+    const L = x - 42;
+    box(L, G - 66, 84, 66, '#f4f4f4'); rect(L + 1, G - 65, 82, 3, col);
+    box(L - 4, G - 84, 92, 18, col); g.font = '8px PS'; const w = g.measureText(label).width; g.fillStyle = '#14151f'; g.fillText(label, Math.round(x - w / 2) + 1, G - 71); g.fillStyle = '#f4f4f4'; g.fillText(label, Math.round(x - w / 2), G - 72);
+    for (let i = 0; i < 6; i++) rect(L + 4 + i * 13, G - 62, 7, 5, i % 2 ? '#f4f4f4' : col); // awning
+    box(L + 6, G - 52, 24, 22, '#14151f', '#14151f');
+    if (label === 'SCREENS') { rect(L + 8, G - 50, 20, 14, '#41a6f6'); rect(L + 10, G - 47, 9, 2, '#f4f4f4'); rect(L + 10, G - 43, 14, 2, '#ffcd25'); rect(L + 15, G - 36, 6, 4, '#a89f92'); }
+    if (label === 'MARKS') { disc(L + 18, G - 41, 8, 8, '#e0913a'); rect(L + 13, G - 40, 10, 5, '#8a3a1a'); rect(L + 14, G - 45, 2, 2, '#14151f'); rect(L + 20, G - 45, 2, 2, '#14151f'); }
+    if (label === 'POSTERS') { rect(L + 9, G - 50, 18, 20, '#e70013'); rect(L + 9, G - 44, 18, 4, '#14151f'); rect(L + 12, G - 36, 12, 2, '#f4f4f4'); }
+    box(L + 56, G - 34, 16, 34, '#6e451f'); rect(L + 68, G - 17, 2, 2, '#ffcd25');
+    if (near) { const b = Math.round(Math.sin(time * 8) * 1.5); text('\u25B2 ENTER', Math.round(x + 22 - 17), G - 38 + b); }
+  };
+  const coffee = x => { rect(x, G - 14, 22, 14, '#6e451f'); rect(x - 2, G - 16, 26, 3, '#8a5a2b'); rect(x + 6, G - 28, 10, 12, '#f4f4f4'); rect(x + 16, G - 25, 4, 6, '#f4f4f4'); rect(x + 7, G - 28, 8, 2, '#6e451f'); rect(x + 9, G - 33, 2, 4, '#d6cdbd'); rect(x + 13, G - 35, 2, 5, '#d6cdbd'); };
+  const camera = x => { rect(x + 8, G - 14, 2, 14, '#14151f'); rect(x + 3, G - 3, 12, 3, '#14151f'); box(x, G - 28, 18, 13, '#3a3a4a'); disc(x + 9, G - 21, 4, 4, '#14151f'); disc(x + 9, G - 21, 2, 2, '#41a6f6'); rect(x + 12, G - 31, 5, 3, '#e70013'); };
+  const dumbbell = x => { rect(x, G - 10, 3, 10, '#14151f'); rect(x + 3, G - 8, 2, 6, '#3a3a4a'); rect(x + 5, G - 6, 12, 2, '#a89f92'); rect(x + 17, G - 8, 2, 6, '#3a3a4a'); rect(x + 19, G - 10, 3, 10, '#14151f'); };
   function draw(cam, time, showHero) {
     const dusk = Math.max(0, Math.min(1, (cam - 600) / 500));
     rect(0, 0, W, 180, mix('#41a6f6', '#5b3f8c', dusk)); rect(0, 56, W, 24, mix('#5ab6f7', '#b0527f', dusk)); rect(0, 80, W, 24, mix('#73c8f8', '#ff9d5c', dusk));
@@ -211,16 +227,10 @@ if (typeof document !== 'undefined') (() => {
     boat(360, time, '#f4f4f4'); boat(450, time, '#ff7262'); boat(540, time, '#ffcd75'); boat(600, time, '#f4f4f4');
     for (let i = 0; i < 4; i++) gull(360 + i * 70 + Math.sin(time + i) * 20, 34 + i * 17 % 30, time);
     houses.forEach(h => house(...h));
-    // village street
-    lamp(130, dusk); palm(190); palm(290); cage(150, 96); sign(100, 'VILLAGE');
-    sign(330, 'MARINA'); palm(470);
-    // cafe terrace
-    cafe(670); palm(840); sign(640, 'CAFE'); bunting(780, 860, 50);
-    // souk
-    sign(880, 'SOUK'); stall(890, '#c0392b'); stall(980, '#1f5fd0'); stall(1060, '#2f9e54'); bunting(920, 1040, 34); bunting(1060, 1130, 30);
-    for (const x of [920, 960, 1040, 1120]) cage(x, 70 + x % 3 * 8);
-    // lighthouse at sunset
-    sign(1180, 'LIGHTHOUSE'); palm(1220); lamp(1300, 1); lighthouse(1360); bunting(1390, 1500, 46); lamp(1450, 1);
+    // the street: coffee, camera and a dumbbell between the three buildings
+    lamp(130, dusk); palm(190); palm(470); lamp(580, dusk); palm(650); palm(1050); lamp(1120, dusk); palm(1300);
+    coffee(540); camera(930); dumbbell(1000); lamp(1300, 1); lighthouse(1360); bunting(1390, 1500, 46); lamp(1450, 1);
+    SHOPS.forEach(([x, label, , col]) => shop(x, label, col, Math.abs(s.x - x - 22) < 18, time));
     let from = 0;
     for (const [a, b] of [...gaps, [END + 200, 0]]) {
       box(from, G, a - from, 31 + below, '#e6dfd2'); box(from, G, a - from, 5, '#1f5fd0');
@@ -229,7 +239,7 @@ if (typeof document !== 'undefined') (() => {
     }
     ledges.forEach(([x, y, w]) => { box(x, y, w, 9, '#f4f4f4'); g.fillStyle = '#1f5fd0'; g.fillRect(x + 1, y + 1, w - 2, 3); });
     pots.forEach(([x, y]) => { g.fillStyle = '#14151f'; g.fillRect(x, y, 14, 18); g.fillStyle = '#b55a37'; g.fillRect(x + 1, y + 1, 12, 16); flowers(x + 7, y - 2); });
-    for (const cx of [225, 750, 1320]) { // sleeping cats
+    for (const cx of [225, 690, 1250]) { // sleeping cats
       disc(cx + 9, G - 4, 10, 4, '#e0913a'); disc(cx + 18, G - 6, 5, 5, '#e0913a'); g.fillStyle = '#14151f'; g.fillRect(cx + 16, G - 6, 2, 1); g.fillRect(cx + 20, G - 6, 2, 1); text('z', cx + 24, G - 14 - (time * 2 | 0) % 2 * 3);
     }
     springs.forEach(x => { box(x, G - 7, 24, 7, '#e70013'); rect(x + 2, G - 10, 20, 3, '#ffcd75'); rect(x + 5, G - 5, 14, 2, '#f4f4f4'); });
@@ -238,20 +248,17 @@ if (typeof document !== 'undefined') (() => {
       if (s.squashed.has(i)) { rect(x - 10, G - 3, 20, 3, '#3a3a4a'); return; }
       cat(x, foeX(f, s.t + .05) > x ? 1 : -1, time, i % 2 ? '#e0913a' : '#3a3a4a');
     });
-    coins.forEach(([x, y], i) => { if (!s.got.has(i)) coin(x, y + Math.round(Math.sin(time * 4 + i)), Math.max(.2, Math.abs(Math.cos(time * 3 + i)))); });
     door(END - 4, 116);
-    pops.forEach(p => text(LABELS[p.i], Math.round(p.x - g.measureText(LABELS[p.i]).width / 2), p.y - 12 - (time - p.t) * 18));
     const f = s.done ? 5 : !s.ground ? 4 : s.vx ? 1 + (time * 10 | 0) % 3 : 0;
     if (s.vx) face = Math.sign(s.vx);
     g.translate(Math.round(s.x), Math.round(s.y) - 45); g.scale(face, 1);
     if (showHero) g.drawImage(hero, f * 36, 0, 36, 46, -15, 0, 36, 46);
     g.restore();
-    if (!phone.matches) { coin(crop + 14, 14, 1); text(`x ${s.got.size}/${coins.length}`, crop + 28, 18); return; }
-    box(crop + 4, 4 - top, 62, 22, '#1a1c2c', '#f4f4f4'); coin(crop + 16, 15 - top, 1); digits(`${s.got.size}/${coins.length}`, crop + 29, 8 - top);
+    text('\u25B2 ENTER', crop + 8, 14 - top);
   }
 
   // finish: the camera closes in on the hero, confetti falls and the bubble types itself
-  const say = "You made it! I'm Fares Manai, 21, a UI/UX and graphic designer from Tunis. I design screens, logos and posters, and I make games. Come see the work.";
+  const say = "Welcome! I'm Fares Manai, 21, a UI/UX and graphic designer from Tunis. I design screens, logos and posters, and I make games. Come see the work.";
   let doneAt = null;
   function finish(cam, time) {
     const t = time - doneAt, p = Math.min(t / .8, 1), e = p * p * (3 - 2 * p);
@@ -280,8 +287,10 @@ if (typeof document !== 'undefined') (() => {
       const before = new Set(s.got);
       step(s, keys, dt);
       s.got.forEach(i => { if (!before.has(i)) pops.push({ i, x: coins[i][0], y: coins[i][1], t: time }); });
-      if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size === coins.length ? 'ALL ' : ''}${s.got.size}/${coins.length} SKILLS: ${[...s.got].sort((a, b) => a - b).map(i => LABELS[i]).join(' · ') || 'none yet, try again!'}`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
+      if (s.done) { playing = false; doneAt = time; $('score').textContent = ''; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
     }
+    if (playing && (keys.jump || tap)) { const d = SHOPS.find(([x]) => Math.abs(s.x - x - 22) < 18); if (d) { playing = false; closeDoor(new URL('index.html#' + d[2], location.href).href); } }
+    tap = false;
     while (pops.length && time - pops[0].t > 1.2) pops.shift();
     const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));
     size();
