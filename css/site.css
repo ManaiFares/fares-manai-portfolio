@@ -783,15 +783,15 @@ html.cuton .fly,html.cuton .dockbar{visibility:hidden!important}
 #screens{position:relative;isolation:isolate}
 .fx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(#3b5dc9 2px,transparent 2.5px) 0 var(--dots,0px)/32px 32px,radial-gradient(#5d7be0 2px,transparent 2.5px) 16px calc(16px + var(--dots,0px)*1.6)/64px 64px}
 .fx-s{position:absolute;opacity:.85}
-.fx-s img{display:block;image-rendering:pixelated;animation:bobfx 1.6s steps(4) infinite;animation-delay:inherit}
-@keyframes bobfx{50%{translate:0 -8px}}
+.fx-s img{display:block;image-rendering:pixelated;animation:fx-bobfx 1.6s steps(4) infinite;animation-delay:inherit}
+@keyframes fx-bobfx{50%{translate:0 -8px}}
 .deck .card.fx .m{position:relative}
 .fx-lv{position:absolute;left:0;top:0;z-index:3;padding:8px 10px;background:var(--yellow);color:var(--ink);font:10px/1 var(--h);box-shadow:4px 4px 0 var(--ink);pointer-events:none;transform-origin:0 0;opacity:0}
-.fx-lv.hit{opacity:1;animation:slam .4s steps(5) both}
-#screens .secT h2.hit{animation:shake .4s steps(6)}
-.fx-pop{position:fixed;z-index:60;font:12px/1 var(--h);color:var(--lime);text-shadow:2px 2px 0 var(--ink);pointer-events:none;animation:pop .9s steps(9) forwards}
-@keyframes slam{0%{transform:scale(3.2);opacity:0}40%{transform:scale(.9);opacity:1}60%{transform:scale(1.1)}100%{transform:scale(1)}}
-@keyframes shake{0%,100%{translate:0 0}20%{translate:-6px 3px}40%{translate:6px -3px}60%{translate:-4px 2px}80%{translate:3px -1px}}
-@keyframes pop{from{translate:0 0;opacity:1}to{translate:0 -36px;opacity:0}}
+.fx-lv.hit{opacity:1;animation:fx-slam .4s steps(5) both}
+#screens .secT h2.hit{animation:fx-shake .4s steps(6)}
+.fx-pop{position:fixed;z-index:60;font:12px/1 var(--h);color:var(--lime);text-shadow:2px 2px 0 var(--ink);pointer-events:none;animation:fx-pop .9s steps(9) forwards}
+@keyframes fx-slam{0%{transform:scale(3.2);opacity:0}40%{transform:scale(.9);opacity:1}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes fx-shake{0%,100%{translate:0 0}20%{translate:-6px 3px}40%{translate:6px -3px}60%{translate:-4px 2px}80%{translate:3px -1px}}
+@keyframes fx-pop{from{translate:0 0;opacity:1}to{translate:0 -36px;opacity:0}}
 @media (pointer:coarse),(max-width:820px){.deck{gap:140px}}
 @media (prefers-reduced-motion:reduce){.fx-lv{opacity:1;animation:none}.fx-s img{animation:none}}
