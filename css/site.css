@@ -684,7 +684,7 @@ footer a:last-of-type{padding:6px 0 22px;margin:-6px 0 -22px}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 .clear{position:absolute;left:50%;top:50%;translate:-50% -50%;font:12px/1.5 var(--h);white-space:nowrap;background:var(--yellow);color:var(--ink);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
 /* ---- cutscene.css ---- */
-/* PLAYER 1 / OFF DUTY: a pinned, scroll-driven pixel cutscene between About and Work. js/cutscene.js sets --u (one art pixel on screen) and --cx (columns cropped on each side on phones) */
+/* PLAYER 1 / OFF DUTY: a pixel cutscene between About and Work that plays by itself after PRESS START (nothing pinned, scroll never locked). js/cutscene.js sets --u (one art pixel on screen) and --cx (columns cropped on each side on phones) */
 .cut{--u:4px;--cx:0;--tx:80;background:var(--ink);color:var(--white);overflow:hidden;padding:76px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .cut-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(var(--u)*(160 - 2*var(--cx)));max-width:100%;margin:0 auto;min-height:48px}
 .cut h2{font:clamp(11px,1.4vw,18px)/1.3 var(--h);color:var(--yellow);margin-right:auto}
@@ -715,7 +715,7 @@ footer a:last-of-type{padding:6px 0 22px;margin:-6px 0 -22px}
 .ph canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .ph.miss{display:grid;place-items:center;text-align:center;background:repeating-conic-gradient(#2a2f48 0 25%,#222638 0 50%) 0 0/calc(var(--u)*4) calc(var(--u)*4);outline:calc(var(--u)*.5) dashed var(--yellow);outline-offset:calc(var(--u)*-1.5)}
 .ph.miss span{font:max(9px,calc(var(--u)*2.2))/1.5 var(--h);color:var(--yellow)}
-/* pinned: the scenes stack and only the current one shows (the rest keep their text for screen readers) */
+/* the scenes stack and only the current one shows (the rest keep their text for screen readers) */
 .cut.live{height:100svh;display:flex;flex-direction:column}
 .cut.live .cut-stage{position:relative;flex:1;min-height:0}
 .cut.live .sc{position:absolute;inset:0;justify-content:center;opacity:0;pointer-events:none}
@@ -729,7 +729,30 @@ footer a:last-of-type{padding:6px 0 22px;margin:-6px 0 -22px}
 .cut.live .fin .bub.on{opacity:1}
 .cut.live .go{opacity:0;pointer-events:none}
 .cut.live .sc.on .go.on{opacity:1;pointer-events:auto}
-/* reduced motion or no script: seven still scenes, every caption visible */
+/* start screen, controls, pips */
+.cut-start{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.cut-start[hidden]{display:none}
+.cut-start .btn{pointer-events:auto;min-height:56px;padding:18px 26px;font-size:clamp(11px,1.5vw,18px)}
+.cut-ctl{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 18px;width:calc(var(--u)*(160 - 2*var(--cx)));max-width:100%;margin:6px auto 0}
+.pips,.btns{display:flex;align-items:center;gap:4px}
+.pip{width:44px;height:44px;padding:0;background:none;border:0;cursor:pointer;display:grid;place-items:center}
+.pip::before{content:'';width:14px;height:14px;background:var(--ink);box-shadow:inset 0 0 0 3px #5a6080}
+.pip.done::before{background:var(--cyan);box-shadow:inset 0 0 0 3px var(--cyan)}
+.pip[aria-current]::before{background:var(--yellow);box-shadow:0 0 0 3px var(--white)}
+.pip:disabled{cursor:default}
+.cut-ctl .btn{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0}
+.cut-ctl .btn:disabled{opacity:.45;cursor:default}
+.cut-ctl .btn i{display:none}
+.c-play[data-ic=play] .i-play,.c-play[data-ic=pause] .i-pause{display:grid}
+.c-snd .w-on,.c-snd .w-off{display:none}
+.c-snd[data-ic=on] .w-on,.c-snd[data-ic=off] .w-off{display:block}
+.cut:not(.live) .cut-start,.cut:not(.live) .cut-ctl,.cut.rm .cut-start,.cut.rm .c-play{display:none}
+/* reduced motion: one scene at a time, every caption visible */
+.cut.live.rm .bubs{display:flex;flex-direction:column;gap:14px}
+.cut.live.rm .bub,.cut.live.rm .fin .bub{opacity:1}
+.cut.live.rm .bub::before,.cut.live.rm .bub::after{display:none}
+.cut.live.rm .bub:first-child::before,.cut.live.rm .bub:first-child::after{display:block}
+/* no script: seven still scenes, every caption visible */
 .cut:not(.live){padding-top:120px;padding-bottom:72px}
 .cut:not(.live) .cut-n{display:none}
 .cut:not(.live) .cut-stage{display:grid;gap:72px}
@@ -738,7 +761,6 @@ footer a:last-of-type{padding:6px 0 22px;margin:-6px 0 -22px}
 .cut:not(.live) .bubs .bub:first-child::before,.cut:not(.live) .bubs .bub:first-child::after{display:block}
 /* the docked character and his ground must not show over the stage */
 html.cuton .fly,html.cuton .dockbar{visibility:hidden!important}
-@supports selector(:has(*)){.pin-spacer:has(>#cutscene){background:var(--ink)}}
 @media (max-width:820px),(pointer:coarse) and (max-height:480px){
   .cut{padding:72px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   .set{margin:10px auto;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--white),0 0 0 9px var(--ink)}
@@ -753,4 +775,5 @@ html.cuton .fly,html.cuton .dockbar{visibility:hidden!important}
   .cut.live .bubs{flex:1;width:auto;margin:0}
   .cut.live .bub{font-size:22px;padding:10px 14px}
   .cut.live .bub::before,.cut.live .bub::after{display:none}
+  .cut-ctl{flex-wrap:nowrap;width:100%;margin:0}
 }

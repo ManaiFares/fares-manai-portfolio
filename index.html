@@ -100,6 +100,7 @@
     <a class="btn skip" href="#map">SKIP ▶</a>
   </div>
   <div class="cut-stage">
+    <div class="cut-start"><button class="btn" type="button">PRESS START &#9654;</button></div>
     <figure class="sc" data-f="6" data-tx="80" data-name="INTRO">
       <div class="set" role="img" aria-label="Pixel scene: Fares stands with a few small pixel figures around him, his family and friends"><canvas width="160" height="96"></canvas><div class="ov"></div></div>
       <figcaption class="bubs">
@@ -150,6 +151,15 @@
         <a class="btn go" href="#contact">LET'S WORK TOGETHER</a>
       </figcaption>
     </figure>
+  </div>
+  <div class="cut-ctl">
+    <nav class="pips" aria-label="Scenes"></nav>
+    <div class="btns" role="group" aria-label="Cutscene controls">
+      <button class="btn c-prev" type="button" aria-label="Previous scene" disabled><svg viewBox="0 0 8 8" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h1v8H1z M3 3h1v2H3z M4 2h1v4H4z M5 1h1v6H5z M6 0h1v8H6z"/></svg></button>
+      <button class="btn c-play" type="button" aria-label="Play" data-ic="play" disabled><i class="i-play"><svg viewBox="0 0 8 8" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h1v8H1z M2 1h1v6H2z M3 2h1v4H3z M4 3h1v2H4z"/></svg></i><i class="i-pause"><svg viewBox="0 0 8 8" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 0h2v8H1z M5 0h2v8H5z"/></svg></i></button>
+      <button class="btn c-next" type="button" aria-label="Next scene" disabled><svg viewBox="0 0 8 8" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M6 0h1v8H6z M4 3h1v2H4z M3 2h1v4H3z M2 1h1v6H2z M1 0h1v8H1z"/></svg></button>
+      <button class="btn c-snd" type="button" aria-label="Sound" aria-pressed="false" data-ic="off"><svg viewBox="0 0 10 8" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M0 3h2v2H0z M2 2h1v4H2z M3 1h1v6H3z M4 0h1v8H4z"/><g class="w-on"><path d="M6 3h1v2H6z M8 1h1v6H8z"/></g><g class="w-off"><path d="M6 2h1v1H6z M8 2h1v1H8z M7 3h1v2H7z M6 5h1v1H6z M8 5h1v1H8z"/></g></svg></button>
+    </div>
   </div>
 </section>
 
