@@ -1,19 +1,48 @@
-# Fares Manai, portfolio
+<div align="center">
 
-The personal portfolio of Fares Manai, a UI/UX and graphic designer based in Tunis. It is a 16-bit pixel-art site that plays like a game: a title screen, an About quest log, a short cutscene, and three stages of work (screens and systems, marks and logos, walls and posters), with a small shooter on its own page.
+<img src="og-image.png" alt="Title screen of the Fares Manai portfolio: a pixel-art Fares standing on a Sidi Bou Said rooftop" width="720">
 
-## Built with
+# ▶ FARES MANAI
 
-- Plain HTML, CSS and JavaScript. No framework and no build step.
-- [GSAP](https://gsap.com) with ScrollTrigger for scroll animation, and [Lenis](https://lenis.darkroom.engineering) for smooth scrolling (both are in `vendor/`).
-- Canvas for the pixel effects, the cutscene backdrops and the game.
-- Web Audio for the optional cutscene sound effects.
-- The pixel fonts Press Start 2P and VT323, served from `vendor/`.
+### UI/UX & Graphic Designer · Tunis
 
-## Contact
+**A portfolio that plays like a 16-bit game.**
 
-manaifares.designz@gmail.com
+[**▶ PRESS START: fares-manai-portfolio.pages.dev**](https://fares-manai-portfolio.pages.dev)
 
-## License
+[Play the mini game](https://fares-manai-portfolio.pages.dev/game) · [Say hi](mailto:manaifares.designz@gmail.com)
+
+</div>
+
+---
+
+## 🎮 How it plays
+
+Scroll to move through the levels.
+
+| Level | What you get |
+| --- | --- |
+| **TITLE SCREEN** | Meet Fares on a Sidi Bou Said rooftop and pick where to go |
+| **QUEST LOG** | The About section: who I am, my path, my tools |
+| **CUTSCENE** | A short animated story with optional sound |
+| **STAGE 1-1** · Screens & Systems | UI/UX work, with a full case view for each project |
+| **STAGE 1-2** · Marks & Mascots | Logos and identities |
+| **STAGE 1-3** · Walls & Posters | Poster work, scrolled sideways |
+| **BONUS** | A small shooter on its own page, `game.html` |
+
+## 🕹️ Under the hood
+
+- **Plain HTML, CSS and JavaScript.** No framework, no build step.
+- **[GSAP](https://gsap.com) + ScrollTrigger** for scroll animation, **[Lenis](https://lenis.darkroom.engineering)** for smooth scrolling (both live in `vendor/`).
+- **Canvas** for the pixel dissolves, the cutscene backdrops and the game.
+- **Web Audio** for the optional cutscene sound effects.
+- **Press Start 2P** and **VT323** for the pixel type.
+- Hosted on **Cloudflare Pages**, redeployed on every push to `main`.
+
+## 📮 Contact
+
+Got a project? **[manaifares.designz@gmail.com](mailto:manaifares.designz@gmail.com)**
+
+## 📜 License
 
 © 2026 Fares Manai. All rights reserved.
