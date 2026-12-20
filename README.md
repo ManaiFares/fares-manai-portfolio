@@ -38,3 +38,7 @@ then open `http://localhost:8000`.
 ## Contact
 
 manaifares.designz@gmail.com
+
+## License
+
+© 2026 Fares Manai. All rights reserved.
