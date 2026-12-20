@@ -292,5 +292,6 @@
 <script defer src="js/phone-fx.js?v=3"></script>
 <script defer src="js/cards.js?v=3"></script>
 <script defer src="js/project-view.js"></script>
+<script>fetch('cv.pdf',{method:'HEAD'}).then(r=>{if(r.status===404)document.querySelector('.cv').hidden=true},()=>{})</script><!-- hides DOWNLOAD CV while cv.pdf is not in the repo; a network error (file://) leaves it visible -->
 </body>
 </html>

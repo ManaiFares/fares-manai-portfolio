@@ -1,0 +1,36 @@
+# secrets and local config
+.env
+.env.*
+*.pem
+*.key
+
+# dependencies and build output
+node_modules/
+dist/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# logs and test output
+*.log
+test-results/
+playwright-report/
+screenshots/
+
+# local work files (kept on the owner's PC, not published)
+docs/
+tools/
+game/test.js
+game/*.py
+theme/*.py
+notes/
+*.local.md
+
+# 4096px logo originals (the site uses the SVGs)
+fares_pixel_logo.png
+fares_pixel_logo_for_dark_bg.png
