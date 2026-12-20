@@ -719,13 +719,13 @@ footer a:last-of-type{padding:6px 0 22px;margin:-6px 0 -22px}
 .cut-n b{color:var(--white);font-weight:400}
 .cut .skip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;font-size:10px;margin:4px}
 .sc{margin:0;display:flex;flex-direction:column;align-items:center}
-.set{position:relative;flex:none;width:calc(var(--u)*(160 - 2*var(--cx)));height:calc(var(--u)*96);margin:12px auto;overflow:hidden;background:#222638;box-shadow:0 0 0 4px var(--ink),0 0 0 8px var(--white),0 0 0 12px var(--ink)}
-.set>canvas{position:absolute;left:calc(var(--u)*var(--cx)*-1);top:0;width:calc(var(--u)*160);height:calc(var(--u)*96);image-rendering:pixelated}
+.set{position:relative;flex:none;width:calc(var(--u)*(160 - 2*var(--cx)));height:calc(var(--u)*var(--lh,96));margin:12px auto;overflow:hidden;background:#222638;box-shadow:0 0 0 4px var(--ink),0 0 0 8px var(--white),0 0 0 12px var(--ink)}
+.set>canvas{position:absolute;left:calc(var(--u)*var(--cx)*-1);top:0;width:calc(var(--u)*160);height:calc(var(--u)*var(--lh,96));image-rendering:pixelated}
 .ov{position:absolute;inset:0;pointer-events:none}
-.ov>*{position:absolute;left:calc(var(--u)*(var(--x) - var(--cx)));top:calc(var(--u)*var(--y))}
+.ov>*{position:absolute;left:calc(var(--u)*(var(--x) - var(--cx)));top:calc(var(--u)*(var(--y) + var(--oy,0)))}
 /* the speech bubble: pixel box, a stepped tail pointing up at him */
 .bubs{position:relative;width:calc(var(--u)*(160 - 2*var(--cx)));max-width:100%;margin:12px auto 0}
-.bub{position:relative;margin:4px;padding:14px 18px;background:var(--white);color:var(--ink);font:clamp(24px,calc(var(--u)*4.4),44px)/1.15 var(--b);
+.bub{position:relative;margin:4px;padding:14px 18px;background:var(--white);color:var(--ink);font:clamp(20px,calc(var(--u)*4.4),44px)/1.15 var(--b);
   box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 8px 0 0 rgba(0,0,0,.35)}
 .bub::before,.bub::after{content:'';position:absolute;left:calc(var(--u)*(var(--tx) - var(--cx)) - 14px);pointer-events:none}
 .bub::before{top:-20px;width:28px;height:16px;background:var(--ink);clip-path:polygon(12px 0,16px 0,16px 4px,20px 4px,20px 8px,24px 8px,24px 12px,28px 12px,28px 16px,0 16px,0 12px,4px 12px,4px 8px,8px 8px,8px 4px,12px 4px)}
@@ -786,6 +786,21 @@ footer a:last-of-type{padding:6px 0 22px;margin:-6px 0 -22px}
 .cut:not(.live) .bubs{display:grid;gap:14px}
 .cut:not(.live) .bubs .bub::before,.cut:not(.live) .bubs .bub::after{display:none}
 .cut:not(.live) .bubs .bub:first-child::before,.cut:not(.live) .bubs .bub:first-child::after{display:block}
+/* the picture is as tall as the screen allows, the captions sit inside it, and the title and controls hug it (js/cutscene.js sets .ovl) */
+.cut.ovl.live{justify-content:center}
+.cut.ovl.live .cut-stage{flex:none}
+.cut.ovl.live .bubs{position:absolute;left:50%;translate:-50% 0;bottom:calc(20px + var(--u));width:calc(var(--u)*(160 - 2*var(--cx)) - 28px);max-width:none;margin:0}
+.cut.ovl.live .fin .bubs{top:calc(12px + var(--u)*4);min-height:0;display:grid;grid-template-columns:1fr auto auto 1fr;grid-template-rows:1fr;grid-auto-rows:auto;gap:12px}
+.cut.ovl.live .fin .go{grid-column:2}.cut.ovl.live .fin [data-quiz]{grid-column:3}
+.cut.ovl.live .fin .bub{grid-column:1/-1;align-self:start}
+@media (max-width:520px){.cut.ovl.live .fin .bubs{grid-template-columns:1fr auto 1fr}.cut.ovl.live .fin .btn{grid-column:2}}
+.cut.ovl.live .fin .bub::before,.cut.ovl.live .fin .bub::after{display:none}
+.cut.ovl.live .fin .btn{margin:0}
+/* landscape phones, captions beside the picture: the closing buttons share a row */
+.cut.live:not(.ovl) .fin .bubs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cut.live:not(.ovl) .fin .bub{flex:0 0 100%}
+.cut.live:not(.ovl) .fin .btn{margin:0}
+@media (max-width:520px){.cut.live:not(.ovl) .fin .bubs{width:100%}.cut.live:not(.ovl) .fin .btn{font-size:8px;padding:14px 10px}}
 /* the docked character and his ground must not show over the stage */
 html.cuton .fly,html.cuton .dockbar{visibility:hidden!important}
 @media (max-width:820px),(pointer:coarse) and (max-height:480px){

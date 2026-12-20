@@ -1,341 +1,321 @@
-// opening platform level: physics first (testable in node), drawing below
-const G = 150, END = 1500;
-const gaps = [[450, 482], [950, 984]];
-const ledges = [[500, 118, 52], [880, 112, 48], [1300, 116, 56]];
-const pots = [];
-const springs = [1082];
-const foes = [[560, 700], [1240, 1340]]; // walking cats: [from, to]
-const foeX = ([a, b], t) => { const d = b - a, p = (t * 30) % (2 * d); return a + (p < d ? p : 2 * d - p); };
-// the street: three buildings, one per stage of the portfolio; step into a door and press jump to go in
-// each coin is one thing I do, from the portfolio's own stages and tools
-const LABELS = ['UI/UX', 'FIGMA', 'LOGOS', 'MASCOTS', 'POSTERS', 'PIXEL ART', 'ASEPRITE', 'GAMES'];
-const coins = [[210, 110], [420, 100], [525, 90], [640, 108], [900, 86], [1010, 96], [1094, 40], [1380, 96]];
-const SHOPS = [
-  [330, 'SCREENS', 'screens', '#1f5fd0', 'STAGE 1-1', 'Screens & Systems', 'UI/UX and web, designed end to end in Figma.', [['work/ui-vos-hero.webp', 'VOS'], ['work/ui-cultivate-banner.webp', 'Cultivate'], ['work/ui-aldawry-laptop.webp', 'Aldawry'], ['work/case-multime/key.webp', 'MULTI ME'], ['work/case-stratlab/key.webp', 'STRATLAB X']]],
-  [760, 'MARKS', 'marks', '#e0913a', 'STAGE 1-2', 'Marks & Mascots', 'Logos and identities drawn from a single line.', [['work/thumb-mark-ostedh.webp', 'El Ostedh'], ['work/logo-gogym.webp', 'GoGym'], ['work/logo-hajji.webp', 'HajjiTex']]],
-  [1190, 'POSTERS', 'walls', '#c0392b', 'STAGE 1-3', 'Walls & Posters', 'Print and campaigns loud enough to stop a scroll.', [['work/poster-bats.webp', 'Bats Fight'], ['work/poster-kencarson.webp', 'Ken Carson'], ['work/poster-carti.webp', 'Carti']]]];
-const newGame = () => ({ x: 30, y: G, vx: 0, vy: 0, ground: true, got: new Set(), squashed: new Set(), safe: 30, done: false, t: 0 });
+// Intro game: "design crimes" shooter. Bad design falls over Sidi Bou Said, the hero shoots it down, each kill turns it into its fixed version
+// and shows a design rule. The rules come first (testable in node: node game/test.js), drawing and input below.
+const GROUND = 14, HERO_H = 46, FALL = 6, BOSS_FALL = 8, CAP = 36; // CAP: the game ends by itself at 36 s, whatever happens
+const SPEC = {
+  comic:   { w: 30, h: 18, pts: 100, rule: 'Font choice matters' },
+  gray:    { w: 30, h: 18, pts: 100, rule: 'Contrast matters' },
+  button:  { w: 32, h: 20, pts: 100, rule: 'Align everything' },
+  fonts:   { w: 32, h: 26, pts: 150, rule: 'One font family is enough' },
+  logo:    { w: 36, h: 14, pts: 150, rule: 'Never stretch a logo' },
+  icon:    { w: 22, h: 22, pts: 150, rule: 'Sharp icons, always' },
+  rainbow: { w: 30, h: 20, pts: 150, rule: 'Keep gradients subtle' },
+  boss:    { w: 88, h: 44, pts: 500, rule: 'The logo is big enough', hp: 10 }
+};
+// [spawn second, enemy, x as a fraction of the screen width]
+const PLAN = [[.8, 'comic', .25], [3, 'gray', .75], [5.2, 'button', .5],
+  [11.5, 'fonts', .2], [13.5, 'logo', .8], [15.5, 'icon', .4], [17.5, 'rainbow', .65],
+  [24.5, 'boss', .5]];
+// two rare power-ups: the grid shoots a wide beam for 4 s, the palette slows the enemies for 5 s
+const PU_PLAN = [[7.5, 'grid', .5], [12.5, 'pal', .35]];
+const wave = t => t < 11 ? 1 : t < 24 ? 2 : 3;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mult = c => c >= 8 ? 3 : c >= 4 ? 2 : 1; // PIXEL PERFECT x2 / x3 for consecutive hits
+const newGame = (W = 320, H = 180) => ({ W, H, t: 0, hx: W / 2, hearts: 3, score: 0, cd: 0, n: 0, p: 0, en: [], pu: [], bul: [], ev: [], banner: null, keepUntil: 0, done: false, endT: null, fired: 0, combo: 0, stopped: new Set(), landed: 0, sat: 1, beamUntil: 0, slowUntil: 0 });
 
 function step(s, k, dt) {
   if (s.done) return s;
-  s.t += dt;
-  s.vx = ((k.right ? 1 : 0) - (k.left ? 1 : 0)) * 110;
-  if (k.jump && s.ground) { s.vy = -290; s.ground = false; }
-  // pots are solid from the side, ledges and pot tops only from above
-  const nx = Math.max(8, s.x + s.vx * dt);
-  if (!pots.some(([x, y, w]) => nx + 7 > x && nx - 7 < x + w && s.y > y + 1)) s.x = nx;
-  const was = s.y;
-  s.vy = Math.min(s.vy + 700 * dt, 400);
-  s.y += s.vy * dt;
-  s.ground = false;
-  const over = ([x, , w]) => s.x + 6 > x && s.x - 6 < x + w;
-  const floors = [...ledges, ...pots].filter(over).map(f => f[1]);
-  if (!gaps.some(([a, b]) => s.x - 4 > a && s.x + 4 < b)) floors.push(G);
-  for (const f of floors) if (s.vy >= 0 && was <= f && s.y >= f) { s.y = f; s.vy = 0; s.ground = true; }
-  if (s.ground && s.y === G && !gaps.some(([a, b]) => s.x > a - 30 && s.x < b + 30)) s.safe = s.x;
-  if (s.y > 240) { s.x = s.safe; s.y = G; s.vy = 0; s.ground = true; } // no game over
-  if (s.ground && s.y === G && springs.some(x => Math.abs(s.x - x - 12) < 14)) { s.vy = -430; s.ground = false; }
-  foes.forEach((f, i) => {
-    const x = foeX(f, s.t);
-    if (s.squashed.has(i) || Math.abs(s.x - x) > 13 || s.y < G - 12) return;
-    if (s.vy > 0) { s.squashed.add(i); s.vy = -230; } // stomped
-    else { s.x += s.x < x ? -28 : 28; s.vy = -170; s.ground = false; } // bumped, nothing lost
-  });
-  coins.forEach(([x, y], i) => { if (Math.abs(s.x - x) < 14 && y > s.y - 46 && y < s.y + 6) s.got.add(i); });
-  if (s.x >= END) s.done = true;
+  s.t += dt; s.ev = [];
+  const gy = s.H - GROUND, beam = s.t < s.beamUntil, slow = s.t < s.slowUntil ? .5 : 1;
+  s.hx = clamp(s.hx + ((k.right ? 1 : 0) - (k.left ? 1 : 0)) * s.W * .5 * dt, 18, s.W - 18);
+  s.cd -= dt;
+  if (k.fire && s.cd <= 0) { s.bul.push({ x: s.hx, y: gy - HERO_H + 14, beam, seen: new Set() }); s.cd = .24; s.fired++; }
+  while (s.n < PLAN.length && s.t >= PLAN[s.n][0]) {
+    const [, kind, fx] = PLAN[s.n], sp = SPEC[kind];
+    s.en.push({ kind, fx, age: 0, hp: sp.hp || 1, ph: s.n * 1.9, w: sp.w, h: sp.h, x: fx * s.W, y: -sp.h, hit: -9 }); s.n++;
+  }
+  while (s.p < PU_PLAN.length && s.t >= PU_PLAN[s.p][0]) { const [, kind, fx] = PU_PLAN[s.p++]; s.pu.push({ kind, fx, age: 0, w: 14, h: 14, x: fx * s.W, y: -14 }); }
+  s.bul.forEach(b => b.y -= 330 * dt);
+  s.bul = s.bul.filter(b => { if (b.y > -8) return true; if (!b.seen.size) { s.combo = 0; s.ev.push({ k: 'break' }); } return false; }); // a shot that hits nothing ends the combo
+  for (const e of s.en) {
+    e.age += dt * (e.kind === 'boss' ? 1 : slow);
+    e.y = -e.h + (gy + e.h) * e.age / (e.kind === 'boss' ? BOSS_FALL : FALL);
+    e.x = clamp(e.fx * s.W + (e.kind === 'boss' ? 0 : Math.sin(e.age * 1.7 + e.ph) * 8), e.w / 2, s.W - e.w / 2);
+  }
+  for (const u of s.pu) {
+    u.age += dt; u.y = -u.h + (gy + u.h) * u.age / FALL; u.x = clamp(u.fx * s.W + Math.sin(u.age * 2) * 6, 8, s.W - 8);
+    if (u.y + u.h >= gy - HERO_H + 10 && Math.abs(u.x - s.hx) <= 18) {
+      u.gone = true; if (u.kind === 'grid') s.beamUntil = s.t + 4; else s.slowUntil = s.t + 5;
+      s.ev.push({ k: 'pu', kind: u.kind, x: u.x, y: u.y });
+    } else if (u.y >= gy) u.gone = true;
+  }
+  s.pu = s.pu.filter(u => !u.gone);
+  for (const b of s.bul) for (const e of s.en) {
+    if (e.dead || b.seen.has(e) || Math.abs(b.x - e.x) > e.w / 2 + (b.beam ? 16 : 1) || b.y < e.y || b.y > e.y + e.h) continue;
+    b.seen.add(e); if (!b.beam) b.y = -99; // the beam goes through
+    e.hp--; e.hit = s.t; s.combo++;
+    if (s.combo === 4 || s.combo === 8) s.ev.push({ k: 'combo', m: mult(s.combo) });
+    if (e.hp > 0) { s.ev.push({ k: 'hit', x: e.x, y: e.y + e.h / 2 }); continue; }
+    e.dead = true;
+    const sp = SPEC[e.kind], bonus = (mult(s.combo) - 1) * 25;
+    s.stopped.add(e.kind);
+    if (s.hearts > 0) { s.score += sp.pts + bonus; s.ev.push({ k: 'pts', x: e.x, y: e.y, v: sp.pts + bonus }); }
+    s.sat = Math.min(1, s.sat + .12);
+    s.ev.push({ k: 'kill', kind: e.kind, x: e.x, y: e.y, big: e.kind === 'boss' });
+    s.banner = { text: sp.rule, from: s.t + .45, until: s.t + .45 + 1.5 }; // the fixed version shows first, then the rule
+    if (e.kind === 'boss') { s.bossDone = true; s.sat = 1; }
+    break;
+  }
+  for (const e of s.en) {
+    if (e.dead || e.y + e.h < gy) continue;
+    e.dead = true; // reached the ground: one heart, never below zero, the town loses colour, and the game goes on
+    s.hearts = Math.max(0, s.hearts - 1); s.landed++; s.sat = Math.max(.15, s.sat - .22);
+    s.ev.push({ k: 'miss', x: e.x });
+    if (s.hearts === 0) s.keepUntil = s.t + 2.2;
+    if (e.kind === 'boss') { s.bossDone = true; s.sat = 1; }
+  }
+  s.en = s.en.filter(e => !e.dead);
+  if (s.bossDone || s.t >= CAP) { s.done = true; s.endT = s.t; s.sat = 1; }
   return s;
 }
 
-if (typeof module !== 'undefined') module.exports = { step, newGame, gaps, pots, coins, foes, foeX, END };
+if (typeof module !== 'undefined') module.exports = { step, newGame, SPEC, PLAN, PU_PLAN, GROUND, HERO_H, CAP, wave, mult };
 
 if (typeof document !== 'undefined') (() => {
-  const $ = id => document.getElementById(id), c = $('c'), main = c.getContext('2d');
-  let g = main; // swapped to the offscreen canvas while the title is composed
-  // height is fixed at 180 game pixels; width follows the window (tall phones keep 240 and letterbox)
-  let W = 320;
-  const fit = () => { W = c.width = Math.round(Math.min(430, Math.max(240, 180 * innerWidth / innerHeight))); g.imageSmoothingEnabled = false; c.style.objectFit = Math.abs(W - 180 * innerWidth / innerHeight) < 1 ? 'cover' : 'contain'; }; // cover hides the rounding strip
-  addEventListener('resize', fit); fit();
-  // phone portrait: the canvas is taller than the 180px scene; `top` rows of sky go above it, the rest is terrace below
-  const phone = matchMedia('(orientation:portrait) and (max-width:600px)');
-  let top = 0, below = 0;
+  const $ = id => document.getElementById(id), c = $('c'), main = c.getContext('2d'), screen = $('screen');
+  let g = main; // swapped while the rulebook icons are drawn
+  const rm = matchMedia('(prefers-reduced-motion:reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;
+  if (rm) { document.body.classList.add('rm'); $('go').innerHTML = '&#9654; PRESS START'; }
+  const INK = '#14151f';
+  let s = newGame(), scale = 4, playing = false, doneAt = null, auto = coarse, fx = [], fixes = [], splats = [], toasts = [], lastT = 0, face = 1, firing = 0;
+  let satD = 1, mood = 0, prevMood = 0, moodAt = -9, wince = 0, cheer = 0, shake = 0, freeze = 0, startedAt = 0, lastWave = 1, bgs = null;
+  const keys = {}, hero = new Image(); hero.src = 'game/hero.png';
+  window.__game = () => s; // read by game/test.js
+
+  // ---- size: whole pixels only, so the art stays sharp; the logical size follows the screen
   function size() {
-    const tall = phone.matches && $('end').hidden && c.clientWidth;
-    const h = tall ? Math.max(180, Math.round(c.clientHeight * (onTitle ? 240 : 170) / c.clientWidth)) : 180;
-    top = Math.round((h - 180) * (onTitle ? 1 : .7)); below = h - 180 - top;
-    if (c.height !== h) { c.height = h; main.imageSmoothingEnabled = false; }
-    main.setTransform(1, 0, 0, 1, 0, top);
+    const pads = playing && coarse;
+    screen.classList.toggle('pad-below', pads && innerHeight > innerWidth);
+    screen.classList.toggle('pad-side', pads && innerHeight <= innerWidth);
+    const cs = getComputedStyle(screen), aw = screen.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = screen.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    scale = Math.max(1, Math.round(Math.min(aw / 190, ah / 190)));
+    while (scale > 1 && ah / scale < 150) scale--;
+    const w = Math.max(120, Math.floor(aw / scale)), h = Math.max(120, Math.floor(ah / scale));
+    if (w === c.width && h === c.height && bgs) return;
+    const ow = s.W; c.width = w; c.height = h; c.style.width = w * scale + 'px'; c.style.height = h * scale + 'px';
+    s.hx *= w / ow; s.W = w; s.H = h; g = main; g.imageSmoothingEnabled = false; bgs = [0, 1, 2].map(m => makeBg(w, h, m));
   }
-  const sky = (col, time) => { // extra sky above the scene, with a few more clouds
-    if (!top) return;
-    rect(0, -top, W, top, col); g.fillStyle = '#f4f4f4';
-    for (let y = -26, i = 0; y > -top; y -= 30, i++) { const x = ((i * 97 + time * 4) % (W + 60)) - 40; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
-  };
-  // chunky 5x7 digits for the phone coin counter: whole pixels, so they stay sharp over anything
-  const GLYPH = { 0: '.###.#...##..###.#.###..##...#.###.', 1: '..#...##....#....#....#....#...###.', 2: '.###.#...#....#...#...#...#...#####', 3: '####.....#....#.###.....#....#####.', 4: '...#...##..#.#.#..#.#####...#....#.', 5: '######....####.....#....##...#.###.', 6: '.###.#....#....####.#...##...#.###.', 7: '#####....#...#...#...#....#....#...', 8: '.###.#...##...#.###.#...##...#.###.', '/': '....#....#...#...#...#...#....#....' };
-  const digits = (str, x, y) => [...str].forEach((ch, n) => [...GLYPH[ch]].forEach((bit, i) => { if (bit === '#') rect(x + n * 12 + i % 5 * 2, y + (i / 5 | 0) * 2, 2, 2, '#f4f4f4'); }));
-  const hero = new Image(); hero.src = 'game/hero.png';
-  const keys = {}, pops = [];
-  const seen = new Set();
-  let tap = false; // a jump press, kept until the next frame so a quick tap still counts
-  let s = newGame(), playing = false, onTitle = true, introAt = null, last = 0, face = 1;
+  addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 200));
 
-  const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump' };
-  for (const [ev, v] of [['keydown', true], ['keyup', false]])
-    addEventListener(ev, e => { if (playing && map[e.code]) { keys[map[e.code]] = v; if (v && map[e.code] === 'jump') tap = true; e.preventDefault(); } });
-  addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = false));
-  document.querySelectorAll('.pad button').forEach(b => {
-    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; if (b.dataset.k === 'jump') tap = true; };
-    b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => keys[b.dataset.k] = false;
-    b.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // no long-press selection or callout on iOS
+  // ---- helpers: everything snaps to whole pixels
+  const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const pill = (x, y, w, h, fill, line = INK) => { r(x, y + 1, w, h - 2, line); r(x + 1, y, w - 2, h, line); r(x + 1, y + 1, w - 2, h - 2, fill); };
+  const text = (t, x, y, col = '#f4f4f4', sh = INK) => { g.font = '8px PS'; g.textBaseline = 'alphabetic'; g.fillStyle = sh; g.fillText(t, Math.round(x) + 1, Math.round(y) + 1); g.fillStyle = col; g.fillText(t, Math.round(x), Math.round(y)); };
+  const width = t => t.length * 8;
+  const center = (t, y, col, sh) => text(t, (s.W - width(t)) / 2, y, col, sh);
+  const wrap = (t, max) => { const out = []; let line = ''; for (const wd of t.split(' ')) { if ((line + ' ' + wd).trim().length > max) { out.push(line); line = wd; } else line = (line + ' ' + wd).trim(); } out.push(line); return out; };
+  const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+  const heart = (x, y, on) => HEART.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') r(x + i, y + j, 1, 1, on ? '#e70013' : '#3a3a4a'); }));
+  const ARROW = ['..#..', '.##..', '#####', '.##..', '..#..'];
+  const arrow = (x, y, flip) => ARROW.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') r(x + (flip ? 4 - i : i), y + j, 1, 1, '#f4f4f4'); }));
+
+  // ---- background: Sidi Bou Said in three moods (day, sunset, night), drawn once per size; a grey copy of each lets the town fade and heal
+  const MOODS = [
+    { sky: ['#41a6f6', '#5ab6f7', '#73c8f8'], sea: '#29759c', wave: '#73c8f8', hill: '#4b6e8f', wall: '#f4f4f4', shade: '#d6cdbd', top: '#e6dfd2', dome: '#1f5fd0', door: '#1f5fd0', win: '#1f5fd0', ground: '#e6dfd2', line: '#1f5fd0', tile: '#d6cdbd' },
+    { sky: ['#7a4a9a', '#d0577a', '#ff9d5c'], sea: '#b0527f', wave: '#ffb37a', hill: '#6b3f7a', wall: '#ffe4c9', shade: '#d79a86', top: '#f0c4a8', dome: '#3b5dc9', door: '#3b5dc9', win: '#3b5dc9', ground: '#f0c9a8', line: '#3b5dc9', tile: '#d79a86', sun: 1, shadow: 1 },
+    { sky: ['#14151f', '#1a1c2c', '#29366f'], sea: '#16213e', wave: '#3b5dc9', hill: '#14151f', wall: '#8c9bc2', shade: '#6a78a3', top: '#7a88b2', dome: '#29366f', door: '#29366f', win: '#ffcd25', ground: '#3b4066', line: '#3b5dc9', tile: '#2f3354', stars: 1, moon: 1 }
+  ];
+  function makeBg(w, h, m) {
+    const P = MOODS[m], o = document.createElement('canvas'); o.width = w; o.height = h; const q = o.getContext('2d'); q.imageSmoothingEnabled = false;
+    const R = (x, y, ww, hh, col) => { q.fillStyle = col; q.fillRect(Math.round(x), Math.round(y), ww, hh); };
+    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const gy = h - GROUND, horizon = Math.round(gy * .5);
+    [[P.sky[0], 0], [P.sky[1], .18], [P.sky[2], .34]].forEach(([col, f]) => R(0, Math.round(horizon * f), w, horizon, col));
+    if (P.stars) for (let i = 0; i < w / 6; i++) R(rnd() * w, rnd() * horizon * .8, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i % 3 ? '#f4f4f4' : '#ffcd75');
+    if (P.moon) { q.fillStyle = '#f4f4f4'; q.beginPath(); q.arc(w * .82, horizon * .32, 10, 0, 7); q.fill(); q.fillStyle = P.sky[0]; q.beginPath(); q.arc(w * .82 + 5, horizon * .32 - 3, 9, 0, 7); q.fill(); }
+    if (P.sun) { q.fillStyle = '#ffd27a'; q.beginPath(); q.arc(w * .72, horizon - 4, 14, 0, 7); q.fill(); }
+    R(0, horizon, w, gy - horizon, P.sea);
+    for (let i = 0; i < w / 5; i++) R(rnd() * w, horizon + 4 + rnd() * (gy - horizon - 8), 2 + (i % 4), 1, P.wave);
+    if (P.sun) R(w * .72 - 6, horizon + 2, 12, 2, '#ffd27a'), R(w * .72 - 10, horizon + 7, 20, 2, '#ffb37a');
+    q.fillStyle = P.hill; q.beginPath(); q.moveTo(w * .55, horizon); q.lineTo(w * .7, horizon - 16); q.lineTo(w * .8, horizon - 10); q.lineTo(w * .95, horizon - 20); q.lineTo(w, horizon); q.fill();
+    for (let x = -6; x < w;) {
+      const bw = 28 + (rnd() * 18 | 0), bh = 30 + (rnd() * 36 | 0), top = gy - bh;
+      if (P.shadow) R(x + bw, gy, Math.round(bh * .45), 4, 'rgba(60,20,70,.35)'); // long shadows on the ground
+      R(x, top, bw, bh, P.wall); R(x + bw - 5, top, 5, bh, P.shade); R(x, top, bw, 2, P.top);
+      if (rnd() > .55) { R(x + bw / 2 - 8, top - 8, 16, 8, P.dome); R(x + bw / 2 - 5, top - 11, 10, 3, P.dome); R(x + bw / 2 - 1, top - 14, 2, 3, '#14151f'); }
+      R(x + 5, gy - 18, 9, 18, '#14151f'); R(x + 6, gy - 17, 7, 17, P.door); R(x + 9, gy - 17, 1, 17, '#14151f');
+      for (let wy = top + 8; wy < gy - 26; wy += 14) { R(x + bw - 16, wy, 7, 8, P.win); R(x + bw - 13, wy, 1, 8, P.wall); }
+      if (rnd() > .5) for (let i = 0; i < 5; i++) R(x + 15 + (i * 3), gy - 3 - (i * 7 % 5), 2, 2, i % 2 ? '#ff5fa2' : '#38b764');
+      x += bw + 2 + (rnd() * 4 | 0);
+    }
+    R(0, gy, w, GROUND, P.ground); R(0, gy, w, 3, P.line);
+    for (let row = 0; row < 2; row++) for (let x = row * 8; x < w; x += 16) R(x + 1, gy + 5 + row * 5, 14, 3, P.tile);
+    // grey copy: the same picture without colour
+    const gc = document.createElement('canvas'); gc.width = w; gc.height = h; const gq = gc.getContext('2d'), d = q.getImageData(0, 0, w, h), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const l = Math.round(a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11 + 20); a[i] = a[i + 1] = a[i + 2] = Math.min(255, l * .9 + 18); }
+    gq.putImageData(d, 0, 0); return { col: o, gray: gc };
+  }
+
+  // ---- enemies: each drawn twice, the crime and its fix. x/y is the top left corner
+  const art = {
+    comic(x, y, t, e, fix) { pill(x, y, 30, 15, fix ? '#f4f4f4' : '#ffd23f'); r(x + 3, y + 15, 3, 3, INK); r(x + 4, y + 14, 2, 2, fix ? '#f4f4f4' : '#ffd23f');
+      [...'Hi!'].forEach((ch, i) => text(ch, x + 4 + i * 8, y + 11 + (fix || rm ? 0 : Math.round(Math.sin(t * 8 + i * 2))), fix ? INK : i % 2 ? '#e2007a' : '#3b5dc9', fix ? '#f4f4f4' : '#ffd23f')); },
+    gray(x, y, t, e, fix) { pill(x, y, 30, 18, fix ? INK : '#9a9a9a', fix ? '#f4f4f4' : '#6e6e6e'); [[4, 22], [8, 16], [12, 20]].forEach(([dy, w]) => r(x + 4, y + dy, w, 2, fix ? '#f4f4f4' : '#a7a7a7')); if (!fix) text('?', x + 21, y + 14, '#a3a3a3', '#9a9a9a'); },
+    button(x, y, t, e, fix) { pill(x, y, 32, 20, '#f4f4f4'); for (let i = 2; i < 18; i += 4) r(x + 16, y + i, 1, 2, fix ? '#38b764' : '#e70013'); pill(fix ? x + 9 : x + 22, fix ? y + 6 : y + 11, 14, 8, fix ? '#38b764' : '#3b5dc9'); r((fix ? x + 12 : x + 25), fix ? y + 9 : y + 14, 8, 2, '#f4f4f4'); },
+    fonts(x, y, t, e, fix) { pill(x, y, 32, 22, '#f4f4f4'); const cols = ['#14151f', '#e70013', '#3b5dc9', '#38b764', '#e2007a', '#ef7d57'];
+      for (let i = 0; i < 17; i++) fix ? r(x + 3 + (i % 3) * 9, y + 3 + (i / 3 | 0) * 3, 8, 1, INK) : r(x + 3 + (i % 3) * 9, y + 3 + (i / 3 | 0) * 3, 3 + i * 7 % 6, 1 + i % 2, cols[i % 6]); r(x + 12, y + 22, 8, 2, INK); r(x + 8, y + 24, 16, 2, INK); },
+    logo(x, y, t, e, fix) { const hw0 = fix ? 7 : 18; for (let j = 0; j < 14; j++) { const hw = Math.round(Math.sqrt(1 - ((j - 6.5) / 7) ** 2) * hw0); r(x + 18 - hw, y + j, hw * 2, 1, j < 1 || j > 12 ? INK : '#ffcd25'); }
+      if (fix) { r(x + 16, y + 4, 4, 6, '#e70013'); r(x + 14, y + 6, 8, 2, '#e70013'); } else { r(x + 4, y + 6, 2, 2, INK); r(x + 30, y + 6, 2, 2, INK); r(x + 14, y + 4, 8, 6, '#e70013'); r(x + 10, y + 6, 16, 2, '#e70013'); } },
+    icon(x, y, t, e, fix) { const home = (dx, dy, a) => { g.globalAlpha = a; r(x + dx + 4, y + dy + 10, 14, 10, '#3b5dc9'); for (let i = 0; i < 6; i++) r(x + dx + 11 - i * 2 - 1, y + dy + 4 + i, 2 + i * 4, 1, '#3b5dc9'); r(x + dx + 9, y + dy + 14, 4, 6, '#f4f4f4'); };
+      if (fix) { home(0, 0, 1); g.globalAlpha = 1; r(x + 4, y + 10, 14, 1, INK); } else { [[-2, 0], [2, 0], [0, -2], [0, 2]].forEach(([dx, dy]) => home(dx, dy, .28)); home(0, 0, .55); g.globalAlpha = 1; } },
+    rainbow(x, y, t, e, fix) { pill(x, y, 30, 20, '#f4f4f4'); (fix ? ['#c6d8f5', '#bcd0f0', '#b2c8eb', '#a8c0e6', '#9eb8e1', '#94b0dc'] : ['#e70013', '#ff9d5c', '#ffcd25', '#38b764', '#41a6f6', '#8b4fd6']).forEach((col, i) => r(x + 2, y + 2 + i * 3, 26, 3, col)); if (!fix) { r(x + 24, y + 4, 2, 2, '#f4f4f4'); r(x + 6, y + 12, 2, 2, '#f4f4f4'); } },
+    boss(x, y, t, e, fix) { pill(x, y, 88, 38, fix ? '#a7f070' : '#f4f4f4'); r(x + 30, y + 38, 8, 3, INK); r(x + 31, y + 37, 6, 3, fix ? '#a7f070' : '#f4f4f4'); r(x + 32, y + 41, 4, 3, INK);
+      const lines = fix ? ['Perfect,', 'no', 'changes!'] : [['Make the', 'logo', 'bigger!'], ['Can you', 'make it', 'pop?'], ['Just one', 'small', 'change']][Math.floor(e.age / 2.5) % 3];
+      lines.forEach((ln, i) => text(ln, x + 44 - width(ln) / 2, y + 12 + i * 10, !fix && i === 2 ? '#e70013' : INK, fix ? '#a7f070' : '#f4f4f4'));
+      if (!fix) { const hp = SPEC.boss.hp; text('CLIENT FEEDBACK', x + 44 - 60, y - 9, '#ffcd75'); r(x, y - 7, 88, 5, INK); r(x + 1, y - 6, Math.round(86 * e.hp / hp), 3, '#e70013'); } }
+  };
+  const icon = (kind, k) => { // a small canvas with the fixed version, for the rulebook cards
+    const sp = SPEC[kind], cv = document.createElement('canvas'); cv.width = sp.w + 4; cv.height = sp.h + 4; const old = g; g = cv.getContext('2d');
+    art[kind](2, 2, 0, { hp: 0, age: 0 }, true); g = old; cv.style.width = cv.width * k + 'px'; cv.style.height = cv.height * k + 'px'; return cv;
+  };
+  const puArt = {
+    grid(x, y) { r(x, y, 14, 14, INK); r(x + 1, y + 1, 12, 12, '#f4f4f4'); [4, 8].forEach(o => { r(x + o, y + 1, 1, 12, '#41a6f6'); r(x + 1, y + o, 12, 1, '#41a6f6'); }); r(x + 5, y + 5, 3, 3, '#e70013'); },
+    pal(x, y) { r(x + 2, y, 10, 14, INK); r(x, y + 2, 14, 10, INK); r(x + 2, y + 1, 10, 12, '#f4f4f4'); r(x + 1, y + 3, 12, 8, '#f4f4f4'); [['#e70013', 3, 3], ['#ffcd25', 8, 3], ['#38b764', 3, 8], ['#3b5dc9', 8, 8]].forEach(([c2, a, b]) => r(x + a, y + b, 3, 3, c2)); }
+  };
+
+  // ---- one frame
+  function layer(m, a) { // one mood of the town: its colours, and its grey copy while the town is hurt
+    g.globalAlpha = a; g.drawImage(bgs[m].col, 0, 0);
+    if (satD < .995) { g.globalAlpha = a * (1 - satD); g.drawImage(bgs[m].gray, 0, 0); }
+    g.globalAlpha = 1;
+  }
+  function draw(t) {
+    const w = wave(s.t), want = w - 1;
+    if (want !== mood) { prevMood = mood; mood = want; moodAt = t; }
+    satD = rm ? s.sat : satD + (s.sat - satD) * Math.min(1, .08 + (s.sat > satD ? .04 : 0));
+    const sx = shake > 0 && !rm ? Math.round((Math.random() - .5) * 3) : 0, sy = shake > 0 && !rm ? Math.round((Math.random() - .5) * 3) : 0;
+    g.fillStyle = INK; g.fillRect(0, 0, s.W, s.H);
+    g.save(); g.translate(sx, sy);
+    const fade = rm ? 1 : Math.min(1, (t - moodAt) / .9);
+    if (fade < 1) layer(prevMood, 1);
+    layer(mood, fade);
+    if (!rm && mood < 2) { g.fillStyle = mood ? '#ffe4c9' : '#f4f4f4'; for (let i = 0; i < 3; i++) { const x = ((i * 120 + t * 5) % (s.W + 60)) - 40, y = 10 + i * 14; g.fillRect(Math.round(x), y + 4, 30, 6); g.fillRect(Math.round(x) + 6, y, 14, 6); } }
+    const gy = s.H - GROUND;
+    splats.forEach(p => { g.globalAlpha = .55 * (1 - satD * .3); for (let i = 0; i < 7; i++) r(p.x + (i * 5 % 11) - 5, p.y + (i * 3 % 7), 4 + i % 3 * 2, 3 + i % 2 * 2, '#6e6e6e'); g.globalAlpha = 1; });
+    for (const u of s.pu) puArt[u.kind](Math.round(u.x - 7), Math.round(u.y));
+    for (const e of s.en) {
+      art[e.kind](Math.round(e.x - e.w / 2), Math.round(e.y), t, e, false);
+      if (!rm && s.t - e.hit < .09) { g.globalAlpha = .6; r(e.x - e.w / 2, e.y, e.w, e.h, '#fff'); g.globalAlpha = 1; }
+    }
+    // a kill: the crime turns into its fix, with a flash, and stays a moment
+    fixes = fixes.filter(f => t - f.t < .5);
+    for (const f of fixes) { const a = t - f.t, sp = SPEC[f.kind]; if (a > .4 && !rm && ((a * 30 | 0) & 1)) continue; art[f.kind](Math.round(f.x - sp.w / 2), Math.round(f.y), t, { hp: 0, age: 0 }, true); if (!rm && a < .08) { g.globalAlpha = .8; r(f.x - sp.w / 2 - 3, f.y - 3, sp.w + 6, sp.h + 6, '#fff'); g.globalAlpha = 1; } }
+    s.bul.forEach(b => b.beam ? (r(b.x - 16, b.y, 32, 8, '#73eff7'), r(b.x - 16, b.y, 32, 2, '#fff')) : (r(b.x - 1, b.y, 2, 6, '#ffcd25'), r(b.x - 1, b.y, 2, 2, '#fff')));
+    const moving = (keys.left || keys.right) && playing;
+    if (keys.left) face = -1; else if (keys.right) face = 1;
+    const winceOn = wince > 0, f = cheer > 0 ? 6 + (rm ? 0 : (t * 6 | 0) % 2) : firing > 0 ? 5 : moving && !rm ? 1 + (t * 10 | 0) % 3 : 0;
+    g.save(); g.translate(Math.round(s.hx) + (winceOn && !rm ? (t * 40 | 0) % 2 : 0), gy - 45); g.scale(face, 1);
+    if (winceOn) g.drawImage(hero, 0, 0, 36, 46, -18, 5, 36, 41); else g.drawImage(hero, f * 36, 0, 36, 46, -18, 0, 36, 46);
+    g.restore();
+    if (winceOn) { text('!', s.hx - 3, gy - 50, '#e70013'); r(s.hx + 12, gy - 38, 2, 3, '#73eff7'); }
+    if (cheer > 0 && !rm) { r(s.hx - 22, gy - 48, 3, 3, '#ffcd25'); r(s.hx + 20, gy - 44, 3, 3, '#a7f070'); }
+    // power-up beam glow, explosions and points
+    if (playing && s.t < s.beamUntil) r(s.hx - 16, gy - 4, 32, 2, '#73eff7');
+    fx = fx.filter(p => t - p.t < (p.k === 'pts' ? .9 : .45));
+    for (const p of fx) {
+      const a = t - p.t;
+      if (p.k === 'pts') text('+' + p.v, p.x - 12, p.y - (rm ? 0 : a * 22), '#a7f070');
+      else { if (!rm && a < .1) { g.globalAlpha = 1 - a * 10; r(p.x - 6, p.y - 6, 12, 12, '#fff'); g.globalAlpha = 1; }
+        for (let i = 0; i < (p.big ? 22 : 10); i++) { const ang = i * 2.4, sp = (p.big ? 70 : 42) * (.5 + i % 3 * .3), d = rm ? 6 : a * sp; r(p.x + Math.cos(ang) * d, p.y + Math.sin(ang) * d, 3, 3, ['#ffcd25', '#ef7d57', '#f4f4f4', '#e70013'][i % 4]); } }
+    }
+    // the purple pulse while the boss is on
+    if (w === 3 && playing && !s.done) { g.globalAlpha = rm ? .14 : .1 + .08 * Math.sin(t * 5); r(0, 0, s.W, s.H, '#8b4fd6'); g.globalAlpha = 1; }
+    g.restore();
+    // hud
+    for (let i = 0; i < 3; i++) heart(4 + i * 9, 4, i < s.hearts);
+    text(String(s.score).padStart(6, '0'), 38, 11);
+    if (mult(s.combo) > 1) text('x' + mult(s.combo), 90, 11, '#73eff7');
+    text('WAVE ' + w + '/3', s.W - 68, 11, '#ffcd75');
+    if (s.banner && s.t >= s.banner.from && s.t < s.banner.until) {
+      const ln = wrap(s.banner.text, Math.floor((s.W - 16) / 8)), bw = Math.max(...ln.map(width)) + 12, bh = ln.length * 10 + 8, bx = Math.round((s.W - bw) / 2);
+      pill(bx, 22, bw, bh, INK, '#f4f4f4'); ln.forEach((l, i) => text(l, bx + 6, 22 + 14 + i * 10, '#ffcd75'));
+    }
+    toasts = toasts.filter(q => t - q.t < 1.3);
+    toasts.forEach(q => center(q.text, s.H * .24 - (rm ? 0 : (t - q.t) * 6), q.col));
+    const ws = [0, 11, 24][w - 1];
+    if (playing && w > 1 && s.t - ws < 1.2) center(w === 3 ? 'BOSS!' : 'WAVE ' + w, s.H * .38, '#ffcd75');
+    if (s.hearts === 0 && s.t < s.keepUntil) center('Keep going!', s.H * .64, '#a7f070');
+    else if (s.hearts === 0 && playing) text('Keep going!', 4, 24, '#a7f070');
+    // the start hint, 3 seconds
+    if (playing && t - startedAt < 3) {
+      const l2 = coarse ? 'Use the buttons' : '   move  ·  SPACE shoot', l1 = coarse ? 'Auto-fire is ON' : null, bw = width(l2) + 16, bx = Math.round((s.W - bw) / 2), by = Math.round(s.H * .3);
+      pill(bx, by, bw, l1 ? 30 : 20, INK, '#f4f4f4');
+      if (l1) { center(l1, by + 12, '#a7f070'); center(l2, by + 24, '#f4f4f4'); }
+      else { arrow(bx + 8, by + 7, true); arrow(bx + 17, by + 7, false); text(l2, bx + 8, by + 14, '#f4f4f4'); }
+    }
+  }
+
+  // ---- input
+  const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'fire' };
+  for (const [ev, v] of [['keydown', true], ['keyup', false]]) addEventListener(ev, e => {
+    if (e.code === 'Escape' && playing) { e.preventDefault(); $('skip').click(); return; }
+    if (!playing || !map[e.code]) return;
+    e.preventDefault(); keys[map[e.code]] = v;
   });
-  for (const el of [c, document.querySelector('.pad')]) el.addEventListener('contextmenu', e => e.preventDefault());
-  // every way into the portfolio (finish button and both skip links) goes through the door
-  document.querySelectorAll('a[href^="index.html"]').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); closeDoor(a.href); }));
-  $('go').onclick = () => { $('start').hidden = true; onTitle = false; introAt = performance.now() / 1000; $('go').blur(); };
+  addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = false));
+  document.querySelectorAll('.pad button[data-k]').forEach(b => {
+    const k = b.dataset.k, on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} keys[k] = true; b.classList.add('on'); }, off = () => { keys[k] = false; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+    b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  });
+  $('auto').setAttribute('aria-pressed', auto);
+  $('auto').onclick = () => { auto = !auto; $('auto').setAttribute('aria-pressed', auto); };
+  c.addEventListener('contextmenu', e => e.preventDefault());
 
-  const box = (x, y, w, h, fill, line = '#14151f') => { g.fillStyle = line; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 1, y + 1, w - 2, h - 2); };
-  const disc = (x, y, rx, ry, fill, a = 0, b = Math.PI * 2) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, 0, a, b); g.fill(); };
-  const flowers = (cx, cy) => { for (let i = 0; i < 46; i++) { g.fillStyle = ['#e8468f', '#c22c72', '#ff7ab5', '#38b764'][i % 4]; g.fillRect(cx + (i * 37 % 29) - 14, cy + (i * 53 % 17) - 8, 3, 3); } };
-  const win = (x, y) => { box(x, y, 11, 14, '#1f5fd0'); g.fillStyle = '#4f8ae8'; for (let i = 3; i < 12; i += 3) g.fillRect(x + 2, y + i, 7, 1); };
-  const door = (x, y) => { disc(x + 11, y + 11, 11, 11, '#1f5fd0', Math.PI, 0); box(x, y + 11, 22, G - y - 11, '#1f5fd0'); g.fillStyle = '#14151f'; g.fillRect(x + 11, y + 2, 1, G - y - 3); for (let yy = y + 9; yy < G - 3; yy += 6) for (const xx of [3, 7, 14, 18]) g.fillRect(x + xx, yy, 1, 2); };
-  const house = (x, y, w, dome, deco) => {
-    if (dome) disc(x + w / 2, y, 14, 14, '#f4f4f4', Math.PI, 0);
-    box(x, y, w, G - y, '#f4f4f4'); g.fillStyle = '#cfd6e4'; g.fillRect(x + w - 7, y + 1, 6, G - y - 2);
-    box(x - 2, y - 3, w + 4, 4, '#f4f4f4'); win(x + 8, y + 12); if (w > 50) win(x + w - 24, y + 12);
-    if (w > 55) door(x + 16, 116); if (deco) flowers(x + w - 8, y + 4);
+  // ---- flow: start, play, rulebook, and the door into the site; skip works at every moment
+  const save = () => { try { sessionStorage.setItem('gameScore', String(s.score)); } catch (e) {} };
+  document.querySelectorAll('a[href^="index.html"]').forEach(a => a.addEventListener('click', e => {
+    save(); playing = false;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); window.closeDoor ? closeDoor(a.href) : (location.href = a.href);
+  }));
+  $('go').onclick = () => {
+    playing = true; $('start').hidden = true; $('skip').hidden = false; $('pad').hidden = !coarse; size(); lastT = performance.now(); startedAt = lastT / 1000;
   };
-  // Figma mark on a gold coin; squash on x to spin
-  const coin = (x, y, sx) => {
-    g.save(); g.translate(x, y); g.scale(sx, 1);
-    disc(0, 0, 9.5, 9.5, '#b86f0b'); disc(0, 0, 8.5, 8.5, '#ffcd25'); disc(0, 0, 6.5, 6.5, '#fff3b0');
-    ['#f24e1e', '#ff7262', '#a259ff', '#1abcfe', '#0acf83'].forEach((col, i) => { g.fillStyle = col; g.fillRect(-3 + (i % 2) * 3, -5 + (i >> 1) * 3, 3, 3); });
-    g.restore();
-  };
-  const text = (t, x, y) => { g.font = '8px PS'; g.fillStyle = '#14151f'; g.fillText(t, x + 1, y + 1); g.fillStyle = '#f4f4f4'; g.fillText(t, x, y); };
-  const houses = [[0, 70, 64, true, true], [72, 108, 46], [300, 92, 60, false, true], [500, 74, 68, true], [800, 104, 44], [860, 80, 60, true, true], [1090, 100, 48], [1210, 90, 56, false, true], [1430, 62, 110, true, true]];
-
-  // Tunisian flag, drawn once and then rippled column by column
-  const flag = document.createElement('canvas'); flag.width = 60; flag.height = 40;
-  (() => {
-    const f = flag.getContext('2d'), dot = (x, y, r, col) => { f.fillStyle = col; f.beginPath(); f.arc(x, y, r, 0, 7); f.fill(); };
-    f.fillStyle = '#e70013'; f.fillRect(0, 0, 60, 40);
-    dot(30, 20, 10, '#fff'); dot(30, 20, 7.5, '#e70013'); dot(32, 20, 6, '#fff');
-    f.fillStyle = '#e70013'; f.beginPath();
-    for (let i = 0; i < 10; i++) { const a = Math.PI + i * Math.PI / 5, r = i % 2 ? 1.9 : 4.6; f.lineTo(33 + Math.cos(a) * r, 20 + Math.sin(a) * r); }
-    f.fill();
-  })();
-
-  const titleCv = document.createElement('canvas');
-  const big = () => ({ x: Math.round(W * .03), y: 34, s: 3 }); // the waving hero, left side
-  function title(time) {
-    titleCv.width = W; titleCv.height = c.height; g = titleCv.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(0, top);
-    [['#2f6fd0', 0], ['#3f8fe8', 30], ['#63b4f4', 56], ['#ffcd9a', 80]].forEach(([col, y]) => { g.fillStyle = col; g.fillRect(0, y, W, 180 - y); });
-    sky('#2f6fd0', time);
-    disc(W * .58, 92, 16, 16, '#fff3b0');
-    g.fillStyle = '#f4f4f4';
-    for (let i = 0; i < 4; i++) { const x = ((i * 130 + time * 5) % (W + 60)) - 40, y = 10 + i * 31 % 40; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
-    g.fillStyle = '#5b6f9e'; g.beginPath(); [[0, 100], [W * .3, 72], [W * .38, 82], [W * .48, 66], [W * .75, 100]].forEach(p => g.lineTo(...p)); g.fill(); // Bou Kornine
-    g.fillStyle = '#1f6f9c'; g.fillRect(0, 100, W, 80);
-    g.fillStyle = '#8fd3f4'; for (let i = 0; i < 70; i++) g.fillRect((i * 83 + time * (i % 3 + 1) * 3) % W, 103 + i * 31 % 50, 2 + i % 5, 1);
-    // the village climbing the hill on the right
-    const village = [[-150, 92, 40, true], [-118, 108, 36], [-90, 70, 46, true], [-52, 88, 56], [-100, 124, 50], [-40, 56, 40, true]];
-    village.forEach(([dx, y, w, dome]) => {
-      const x = W + dx;
-      if (dome) disc(x + w / 2, y, 12, 12, dome && w > 42 ? '#1f5fd0' : '#f4f4f4', Math.PI, 0);
-      box(x, y, w, 170 - y, '#f4f4f4'); g.fillStyle = '#cfd6e4'; g.fillRect(x + w - 7, y + 1, 6, 168 - y);
-      box(x - 2, y - 3, w + 4, 4, '#f4f4f4'); win(x + 7, y + 10);
-    });
-    door(W - 34, 116); flowers(W - 14, 60); flowers(W - 92, 72); flowers(W - 46, 92);
-    // flag on its pole
-    const fx = W - 112, fy = 14;
-    g.fillStyle = '#14151f'; g.fillRect(fx - 3, fy - 3, 3, 62); disc(fx - 1.5, fy - 4, 3, 3, '#ffcd25');
-    for (let i = 0; i < 60; i += 2) g.drawImage(flag, i, 0, 2, 40, fx + i, fy + Math.round(Math.sin(time * 4 - i / 9) * 2 * i / 60), 2, 40);
-    // terrace
-    box(-1, 164, W + 2, 17 + below, '#e6dfd2'); box(-1, 164, W + 2, 4, '#1f5fd0');
-    for (let y = 171, row = 0; y < 180 + below; y += 9, row++) for (let x = 4 - row % 2 * 11; x < W; x += 22) box(x, y, 19, 7, '#d6cdbd', '#a89f92');
-    g = main;
+  function finish() {
+    playing = false; Object.keys(keys).forEach(k => keys[k] = false); $('pad').hidden = true; $('skip').hidden = true; save(); size();
+    $('rules').replaceChildren(...Object.keys(SPEC).map(kind => {
+      const d = document.createElement('div'), p = document.createElement('p'); d.className = 'card' + (s.stopped.has(kind) ? '' : ' off'); d.dataset.kind = kind;
+      p.textContent = SPEC[kind].rule; d.append(icon(kind, kind === 'boss' ? 1 : 2), p); return d;
+    }));
+    $('score').textContent = 'SCORE ' + String(s.score).padStart(6, '0'); $('end').hidden = false; $('enter').focus();
   }
-
-  const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
-  const mix = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - p) + parseInt(b.substr(i, 2), 16) * p).toString(16).padStart(2, '0')).join('');
-  const boat = (x, time, sail) => {
-    const y = 128 + Math.round(Math.sin(time * 2 + x) * 2);
-    rect(x + 17, y - 32, 2, 32, '#14151f');
-    g.fillStyle = sail; g.beginPath(); g.moveTo(x + 19, y - 32); g.lineTo(x + 38, y - 6); g.lineTo(x + 19, y - 6); g.fill();
-    g.fillStyle = '#1f5fd0'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 40, y); g.lineTo(x + 32, y + 9); g.lineTo(x + 8, y + 9); g.fill();
-    rect(x + 2, y, 36, 2, '#f4f4f4');
+  const onEvent = (ev, now) => {
+    const t = now / 1000;
+    if (ev.k === 'kill') { fixes.push({ kind: ev.kind, x: ev.x, y: ev.y, t }); fx.push({ k: 'boom', x: ev.x, y: ev.y + SPEC[ev.kind].h / 2, big: ev.big, t }); splats.pop(); if (!rm) { shake = .14; freeze = 3; } }
+    else if (ev.k === 'pts') fx.push({ ...ev, t });
+    else if (ev.k === 'hit') { fx.push({ k: 'boom', x: ev.x, y: ev.y, t }); if (!rm) shake = .06; }
+    else if (ev.k === 'miss') { wince = .5; if (!rm) shake = .14; splats.push({ x: Math.round(ev.x), y: s.H - GROUND - 18 - (splats.length * 11 % 26) }); }
+    else if (ev.k === 'combo') toasts.push({ text: 'PIXEL PERFECT x' + ev.m, col: '#73eff7', t });
+    else if (ev.k === 'pu') toasts.push({ text: ev.kind === 'grid' ? 'GRID BEAM!' : 'SLOW PALETTE!', col: '#ffcd75', t });
   };
-  const gull = (x, y, time) => { const w = Math.round(Math.sin(time * 8 + x) * 2); for (let i = 0; i < 4; i++) { rect(x - i * 2, y - w * i / 3, 2, 2, '#f4f4f4'); rect(x + 2 + i * 2, y - w * i / 3, 2, 2, '#f4f4f4'); } };
-  const palm = x => {
-    for (let y = 0; y < 62; y += 4) rect(x + Math.round(y * y / 900), G - 4 - y, 5, 4, y % 8 ? '#8a5a2b' : '#6e451f');
-    const tx = x + 6, ty = G - 66;
-    for (const [dx, dy] of [[-22, 6], [-18, -8], [0, -14], [18, -8], [22, 6]]) { g.strokeStyle = '#2f9e54'; g.lineWidth = 4; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + dx / 2, ty + dy - 8, tx + dx, ty + dy + 4); g.stroke(); }
-  };
-  const lamp = (x, lit) => { rect(x, 100, 2, 50, '#14151f'); box(x - 4, 92, 10, 10, lit ? '#ffcd25' : '#cfd6e4'); rect(x - 5, 89, 12, 3, '#14151f'); };
-  const sign = (x, label) => { rect(x + 2, 132, 3, 18, '#6e451f'); g.font = '8px PS'; const w = Math.ceil(g.measureText(label).width) + 10; box(x + 3 - w / 2, 118, w, 15, '#8a5a2b'); g.fillStyle = '#f4f4f4'; g.fillText(label, x + 8 - w / 2, 129); };
-  const awning = (x, y, w, a, b) => { for (let i = 0; i < w; i += 8) { rect(x + i, y, 8, 10, i % 16 ? b : a); disc(x + i + 4, y + 10, 4, 3, i % 16 ? b : a, 0, Math.PI); } };
-  const cafe = x => {
-    box(x, 66, 150, 84, '#f4f4f4'); box(x - 3, 62, 156, 6, '#f4f4f4');
-    box(x + 24, 72, 102, 14, '#1f5fd0'); g.font = '8px PS'; g.fillStyle = '#f4f4f4'; g.fillText('CAFE SIDI', x + 39, 83);
-    for (const dx of [14, 62, 112]) { disc(x + dx + 12, 112, 12, 12, '#123a86', Math.PI, 0); box(x + dx, 112, 24, 38, '#1f5fd0'); }
-    awning(x + 4, 90, 144, '#1f5fd0', '#f4f4f4');
-    for (const dx of [36, 88]) { rect(x + dx, 136, 18, 3, '#14151f'); rect(x + dx + 8, 139, 2, 11, '#14151f'); box(x + dx + 6, 129, 6, 7, '#d98e2b'); rect(x + dx + 8, 127, 2, 2, '#38b764'); }
-  };
-  const stall = (x, col) => {
-    rect(x, 92, 3, 58, '#6e451f'); rect(x + 61, 92, 3, 58, '#6e451f'); awning(x - 4, 84, 72, col, '#ffcd75');
-    for (let i = 0; i < 3; i++) { box(x + 7 + i * 18, 102, 14, 26, ['#c0392b', '#1f5fd0', '#2f9e54'][i]); rect(x + 9 + i * 18, 110, 10, 3, '#ffcd75'); rect(x + 9 + i * 18, 118, 10, 3, '#f4f4f4'); }
-    for (let i = 0; i < 4; i++) { disc(x + 10 + i * 15, 144, 6, 6, '#b55a37'); rect(x + 7 + i * 15, 135, 6, 4, '#8a3f24'); }
-  };
-  const cage = (x, y) => { g.strokeStyle = '#f4f4f4'; g.lineWidth = 1; disc(x, y, 9, 9, '#1f5fd0', Math.PI, 0); for (let i = -8; i <= 8; i += 4) rect(x + i, y, 1, 14, '#f4f4f4'); rect(x - 9, y + 13, 19, 3, '#1f5fd0'); rect(x, y - 13, 1, 4, '#f4f4f4'); };
-  const lighthouse = x => {
-    for (let i = 0; i < 6; i++) rect(x + i, G - 14 - i * 14, 30 - i * 2, 14, i % 2 ? '#f4f4f4' : '#e70013');
-    box(x + 5, G - 96, 20, 12, '#ffcd25'); disc(x + 15, G - 96, 11, 9, '#14151f', Math.PI, 0);
-  };
-  const bunting = (x0, x1, y) => { for (let x = x0; x < x1; x += 14) { const yy = y + Math.round(Math.sin((x - x0) / (x1 - x0) * Math.PI) * 10); rect(x, yy, 14, 1, '#14151f'); g.fillStyle = (x / 14 | 0) % 2 ? '#e70013' : '#f4f4f4'; g.beginPath(); g.moveTo(x + 2, yy + 1); g.lineTo(x + 12, yy + 1); g.lineTo(x + 7, yy + 11); g.fill(); } };
-  const cat = (x, dir, time, col) => {
-    const bob = (time * 8 | 0) % 2;
-    disc(x, G - 7, 9, 5, col); disc(x + dir * 9, G - 11, 5, 5, col);
-    for (const e of [-3, 2]) rect(x + dir * 9 + e, G - 18, 2, 3, col);
-    rect(x + dir * 11, G - 12, 2, 2, '#14151f'); rect(x - dir * 11, G - 15, 2, 8, col);
-    for (const l of [-6, -1, 4]) rect(x + l, G - 3, 2, 3 - (bob && l === -1 ? 1 : 0), col);
-  };
-
-  let crop = 0; // art px cut off the left edge by the portrait cover box
-  const shop = (x, label, col, near, time) => {
-    const L = x - 42;
-    box(L, G - 66, 84, 66, '#f4f4f4'); rect(L + 1, G - 65, 82, 3, col);
-    box(L - 4, G - 84, 92, 18, col); g.font = '8px PS'; const w = g.measureText(label).width; g.fillStyle = '#14151f'; g.fillText(label, Math.round(x - w / 2) + 1, G - 71); g.fillStyle = '#f4f4f4'; g.fillText(label, Math.round(x - w / 2), G - 72);
-    for (let i = 0; i < 6; i++) rect(L + 4 + i * 13, G - 62, 7, 5, i % 2 ? '#f4f4f4' : col); // awning
-    box(L + 6, G - 52, 24, 22, '#14151f', '#14151f');
-    if (label === 'SCREENS') { rect(L + 8, G - 50, 20, 14, '#41a6f6'); rect(L + 10, G - 47, 9, 2, '#f4f4f4'); rect(L + 10, G - 43, 14, 2, '#ffcd25'); rect(L + 15, G - 36, 6, 4, '#a89f92'); }
-    if (label === 'MARKS') { disc(L + 18, G - 41, 8, 8, '#e0913a'); rect(L + 13, G - 40, 10, 5, '#8a3a1a'); rect(L + 14, G - 45, 2, 2, '#14151f'); rect(L + 20, G - 45, 2, 2, '#14151f'); }
-    if (label === 'POSTERS') { rect(L + 9, G - 50, 18, 20, '#e70013'); rect(L + 9, G - 44, 18, 4, '#14151f'); rect(L + 12, G - 36, 12, 2, '#f4f4f4'); }
-    box(L + 56, G - 34, 16, 34, '#6e451f'); rect(L + 68, G - 17, 2, 2, '#ffcd25');
-    if (near) { const b = Math.round(Math.sin(time * 8) * 1.5); text('\u25B2 ENTER', Math.round(x + 22 - 17), G - 38 + b); }
-  };
-  const coffee = x => { rect(x, G - 14, 22, 14, '#6e451f'); rect(x - 2, G - 16, 26, 3, '#8a5a2b'); rect(x + 6, G - 28, 10, 12, '#f4f4f4'); rect(x + 16, G - 25, 4, 6, '#f4f4f4'); rect(x + 7, G - 28, 8, 2, '#6e451f'); rect(x + 9, G - 33, 2, 4, '#d6cdbd'); rect(x + 13, G - 35, 2, 5, '#d6cdbd'); };
-  const camera = x => { rect(x + 8, G - 14, 2, 14, '#14151f'); rect(x + 3, G - 3, 12, 3, '#14151f'); box(x, G - 28, 18, 13, '#3a3a4a'); disc(x + 9, G - 21, 4, 4, '#14151f'); disc(x + 9, G - 21, 2, 2, '#41a6f6'); rect(x + 12, G - 31, 5, 3, '#e70013'); };
-  const dumbbell = x => { rect(x, G - 10, 3, 10, '#14151f'); rect(x + 3, G - 8, 2, 6, '#3a3a4a'); rect(x + 5, G - 6, 12, 2, '#a89f92'); rect(x + 17, G - 8, 2, 6, '#3a3a4a'); rect(x + 19, G - 10, 3, 10, '#14151f'); };
-  function draw(cam, time, showHero) {
-    const dusk = Math.max(0, Math.min(1, (cam - 600) / 500));
-    rect(0, 0, W, 180, mix('#41a6f6', '#5b3f8c', dusk)); rect(0, 56, W, 24, mix('#5ab6f7', '#b0527f', dusk)); rect(0, 80, W, 24, mix('#73c8f8', '#ff9d5c', dusk));
-    sky(mix('#41a6f6', '#5b3f8c', dusk), time);
-    disc(W - 47, 29 + dusk * 62, 11 + dusk * 5, 11 + dusk * 5, mix('#ffcd75', '#ffe08a', dusk));
-    g.fillStyle = '#f4f4f4';
-    for (let i = 0; i < 10; i++) { const x = i * 120 + 30 - cam * .2, y = 16 + i * 29 % 38; g.fillRect(x, y + 5, 36, 7); g.fillRect(x + 7, y, 15, 7); g.fillRect(x + 20, y + 2, 12, 6); }
-    g.fillStyle = '#4b6e8f';
-    for (let i = 0; i < 5; i++) { const x = i * 340 + 160 - cam * .35; g.beginPath(); g.moveTo(x, 104); g.lineTo(x + 45, 86); g.lineTo(x + 75, 92); g.lineTo(x + 110, 76); g.lineTo(x + 140, 104); g.fill(); }
-    rect(0, 104, W, 76 + below, mix('#29759c', '#3c3a78', dusk));
-    g.fillStyle = '#73c8f8';
-    for (let i = 0; i < 90; i++) g.fillRect(((i * 83 - cam * .5 + time * (i % 3) * 3) % (W + 20) + W + 20) % (W + 20) - 10, 108 + i * 31 % 70, 2 + i % 5, 1);
-    g.save(); g.translate(-Math.round(cam), 0);
-    // marina
-    boat(360, time, '#f4f4f4'); boat(450, time, '#ff7262'); boat(540, time, '#ffcd75'); boat(600, time, '#f4f4f4');
-    for (let i = 0; i < 4; i++) gull(360 + i * 70 + Math.sin(time + i) * 20, 34 + i * 17 % 30, time);
-    houses.forEach(h => house(...h));
-    // the street: coffee, camera and a dumbbell between the three buildings
-    lamp(130, dusk); palm(190); palm(470); lamp(580, dusk); palm(650); palm(1050); lamp(1120, dusk); palm(1300);
-    coffee(540); camera(930); dumbbell(1000); lamp(1300, 1); lighthouse(1360); bunting(1390, 1500, 46); lamp(1450, 1);
-    SHOPS.forEach(([x, label, , col]) => shop(x, label, col, Math.abs(s.x - x - 22) < 18, time));
-    let from = 0;
-    for (const [a, b] of [...gaps, [END + 200, 0]]) {
-      box(from, G, a - from, 31 + below, '#e6dfd2'); box(from, G, a - from, 5, '#1f5fd0');
-      for (let row = 0; row < 3 + Math.ceil(below / 8); row++) for (let x = from + row % 2 * 8 + 2; x < a - 15; x += 16) box(x, G + 8 + row * 8, 14, 6, '#d6cdbd', '#a89f92');
-      from = b;
-    }
-    ledges.forEach(([x, y, w]) => { box(x, y, w, 9, '#f4f4f4'); g.fillStyle = '#1f5fd0'; g.fillRect(x + 1, y + 1, w - 2, 3); });
-    pots.forEach(([x, y]) => { g.fillStyle = '#14151f'; g.fillRect(x, y, 14, 18); g.fillStyle = '#b55a37'; g.fillRect(x + 1, y + 1, 12, 16); flowers(x + 7, y - 2); });
-    for (const cx of [225, 690, 1250]) { // sleeping cats
-      disc(cx + 9, G - 4, 10, 4, '#e0913a'); disc(cx + 18, G - 6, 5, 5, '#e0913a'); g.fillStyle = '#14151f'; g.fillRect(cx + 16, G - 6, 2, 1); g.fillRect(cx + 20, G - 6, 2, 1); text('z', cx + 24, G - 14 - (time * 2 | 0) % 2 * 3);
-    }
-    springs.forEach(x => { box(x, G - 7, 24, 7, '#e70013'); rect(x + 2, G - 10, 20, 3, '#ffcd75'); rect(x + 5, G - 5, 14, 2, '#f4f4f4'); });
-    foes.forEach((f, i) => {
-      const x = foeX(f, s.t);
-      if (s.squashed.has(i)) { rect(x - 10, G - 3, 20, 3, '#3a3a4a'); return; }
-      cat(x, foeX(f, s.t + .05) > x ? 1 : -1, time, i % 2 ? '#e0913a' : '#3a3a4a');
-    });
-    coins.forEach(([x, y], i) => { if (!s.got.has(i)) coin(x, y + Math.round(Math.sin(time * 4 + i)), Math.max(.2, Math.abs(Math.cos(time * 3 + i)))); });
-    door(END - 4, 116);
-    pops.forEach(p => text(LABELS[p.i], Math.round(p.x - g.measureText(LABELS[p.i]).width / 2), p.y - 12 - (time - p.t) * 18));
-    const f = s.done ? 5 : !s.ground ? 4 : s.vx ? 1 + (time * 10 | 0) % 3 : 0;
-    if (s.vx) face = Math.sign(s.vx);
-    g.translate(Math.round(s.x), Math.round(s.y) - 45); g.scale(face, 1);
-    if (showHero) g.drawImage(hero, f * 36, 0, 36, 46, -15, 0, 36, 46);
-    g.restore();
-    if (!phone.matches) { coin(crop + 14, 14, 1); text(`x ${s.got.size}/${coins.length}`, crop + 28, 18); text(`SHOPS ${seen.size}/${SHOPS.length}`, crop + 84, 18); return; }
-    box(crop + 4, 4 - top, 62, 22, '#1a1c2c', '#f4f4f4'); coin(crop + 16, 15 - top, 1); digits(`${s.got.size}/${coins.length}`, crop + 29, 8 - top);
-    text(`SHOPS ${seen.size}/${SHOPS.length}`, crop + 72, 18 - top);
-  }
-
-  // finish: the camera closes in on the hero, confetti falls and the bubble types itself
-  const say = "Welcome! I'm Fares Manai, 21, a UI/UX and graphic designer from Tunis. I design screens, logos and posters, and I make games. Come see the work.";
-  let doneAt = null;
-  function finish(cam, time) {
-    const t = time - doneAt, p = Math.min(t / .8, 1), e = p * p * (3 - 2 * p);
-    draw(cam, time, false);
-    main.fillStyle = `rgba(26,28,44,${.45 * e})`; main.fillRect(0, -top, W, c.height);
-    for (let i = 0; i < 90; i++) {
-      main.fillStyle = ['#ffcd25', '#e70013', '#1f5fd0', '#f4f4f4', '#3fbf6f'][i % 5];
-      const y = (t * (35 + i % 7 * 9) + i * 53) % 220 - 30;
-      if (t * (35 + i % 7 * 9) + i * 53 > 30) main.fillRect((i * 83 + Math.sin(time * 3 + i) * 6) % W, y, 3, (time * 8 + i & 1) ? 3 : 1);
-    }
-    // alternate between hopping with arms up and waving
-    const wave = p === 1 && (t * 1.2 | 0) % 2, f = wave ? 6 + (time * 6 | 0) % 2 : 5;
-    const hop = p < 1 ? Math.sin(p * Math.PI) * 30 : wave ? 0 : Math.abs(Math.sin(time * 8)) * 10;
-    const k = 1 + 2 * e, x0 = s.x - cam - 15, y0 = s.y - 45, tx = innerWidth < innerHeight ? (W - 108) / 2 : W * .08;
-    main.drawImage(hero, f * 36, 0, 36, 46, Math.round(x0 + (tx - x0) * e), Math.round(y0 + (34 - y0) * e - hop), 36 * k, 46 * k);
-    if (p < 1) return;
-    const n = (t - .8) * 30 | 0;
-    $('typed').textContent = say.slice(0, n); $('untyped').textContent = say.slice(n);
-    if ($('end').hidden) { $('end').hidden = false; $('enter').focus(); }
-  }
-
-  // a building opens a panel inside the game; the street waits behind it
-  const pad = document.querySelector('.pad');
-  function openShop([, , id, , lv, title, blurb, imgs]) {
-    playing = false; Object.keys(keys).forEach(k => keys[k] = false); tap = false; seen.add(id); pad.hidden = true;
-    $('shopLv').textContent = lv; $('shopT').textContent = title; $('shopP').textContent = blurb; $('shopGo').href = 'index.html#' + id;
-    $('shopG').replaceChildren(...imgs.map(([src, cap]) => { const f = document.createElement('figure'), i = new Image(), c = document.createElement('figcaption'); i.src = src; i.alt = cap; c.textContent = cap; f.append(i, c); return f; }));
-    $('shop').hidden = false; $('shopX').focus();
-  }
-  function closeShop() { if ($('shop').hidden) return; $('shop').hidden = true; pad.hidden = false; playing = true; }
-  $('shopX').onclick = closeShop;
-  addEventListener('keydown', e => { if (e.code === 'Escape') closeShop(); });
 
   function loop(now) {
-    const dt = Math.min((now - last) / 1000 || 0, 1 / 30); last = now;
-    const time = now / 1000;
+    const dt = Math.min((now - lastT) / 1000 || 0, 1 / 30); lastT = now;
+    shake = Math.max(0, shake - dt); wince = Math.max(0, wince - dt); cheer = Math.max(0, cheer - dt);
     if (playing) {
-      const before = new Set(s.got);
-      step(s, keys, dt);
-      s.got.forEach(i => { if (!before.has(i)) pops.push({ i, x: coins[i][0], y: coins[i][1], t: time }); });
-      if (s.done) { playing = false; doneAt = time; $('score').textContent = `${s.got.size === coins.length ? 'ALL ' : ''}${s.got.size}/${coins.length} SKILLS: ${[...s.got].sort((a, b) => a - b).map(i => LABELS[i]).join(' · ') || 'none yet, try again!'}`; $('skip').hidden = true; document.querySelector('.pad').hidden = true; }
+      firing = Math.max(0, firing - dt);
+      if (freeze > 0) freeze--; // 2 to 3 frames of hit-stop
+      else {
+        const was = s.fired, k = { left: keys.left, right: keys.right, fire: keys.fire || auto };
+        step(s, k, dt); if (s.fired !== was) firing = .12;
+        for (const ev of s.ev) onEvent(ev, now);
+        const w = wave(s.t); if (w !== lastWave) { lastWave = w; cheer = 1.2; }
+        if (s.done && doneAt === null) { doneAt = now; cheer = 2.2; splats = []; }
+      }
     }
-    if (playing && (keys.jump || tap)) { const d = SHOPS.find(([x]) => Math.abs(s.x - x - 22) < 18); if (d) openShop(d); }
-    tap = false;
-    while (pops.length && time - pops[0].t > 1.2) pops.shift();
-    const cam = Math.max(0, Math.min(s.x - 120, END + 60 - W));
-    size();
-    // portrait cover box: keep the hero on screen and as much road ahead as fits
-    const view = c.clientWidth * c.height / c.clientHeight, cut = getComputedStyle(c).objectFit === 'cover' ? Math.max(0, W - view) : 0;
-    crop = Math.round(Math.max(0, Math.min(cut, s.x - cam - Math.max(24, Math.min(56, view - 110)))));
-    c.style.objectPosition = cut > 1 ? `${-crop * c.clientHeight / c.height}px 0` : '';
-    if (onTitle) {
-      title(time); main.drawImage(titleCv, 0, -top);
-      const b = big();
-      main.drawImage(hero, (6 + (time * 4 | 0) % 2) * 36, 0, 36, 46, b.x, b.y, 36 * b.s, 46 * b.s);
-    } else if (introAt !== null) {
-      // the title breaks into pixel blocks while the hero runs to the start of the level
-      const p = Math.min((time - introAt) / 1.4, 1), b = big();
-      draw(0, time, false); title(time);
-      for (let y = -top; y < 180 + below; y += 10) for (let x = 0; x < W; x += 10)
-        if ((x * 7 + y * 13) % 101 / 101 > p * 1.3 - .3 * x / W) main.drawImage(titleCv, x, y + top, 10, 10, x, y, 10, 10);
-      const k = b.s + (1 - b.s) * p, x = b.x + (s.x - 15 - b.x) * p, y = b.y + (s.y - 45 - b.y) * p - Math.sin(p * Math.PI) * 30;
-      main.drawImage(hero, (1 + (time * 10 | 0) % 3) * 36, 0, 36, 46, Math.round(x), Math.round(y), 36 * k, 46 * k);
-      if (p === 1) { introAt = null; playing = true; $('skip').hidden = false; }
-    } else if (doneAt !== null) finish(cam, time);
-    else draw(cam, time, true);
+    draw(now / 1000);
+    if (doneAt !== null && now - doneAt > 2300 && playing) finish(); // long enough to see the boss fixed and the rule
     requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  size(); (document.fonts ? document.fonts.load('8px PS') : Promise.resolve()).then(() => requestAnimationFrame(loop));
 })();
