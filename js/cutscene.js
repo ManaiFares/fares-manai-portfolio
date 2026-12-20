@@ -82,15 +82,22 @@
 
   // ---- sound: Web Audio blips, no files. The context is made on the first tap; OFF by default, remembered for the session
   const snd={on:sessionStorage.getItem('cutSnd')==='1'};let ctx=null;
-  const audio=()=>{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}if(ctx&&ctx.state==='suspended')ctx.resume();return ctx};
+  let out=null,lastB=0; // out: one master gain + limiter, so overlapping blips and chimes never clip or crackle
+  const audio=()=>{
+    if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();
+      const lim=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.9;out.connect(lim);lim.connect(ctx.destination);
+      ctx.onstatechange=()=>{if(snd.on&&ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})}} // phones suspend it on calls, lock and tab switches
+    if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&snd.on&&ctx)ctx.resume().catch(()=>{})});
   function beep(f,d,v,type,at){
     if(!ctx||!snd.on)return;
-    const o=ctx.createOscillator(),g=ctx.createGain(),t0=ctx.currentTime+(at||0);
+    if(ctx.state!=='running'){ctx.resume().catch(()=>{});return} // a sound queued on a stopped clock would play late, in a burst
+    const o=ctx.createOscillator(),g=ctx.createGain(),t0=ctx.currentTime+.01+(at||0);
     o.type=type||'square';o.frequency.setValueAtTime(f,t0);
-    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
-    o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+d+.02);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+d);g.gain.linearRampToValueAtTime(0,t0+d+.02);
+    o.connect(g);g.connect(out);o.start(t0);o.stop(t0+d+.05);o.onended=()=>{o.disconnect();g.disconnect()};
   }
-  const blip=()=>beep(300+Math.floor(Math.random()*6)*35,.045,.022);
+  const blip=()=>{const n=performance.now();if(n-lastB<45)return;lastB=n;beep(300+Math.floor(Math.random()*6)*35,.045,.022)};
   const boop=fin=>fin?[523,659,784].forEach((f,k)=>beep(f,.13,.035,'triangle',k*.09)):(beep(196,.09,.045,'triangle'),beep(294,.1,.035,'triangle',.07));
   // voice hook: audio/scene-N.mp3 (when it exists and sound is on) plays instead of the blips and sets the pace of the typing
   const probe=()=>scenes.forEach((s,i)=>{if(s.voice!==undefined)return;s.voice=null;const a=new Audio('audio/scene-'+i+'.mp3');a.preload='metadata';a.onloadedmetadata=()=>{s.voice=a}});
