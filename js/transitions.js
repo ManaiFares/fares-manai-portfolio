@@ -9,7 +9,8 @@
   const tl='#164349'; // the map's own colour (css .map), so the bands meet it without a seam
   const bands=[['about','#e6dfd2','#153a78',4],['cutscene','#153a78','#1a1c2c'],['map','#1a1c2c',tl],['screens',tl,'#29366f'],
     ['marks','#29366f','#1a1c2c'],['walls','#1a1c2c','#41a6f6'],['contact','#a89f92','#1a1c2c']]
-    .filter(([id])=>!(touchy&&['about','cutscene','map','screens'].includes(id))) // phones: plain section edges up to STAGE 1-1
+    .filter(([id])=>!(touchy&&['about','map','screens'].includes(id))) // phones: plain section edges up to STAGE 1-1, except into the cutscene (it needs the same clean dissolve)
+    .filter(([id])=>!(still&&id==='cutscene')) // reduced motion: a plain edge into the cutscene, never a band frozen half-way
     .map(([id,from,to,rows])=>{
     const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0,rows};
     el.className='dz';el.setAttribute('aria-hidden','true');el.style.background=from;el.append(cv);

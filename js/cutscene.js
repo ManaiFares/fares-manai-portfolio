@@ -1,11 +1,13 @@
 // PLAYER 1 / OFF DUTY: a pixel cutscene between About and Work. It plays by itself after PRESS START (no scroll lock, no pin).
+// Each scene is drawn in layers: a backdrop made in code (js/cutbg.js: far, mid, near, small animated details), then the character sprite (cut/fN.png, transparent). The closing scene keeps its baked picture (cut/s7.png).
 // Reduced motion: nothing moves or advances; previous/next show one scene at a time with its captions visible.
 (()=>{
   const sec=document.getElementById('cutscene');if(!sec)return;
   const $$=(s,r=sec)=>[...r.querySelectorAll(s)];
   const anim=!matchMedia('(prefers-reduced-motion:reduce)').matches;
   const W=160,H=96,INK='#1a1c2c',clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t));
-  let phone=false,cur=-1,u=4;
+  let phone=false,cur=-1,u=4,LH=96,off=0,dy=0,fdy=0,cx=0,ovl=false,dp=1,lastT=0; // LH: art rows on screen; off: backdrop shift; dy: sprite shift; dp: dissolve progress of the current scene
+  const stage=sec.querySelector('.cut-stage');
   const alt=(x,s)=>Math.floor(x/(s*(phone?2:1)/100))&1; // flips every s% of a scene; slower on phones
   const rep=x=>clamp((x-.1)/.85)*8;
   const bar=(x,i)=>1+Math.round(14*Math.abs(Math.sin(x*90+i*2.3)*Math.cos(x*53+i*1.1)));
@@ -41,28 +43,41 @@
       bubs:$$('.bub',el).map(b=>({el:b,txt:b.textContent,len:b.textContent.length,n:-1})),
       cnt:el.querySelector('.cnt b'),bars:$$('.eq i',el),go:el.querySelector('.go'),
       phs:$$('.ph[data-src]',el).map(p=>{const cv=document.createElement('canvas');p.append(cv);const img=new Image();img.onload=()=>{o.key=null;render()};const o={cv,img,key:null,el:p};return o})};
-    s.ctx=s.cv.getContext('2d');s.ctx.imageSmoothingEnabled=false;s.fin=s.f(1);s.img.onload=()=>render();
+    s.ctx=s.cv.getContext('2d');s.ctx.imageSmoothingEnabled=false;s.fg=i<7;s.img.onload=()=>render();
     el.style.setProperty('--tx',el.dataset.tx);
     return s;
   });
   scenes.forEach((s,i)=>s.prev=scenes[i-1]);
   // the art (about 125 KB) loads when the section is a few screens away
-  const load=()=>scenes.forEach((s,i)=>{s.img.src='cut/s'+i+'.png';s.phs.forEach(p=>p.img.src=p.el.dataset.src)});
+  const load=()=>scenes.forEach((s,i)=>{s.img.src='cut/'+(i<7?'f':'s')+i+'.png';s.phs.forEach(p=>p.img.src=p.el.dataset.src)});
   new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){load();io.disconnect()}},{rootMargin:'200% 0px'}).observe(sec);
   if(anim)scenes.forEach(s=>s.bubs.forEach(b=>{b.el.innerHTML='<span class="a"></span><span class="b"></span>';b.a=b.el.firstChild;b.rest=b.el.lastChild;b.rest.textContent=b.txt;b.n=0})); // untyped text stays in the box, transparent, so size and screen readers see the whole caption
 
-  // ---- the dissolve between scenes: blocks of the new scene replace the old one, lower rows first (same rule as the section bands)
-  const thresholds=bs=>{const cols=W/bs,rows=H/bs;return Array.from({length:cols*rows},(_,i)=>(1-((i/cols|0)+.5)/rows)*.65+Math.random()*.35*.99+.005)};
-  function paint(s,f,p){
-    if(!s.img.complete||!s.img.naturalWidth)return;
-    const bs=phone?8:4,key=f+'|'+(p>=1?9:Math.round(p*24))+'|'+bs;if(s.key===key)return;s.key=key;
+  // ---- drawing: the backdrop layers, the sprite, then the small details on top. A scene's dissolve copies the scene we leave and uncovers the new one block by block (lower rows first)
+  const nv=document.createElement('canvas'),nx=nv.getContext('2d'),PADX=8;
+  function bgOf(s){const k=LH+'|'+off;if(s.bgk!==k){s.bgk=k;s.bgm=s.fg&&window.cutBg?cutBg.build(s.i,LH,off):null}return s.bgm}
+  function compose(g,s,f,T){
+    const b=bgOf(s),ok=s.img.complete&&s.img.naturalWidth;
+    g.fillStyle=INK;g.fillRect(0,0,W,LH);
+    if(b){
+      const sw=Math.sin(T*.45),d1=Math.round(sw*b.par[0]),d2=Math.round(sw*b.par[1]),c={f,img:ok?s.img:null,dy,vx0:cx,vx1:W-cx,vy0:-off,vy1:LH-zone-off},at=(d,y,fn)=>{g.save();g.translate(d,y);fn(g,T,c);g.restore()};
+      g.drawImage(b.far,-PADX+d1,0);at(d1,off,b.b1);g.drawImage(b.mid,-PADX+d2,0);at(d2,off,b.b2);g.drawImage(b.fix,-PADX,0);at(0,off,b.b3);
+      if(ok)g.drawImage(s.img,f*W,0,W,H,0,dy,W,H);
+      at(0,off,b.over);
+    }else if(ok){ // the closing picture: shifted like the sprites, its last row (or first) filling what the shift uncovers
+      g.drawImage(s.img,f*W,0,W,H,0,fdy,W,H);
+      if(fdy>0)g.drawImage(s.img,f*W,0,W,1,0,0,W,fdy);if(fdy+H<LH)g.drawImage(s.img,f*W,H-1,W,1,0,fdy+H,W,LH-fdy-H);
+    }
+  }
+  const thresholds=bs=>{const cols=W/bs,rows=LH/bs;return Array.from({length:cols*rows},(_,i)=>(1-((i/cols|0)+.5)/rows)*.65+Math.random()*.35*.99+.005)};
+  function paint(s,f,p,T){
     const g=s.ctx;
-    if(p>=1){g.drawImage(s.img,f*W,0,W,H,0,0,W,H);return}
-    if(s.bs!==bs){s.bs=bs;s.thr=thresholds(bs)}
-    const pv=s.prev;
-    if(pv&&pv.img.naturalWidth)g.drawImage(pv.img,pv.fin*W,0,W,H,0,0,W,H);else{g.fillStyle=INK;g.fillRect(0,0,W,H)}
+    if(p>=1){compose(g,s,f,T);return}
+    const bs=phone?8:4;if(s.bs!==bs+'|'+LH){s.bs=bs+'|'+LH;s.thr=thresholds(bs)}
+    compose(nx,s,f,T);
+    if(s.snap)g.drawImage(s.snap,0,0);else{g.fillStyle=INK;g.fillRect(0,0,W,LH)}
     const cols=W/bs;
-    s.thr.forEach((t,j)=>{if(t<=p){const x=j%cols*bs,y=(j/cols|0)*bs;g.drawImage(s.img,f*W+x,y,bs,bs,x,y,bs,bs)}});
+    s.thr.forEach((t,j)=>{if(t<=p){const x=j%cols*bs,y=(j/cols|0)*bs;g.drawImage(nv,x,y,bs,bs,x,y,bs,bs)}});
   }
 
   // ---- sound: Web Audio blips, no files. The context is made on the first tap; OFF by default, remembered for the session
@@ -100,19 +115,22 @@
   }
 
   // ---- state: idx is the scene (7 = the closing screen), t the seconds into it
-  let idx=0,t=0,started=!anim,userPaused=false,inView=false,ended=false,raf=0,last=0;
+  let idx=0,t=0,started=!anim,userPaused=false,inView=false,ended=false,raf=0,last=0,drawn=0;
   const $=s=>sec.querySelector(s),btn={};
   let quiz=false;
-  const running=()=>anim&&started&&!userPaused&&!quiz&&inView&&!document.hidden&&!ended;
-  function render(){
-    const s=scenes[idx],x=anim?clamp(t/s.dur):1,p=!anim?1:idx?clamp(t/DT):clamp(.4+.6*t/DT); // the first scene opens already part-dissolved, so the stage is never an empty box
+  const running=()=>anim&&started&&!userPaused&&!quiz&&inView&&!document.hidden&&!ended; // the story clock
+  const ambient=()=>anim&&inView&&!document.hidden&&(idx<7||dp<1); // the backdrops move even before PRESS START, while paused and behind the quiz
+  const loop=()=>ambient()||running(); // the finale has no moving backdrop, but its clock still has to run
+  function render(T){
+    if(T===undefined)T=performance.now()/1000;lastT=T;
+    const s=scenes[idx],x=anim?clamp(t/s.dur):1,p=anim?dp:1; // the first scene shows whole behind PRESS START; a dissolve always runs to the end, paused or not
     if(cur!==idx){
       scenes.forEach((q,j)=>q.el.classList.toggle('on',j===idx));
       $('#cut-no').textContent=Math.min(idx+1,7)+'/7';$('#cut-nm').textContent=s.name;cur=idx;
       pips.forEach((b,j)=>j===Math.min(idx,6)?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
       pips.forEach((b,j)=>b.classList.toggle('done',idx===7||j<idx));
     }
-    paint(s,s.f(x),p);
+    paint(s,s.f(x),p,anim?T:0);
     s.el.classList.toggle('mix',p<1);
     if(p>=1&&s.ov)s.ov(s,x);
     if(anim)type(s,p<1?-1:x);
@@ -121,20 +139,26 @@
     idx=clamp(i,0,7);const s=scenes[idx];plan(s);
     scenes.forEach(q=>{q.vp=0;if(q.voice)q.voice.pause()});
     ended=false;t=anim&&userPaused?s.t0*s.dur:0; // jumping while paused shows the first caption, not a half-dissolved frame
+    const from=cur>=0&&cur!==idx?scenes[cur]:null;dp=anim&&from&&!userPaused?0:1;
+    if(dp<1){if(!s.snap){s.snap=document.createElement('canvas')}s.snap.width=W;s.snap.height=LH;s.snap.getContext('2d').drawImage(from.cv,0,0)}
     boop(idx===7);render();sync();
   }
   function tick(now){
-    raf=0;if(!running())return;
-    t+=Math.min(.1,(now-last)/1000);last=now;
-    const s=scenes[idx];
-    if(snd.on&&s.voice&&!s.vp&&t>=s.lead){s.vp=1;s.voice.currentTime=0;s.voice.play().catch(()=>{})}
-    if(t>=s.dur){if(idx<7){go(idx+1);return}ended=true;t=s.dur;sync()}
-    render();if(running())raf=requestAnimationFrame(tick);
+    raf=0;if(!loop())return;
+    const dt=Math.min(.1,(now-last)/1000);last=now;
+    if(dp<1)dp=Math.min(1,dp+dt/DT);
+    if(running()){
+      t+=dt;const s=scenes[idx];
+      if(snd.on&&s.voice&&!s.vp&&t>=s.lead){s.vp=1;s.voice.currentTime=0;s.voice.play().catch(()=>{})}
+      if(t>=s.dur){if(idx<7){go(idx+1);return}ended=true;t=s.dur;sync()}
+    }
+    if(now-drawn>=30){drawn=now;render(now/1000)} // the backdrops move at about 30 fps: light on phones, and pixel art does not need more
+    if(loop())raf=requestAnimationFrame(tick);
   }
   function sync(){ // call after anything that changes whether the clock runs
     const r=running(),s=scenes[idx];
     sec.classList.toggle('done',ended||quiz);
-    if(r&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}
+    if(loop()&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}
     if(s.voice&&s.vp){if(r&&!s.voice.ended)s.voice.play().catch(()=>{});else s.voice.pause()}
     if(btn.play){const pl=!started||ended||userPaused;btn.play.setAttribute('aria-label',ended?'Replay':pl?'Play':'Pause');btn.play.dataset.ic=pl?'play':'pause'}
     [btn.play,btn.prev,btn.next,...pips].forEach(b=>b&&(b.disabled=!started));
@@ -178,27 +202,39 @@
   // the docked character and his ground sit out the stage
   new IntersectionObserver(e=>document.documentElement.classList.toggle('cuton',e[0].isIntersecting),{rootMargin:'-10% 0px'}).observe(sec);
 
-  // ---- size: one art pixel = an integer number of screen pixels, as large as the tallest scene allows
-  // does a scene's art plus caption box (and the closing button) fit the stage?
-  const fits=s=>{
-    const set=s.el.firstElementChild.offsetHeight+24,cap=s.el.lastElementChild.offsetHeight,h=s.el.clientHeight;
-    return matchMedia('(max-height:480px) and (orientation:landscape)').matches?set<=h&&cap<=h&&s.el.scrollWidth<=s.el.clientWidth+1:set+cap+20<=h;
-  };
+  // ---- size: one art pixel = an integer number of screen pixels, as large as the screen allows. The captions sit inside the picture, on the floor under his feet
+  // (zone rows tall, 24 at least); landscape phones are too short for that and put them beside it. Phones crop the scenery on both sides (the art keeps its subjects in the middle)
+  const land=()=>matchMedia('(max-height:480px) and (orientation:landscape)').matches;
+  const fits=s=>{const set=s.el.firstElementChild.offsetHeight+24,cap=s.el.lastElementChild.offsetHeight,h=s.el.clientHeight;return set<=h&&cap<=h&&s.el.scrollWidth<=s.el.clientWidth+1}; // landscape: does a scene's art and its caption box fit the stage?
+  let zone=12;
   function fit(){
-    phone=isPhone();
+    phone=isPhone();const ls=land();
     const cs=getComputedStyle(sec),aw=sec.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-    // phones crop the scenery on both sides (the art keeps its subjects in the middle) so the pixels can be bigger
-    const cxFor=k=>phone?Math.max(0,Math.ceil((160-Math.floor(aw/k))/2)):0;
+    stage.style.height='';sec.classList.remove('ovl');
+    const ah=stage.clientHeight; // what the picture may use
+    ovl=!ls;sec.classList.toggle('ovl',ovl);
+    sec.style.setProperty('--bh','0px');sec.style.setProperty('--lh',96);sec.style.setProperty('--oy',0);LH=96;zone=12;
+    const apply=(k,c)=>{cx=c;sec.style.setProperty('--cx',c);sec.style.setProperty('--u',k+'px')};
+    const cxFor=q=>phone?Math.max(0,Math.ceil((W-Math.floor(aw/q))/2)):0;
+    const bubH=()=>Math.max(...scenes.filter(q=>!(ovl&&q.el.classList.contains('fin'))).map(q=>q.el.querySelector('.bubs').offsetHeight));
     let k=clamp(Math.floor(aw/(phone?112:160)),2,16);
-    sec.style.setProperty('--bh','0px');
-    for(;;k--){
-      sec.style.setProperty('--cx',cxFor(k));sec.style.setProperty('--u',k+'px');
-      if(k<=2||scenes.every(fits))break;
-    }
-    u=k;
+    if(ovl){
+      for(;;k--){
+        apply(k,cxFor(k));
+        zone=Math.max(24,Math.ceil((bubH()+20+k+12)/k)); // the caption box, its tail and the frame edge
+        const top=Math.floor((ah-24)/k)-zone; // rows left above the zone
+        if(top>=66||k<=2){LH=Math.min(top,84)+zone;if(k<=2)LH=Math.max(LH,66+zone);break}
+      }
+    }else for(;;k--){apply(k,cxFor(k));if(k<=2||scenes.every(fits))break}
+    u=k;const feet=LH-zone;off=feet-72;dy=feet-84;
+    // the closing screen has its buttons at the bottom: he stands just above them, below the caption
+    const fb=scenes[7];fdy=ovl?Math.floor((fb.go.getBoundingClientRect().top-fb.el.querySelector('.set').getBoundingClientRect().top)/k)-3-84:dy;
+    sec.style.setProperty('--lh',LH);sec.style.setProperty('--oy',off);
+    if(ovl)stage.style.height=k*LH+24+'px';
     // every scene gets the tallest caption box, so the art sits at the same place in all of them
-    if(!matchMedia('(max-height:480px) and (orientation:landscape)').matches)sec.style.setProperty('--bh',Math.max(...scenes.map(s=>s.el.querySelector('.bubs').offsetHeight))+'px');
-    scenes.forEach(s=>{s.key=null;s.phs.forEach(p=>{p.cv.width=Math.max(1,p.el.offsetWidth);p.cv.height=Math.max(1,p.el.offsetHeight);p.key=null})});
+    if(!ls)sec.style.setProperty('--bh',bubH()+'px');
+    nv.width=W;nv.height=LH;
+    scenes.forEach(s=>{s.cv.width=W;s.cv.height=LH;s.ctx.imageSmoothingEnabled=false;s.bgk=null;s.snap=null;s.phs.forEach(p=>{p.cv.width=Math.max(1,p.el.offsetWidth);p.cv.height=Math.max(1,p.el.offsetHeight);p.key=null})});
     render();
   }
 
