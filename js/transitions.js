@@ -12,7 +12,7 @@
     .filter(([id])=>!(touchy&&['about','map','screens'].includes(id))) // phones: plain section edges up to STAGE 1-1, except into the cutscene (it needs the same clean dissolve)
     .filter(([id])=>!(still&&id==='cutscene')) // reduced motion: a plain edge into the cutscene, never a band frozen half-way
     .map(([id,from,to,rows])=>{
-    const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0,rows};
+    const el=document.createElement('div'),cv=document.createElement('canvas'),b={el,cv,p:still?.5:0,rows:rows||(touchy&&id!=='cutscene'?5:0)}; // phones: shorter bands between stages, less empty scrolling
     el.className='dz';el.setAttribute('aria-hidden','true');el.style.background=from;el.append(cv);
     document.getElementById(id).before(el);
     if(id==='cutscene'){const a=getComputedStyle(document.getElementById('about'));el.style.background=a.backgroundColor+' '+a.backgroundImage;el.style.backgroundSize=a.backgroundSize;b.pattern=true} // no dark gap: the About pattern runs on into the band before the cutscene
