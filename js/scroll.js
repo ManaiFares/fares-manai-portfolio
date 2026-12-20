@@ -2,7 +2,8 @@
 (()=>{
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const sc=$('#score');
-  const upd=()=>{const m=document.documentElement.scrollHeight-innerHeight;sc.textContent=String(Math.round(scrollY/Math.max(m,1)*99999)).padStart(6,'0')};
+  let base=0;try{base=Math.max(0,parseInt(sessionStorage.getItem('gameScore'))||0)}catch(e){} // the intro game's score, carried in
+  const upd=()=>{const m=document.documentElement.scrollHeight-innerHeight;sc.textContent=String(Math.min(999999,base+Math.round(scrollY/Math.max(m,1)*99999))).padStart(6,'0')};
   addEventListener('scroll',upd,{passive:true});upd();
   const links=$$('.hud nav a');
   const nv=()=>{const y=innerHeight*.4;let cur=null;
