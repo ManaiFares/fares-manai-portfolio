@@ -10,31 +10,6 @@ The personal portfolio of Fares Manai, a UI/UX and graphic designer based in Tun
 - Web Audio for the optional cutscene sound effects.
 - The pixel fonts Press Start 2P and VT323, served from `vendor/`.
 
-## Run it
-
-The site is static, so any file server works. From this folder:
-
-```
-npx serve
-```
-
-or
-
-```
-python -m http.server 8000
-```
-
-then open `http://localhost:8000`.
-
-## Folders
-
-- `index.html` is the portfolio and `game.html` is the shooter.
-- `css/` holds the styles: `site.css` for the page and `door.css` for the door transition that `game.html` shares.
-- `js/` holds one script per feature (scrolling, transitions, cutscene, case views, quiz, game).
-- `work/` holds the optimized project images and short animations.
-- `cut/`, `theme/` and `game/` hold the sprite sheets and backdrops.
-- `vendor/` holds the libraries and fonts.
-
 ## Contact
 
 manaifares.designz@gmail.com
